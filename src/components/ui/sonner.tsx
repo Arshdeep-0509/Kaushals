@@ -10,24 +10,8 @@ import {
 } from 'lucide-react';
 import { Toaster as Sonner, type ToasterProps } from 'sonner';
 
-import { breakpoints } from '@/lib/design-tokens';
-
-const MD_QUERY = `(min-width: ${breakpoints.md}px)`;
-
-function subscribe(onChange: () => void) {
-  const mql = window.matchMedia(MD_QUERY);
-  mql.addEventListener('change', onChange);
-  return () => mql.removeEventListener('change', onChange);
-}
-
-/** True at tablet width and up. Server render assumes mobile. */
-function useIsMdUp() {
-  return React.useSyncExternalStore(
-    subscribe,
-    () => window.matchMedia(MD_QUERY).matches,
-    () => false,
-  );
-}
+import { useIsMobile } from '@/hooks/use-media-query';
+import { useMounted } from '@/hooks/use-mounted';
 
 /** Clears the mobile tab bar / buy bar. */
 const MOBILE_OFFSET = { bottom: 96, left: 16, right: 16 };
@@ -39,7 +23,9 @@ const iconProps = { className: 'size-[18px]', strokeWidth: 1.4, 'aria-hidden': t
  * Sonner's own styles use attribute selectors, so overrides need the `!` modifier.
  */
 function Toaster({ toastOptions, ...props }: ToasterProps) {
-  const isMdUp = useIsMdUp();
+  // Server render and hydration assume mobile.
+  const isMobile = useIsMobile();
+  const isMdUp = useMounted() && !isMobile;
 
   return (
     <Sonner

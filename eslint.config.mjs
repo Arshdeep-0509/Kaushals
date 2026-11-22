@@ -20,6 +20,31 @@ const eslintConfig = defineConfig([
       ],
     },
   },
+  {
+    // Data-layer rule: everything outside src/lib/data imports data only from '@/lib/data'.
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/lib/data/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: [
+                '@/lib/data/*',
+                '**/lib/data/mock',
+                '**/lib/data/mock/*',
+                '**/lib/data/shopify',
+                '**/lib/data/shopify/*',
+              ],
+              message:
+                "Import data from '@/lib/data' only. Mock and Shopify sources are internal to the data layer.",
+            },
+          ],
+        },
+      ],
+    },
+  },
   globalIgnores([
     '.next/**',
     'out/**',

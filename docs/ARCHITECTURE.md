@@ -1,0 +1,109 @@
+# Kaushal's — Architecture
+
+Next.js 16 (App Router, Cache Components + Partial Prefetching), React 19, TypeScript strict,
+Tailwind CSS v4, shadcn/ui on Radix. Read [PROJECT_BRIEF.md](PROJECT_BRIEF.md) for brand rules.
+Design reference: `docs/blueprints/` (local only, git-ignored).
+
+## File tree
+
+```
+src/
+  app/                      Routes (App Router). Pages stay thin: fetch via lib/data, render components.
+    layout.tsx              Root layout: fonts, globals.css, <Providers>. Title template "%s · Kaushal's".
+    template.tsx            Re-mounts per navigation; page transition lands here (Prompt 7).
+    page.tsx                Home.
+    not-found.tsx           404 UI ("This page has slipped away").
+    globals.css             Design tokens (@theme), shadcn semantic vars, base layer, type/layout utilities.
+    fonts.ts                next/font: Playfair Display (--font-playfair), Jost (--font-jost).
+    styleguide/             Internal, noindex. Tokens + primitives showcase (primitives.tsx is its client half).
+    shop/page.tsx           All Products (the "all" collection).
+    shop/[collection]/      Any collection: kurti, lehenga, saree, new-arrivals, bestsellers, sale, occasions.
+    products/[handle]/      Product detail.
+    search/                 Search results (?q=).
+    cart/                   Full bag page (the drawer lives in components/layout).
+    account/                Account home, login/, orders/[id]/.
+    pages/contact/          Contact form page.
+    pages/[handle]/         Content pages listed in INFO_PAGES (about, craft, careers, shipping, returns,
+                            size-guide, faq, privacy, terms).
+    api/revalidate/         Shopify webhook → revalidateTag (stub, returns 200).
+  components/
+    ui/                     shadcn primitives, restyled to the brand. Keep shadcn file names.
+    providers.tsx           Client providers mounted once: TooltipProvider, Toaster.
+    common/                 Shared building blocks: ImagePlaceholder, SectionHeading, Ornament, Container,
+                            PriceTag, ColorDots, ProductCard, Wordmark.
+    layout/                 Site chrome: AnnouncementBar, Header, MegaMenu, MobileMenu, TabletMenu,
+                            SearchOverlay, CartDrawer, Footer, MobileFooter, MobileTabBar, SiteShell.
+    home/                   Home sections in page order: Hero, QuickCategoryChips, ShopByCategory,
+                            NewArrivals, Editorial, ShopByOccasion, Bestsellers, PromiseStrip,
+                            ThroughOurLens, Newsletter.
+    motion/                 Motion primitives (Reveal, Stagger) and shared presets.ts.
+    product/                Product page parts (gallery, variant pickers, buy bar). Later prompt.
+    listing/                Collection grid, filters, sort. Later prompt.
+    cart/                   Line items, totals, cart state. Later prompt.
+    account/                Account and order views. Later prompt.
+  hooks/
+    use-media-query.ts      SSR-safe matchMedia; useIsMobile / useIsTablet / useIsDesktop.
+    use-scroll-direction.ts { direction, y }, rAF-throttled. For hide-on-scroll headers.
+    use-mounted.ts          False on server and during hydration, true after.
+  lib/
+    data/
+      index.ts              PUBLIC data API (server-only). The only data import for pages/components.
+      provider.ts           DataProvider contract that each source implements.
+      mappers.ts            toCardData, discountPercent. Shared by all sources.
+      mock/                 In-memory source: products.ts (16), collections.ts (11), home.ts, index.ts.
+      shopify/              Storefront API source: client.ts (stub, throws), queries/ (GraphQL, later).
+    types.ts                Domain types mirroring the Shopify product CSV.
+    constants.ts            ROUTES, INFO_PAGES, MAIN_NAV, MEGA_MENU, FOOTER_LINKS, TAB_BAR,
+                            ANNOUNCEMENTS, INSTAGRAM_HANDLE/URL; re-exports breakpoints.
+    env.ts                  Zod-validated environment. Shopify vars optional while USE_MOCK_DATA=true.
+    utils.ts                cn() (tailwind-merge aware of our tokens), formatINR().
+    design-tokens.ts        JS mirror of the CSS tokens, plus product swatch colours.
+  styles/                   Reserved. Global CSS stays in app/globals.css.
+```
+
+Barrels: `components/{common,layout,home,motion}/index.ts`. Import from the folder
+(`@/components/common`), never from a sibling's file path, when a barrel exists.
+
+## The data-layer rule
+
+1. Pages and components get data **only** from `@/lib/data`. Importing `@/lib/data/mock`,
+   `@/lib/data/shopify` or any other `@/lib/data/*` file from outside `src/lib/data` is an
+   ESLint error (`no-restricted-imports`).
+2. `@/lib/data` is `server-only`. Client components receive data as props from a server
+   component; they never fetch it themselves.
+3. Every function returns our own types from `lib/types.ts`, never raw Shopify shapes.
+   Cards always take `ProductCardData` (built by `toCardData`), never a full `Product`.
+4. The source is chosen by `USE_MOCK_DATA`. Both sources implement `DataProvider`, so swapping
+   to Shopify changes no page code.
+5. Each function is cached with `'use cache'`, `cacheLife` and `cacheTag` (`CACHE_TAGS`).
+   The webhook at `/api/revalidate` will expire those tags.
+6. Lookups that can miss (`getProduct`, `getCollection`) return `null`; the page calls `notFound()`.
+
+## Routing with Cache Components
+
+- Dynamic routes export `generateStaticParams` (at least one entry) and read `params` **inside**
+  a `<Suspense>` boundary, so unlisted params get an instant shell and stream in.
+  `dynamicParams` is not allowed; unknown handles call `notFound()`.
+- `searchParams`, `cookies()` and `headers()` are read inside `<Suspense>` too.
+- No `Date.now()`, `Math.random()` or `new Date()` during render outside `<Suspense>` + `connection()`.
+- A `notFound()` inside a streamed boundary returns HTTP 200 with `<meta name="robots" content="noindex">`.
+
+## Naming conventions
+
+| Thing                | Convention                                                                                  | Example                                  |
+| -------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Files and folders    | kebab-case                                                                                  | `product-card.tsx`, `use-media-query.ts` |
+| Components           | PascalCase named exports                                                                    | `export function ProductCard`            |
+| Hooks                | `use` + camelCase, one per file                                                             | `useScrollDirection`                     |
+| Types                | PascalCase, in `lib/types.ts` unless local                                                  | `ProductCardData`                        |
+| Constants            | SCREAMING_SNAKE_CASE                                                                        | `MAIN_NAV`, `ROUTES`                     |
+| Route helpers        | `ROUTES.x` or `ROUTES.x(handle)`; no hard-coded paths                                       | `ROUTES.product(handle)`                 |
+| Client components    | `'use client'` at the top; keep them leaf-level                                             | —                                        |
+| Styling              | Tailwind utilities from our tokens; no raw hex outside `globals.css` and `design-tokens.ts` | `bg-ivory text-brown`                    |
+| Icons                | lucide-react, `strokeWidth={1.4}`, `aria-hidden` when decorative                            | —                                        |
+| Page-private helpers | Colocate next to the page (e.g. `styleguide/primitives.tsx`)                                | —                                        |
+
+## Scripts
+
+`pnpm dev` · `pnpm build` · `pnpm lint` · `pnpm typecheck` (runs `next typegen` first so
+`PageProps`/`LayoutProps` route types exist) · `pnpm format` · `pnpm format:check`.

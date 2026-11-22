@@ -1,0 +1,23 @@
+import 'server-only';
+
+import type { DataProvider } from '../provider';
+
+/*
+ * Shopify Storefront API provider. Stub until the store is connected: set
+ * USE_MOCK_DATA=false plus SHOPIFY_STORE_DOMAIN and SHOPIFY_STOREFRONT_ACCESS_TOKEN,
+ * then implement each method with a GraphQL query from ./queries and map the
+ * response to our types (src/lib/types.ts) using toCardData for cards.
+ */
+
+function notConfigured(): never {
+  throw new Error('Shopify not configured');
+}
+
+export const shopifyProvider: DataProvider = {
+  getHomeContent: async () => notConfigured(),
+  getCollections: async () => notConfigured(),
+  getCollection: async () => notConfigured(),
+  getProduct: async () => notConfigured(),
+  getProductHandles: async () => notConfigured(),
+  searchProducts: async () => notConfigured(),
+};

@@ -1,0 +1,86 @@
+import 'server-only';
+
+import { cacheLife, cacheTag } from 'next/cache';
+
+import { env } from '@/lib/env';
+import type {
+  Collection,
+  CollectionQuery,
+  CollectionResult,
+  HomeContent,
+  Product,
+  ProductCardData,
+} from '@/lib/types';
+
+import { mockProvider } from './mock';
+import type { DataProvider } from './provider';
+import { shopifyProvider } from './shopify/client';
+
+/*
+ * The data layer's public API — the ONLY module pages and components import data from.
+ * It picks the source (mock or Shopify) from USE_MOCK_DATA and caches every call with
+ * `use cache`, tagged so the Shopify webhook (/api/revalidate) can expire them by tag.
+ */
+
+export { toCardData, discountPercent } from './mappers';
+
+/** Cache tags. `products` covers anything that shows product data. */
+export const CACHE_TAGS = {
+  products: 'products',
+  collections: 'collections',
+  home: 'home',
+  product: (handle: string) => `product:${handle}`,
+  collection: (handle: string) => `collection:${handle}`,
+} as const;
+
+function provider(): DataProvider {
+  return env.USE_MOCK_DATA ? mockProvider : shopifyProvider;
+}
+
+export async function getHomeContent(): Promise<HomeContent> {
+  'use cache';
+  cacheLife('hours');
+  cacheTag(CACHE_TAGS.home, CACHE_TAGS.products, CACHE_TAGS.collections);
+  return provider().getHomeContent();
+}
+
+export async function getCollections(): Promise<Collection[]> {
+  'use cache';
+  cacheLife('hours');
+  cacheTag(CACHE_TAGS.collections);
+  return provider().getCollections();
+}
+
+/** Resolves a collection page. Returns null for an unknown handle (call notFound()). */
+export async function getCollection(
+  handle: string,
+  opts: CollectionQuery = {},
+): Promise<CollectionResult | null> {
+  'use cache';
+  cacheLife('hours');
+  cacheTag(CACHE_TAGS.collection(handle), CACHE_TAGS.collections, CACHE_TAGS.products);
+  return provider().getCollection(handle, opts);
+}
+
+/** Full product for the product page. Null for an unknown handle (call notFound()). */
+export async function getProduct(handle: string): Promise<Product | null> {
+  'use cache';
+  cacheLife('hours');
+  cacheTag(CACHE_TAGS.product(handle), CACHE_TAGS.products);
+  return provider().getProduct(handle);
+}
+
+/** Handles to prerender with generateStaticParams. */
+export async function getProductHandles(): Promise<string[]> {
+  'use cache';
+  cacheLife('hours');
+  cacheTag(CACHE_TAGS.products);
+  return provider().getProductHandles();
+}
+
+export async function searchProducts(query: string): Promise<ProductCardData[]> {
+  'use cache';
+  cacheLife('minutes');
+  cacheTag(CACHE_TAGS.products);
+  return provider().searchProducts(query.trim());
+}

@@ -1,0 +1,170 @@
+import { env } from '@/lib/env';
+
+export { breakpoints, designWidths } from '@/lib/design-tokens';
+
+/* ------------------------------------------------------------------ Routes */
+
+export const ROUTES = {
+  home: '/',
+  shop: '/shop',
+  collection: (handle: string) => `/shop/${handle}`,
+  product: (handle: string) => `/products/${handle}`,
+  search: '/search',
+  searchFor: (query: string) => `/search?q=${encodeURIComponent(query)}`,
+  cart: '/cart',
+  account: '/account',
+  login: '/account/login',
+  order: (id: string) => `/account/orders/${id}`,
+  contact: '/pages/contact',
+  page: (handle: InfoPageHandle) => `/pages/${handle}`,
+  styleguide: '/styleguide',
+} as const;
+
+/** Content pages served by /pages/[handle]. Contact has its own route. */
+export const INFO_PAGES = [
+  { handle: 'about', title: 'Our story' },
+  { handle: 'craft', title: 'The craft' },
+  { handle: 'careers', title: 'Careers' },
+  { handle: 'shipping', title: 'Shipping' },
+  { handle: 'returns', title: 'Returns & exchanges' },
+  { handle: 'size-guide', title: 'Size guide' },
+  { handle: 'faq', title: 'FAQ' },
+  { handle: 'privacy', title: 'Privacy policy' },
+  { handle: 'terms', title: 'Terms of service' },
+] as const;
+
+export type InfoPageHandle = (typeof INFO_PAGES)[number]['handle'];
+
+/* -------------------------------------------------------------- Navigation */
+
+export type NavLink = { label: string; href: string };
+
+export type MainNavItem = NavLink & {
+  /** Opens the mega menu on desktop instead of navigating. */
+  megaMenu?: boolean;
+};
+
+export const MAIN_NAV: MainNavItem[] = [
+  { label: 'Shop', href: ROUTES.shop, megaMenu: true },
+  { label: 'New In', href: ROUTES.collection('new-arrivals') },
+  { label: 'About', href: ROUTES.page('about') },
+];
+
+export type MegaMenuColumn = { title: string; links: NavLink[] };
+
+export type MegaMenuTile = NavLink & { imageLabel: string };
+
+export const MEGA_MENU: { columns: MegaMenuColumn[]; tiles: MegaMenuTile[] } = {
+  columns: [
+    {
+      title: 'Categories',
+      links: [
+        { label: 'All Products', href: ROUTES.shop },
+        { label: 'Kurti', href: ROUTES.collection('kurti') },
+        { label: 'Lehenga', href: ROUTES.collection('lehenga') },
+        { label: 'Saree', href: ROUTES.collection('saree') },
+      ],
+    },
+    {
+      title: 'Featured',
+      links: [
+        { label: 'New Arrivals', href: ROUTES.collection('new-arrivals') },
+        { label: 'Bestsellers', href: ROUTES.collection('bestsellers') },
+        { label: 'Sale', href: ROUTES.collection('sale') },
+      ],
+    },
+    {
+      title: 'Shop by occasion',
+      links: [
+        { label: 'Everyday', href: ROUTES.collection('everyday') },
+        { label: 'Festive', href: ROUTES.collection('festive') },
+        { label: 'Wedding', href: ROUTES.collection('wedding') },
+        { label: 'Work', href: ROUTES.collection('work') },
+      ],
+    },
+  ],
+  tiles: [
+    {
+      label: 'The Festive Edit',
+      href: ROUTES.collection('festive'),
+      imageLabel: 'The Festive Edit · 4:5',
+    },
+    {
+      label: 'Bridal Lehengas',
+      href: ROUTES.collection('wedding'),
+      imageLabel: 'Bridal Lehengas · 4:5',
+    },
+  ],
+};
+
+export const FOOTER_LINKS: MegaMenuColumn[] = [
+  {
+    title: 'Shop',
+    links: [
+      { label: 'All Products', href: ROUTES.shop },
+      { label: 'Kurti', href: ROUTES.collection('kurti') },
+      { label: 'Lehenga', href: ROUTES.collection('lehenga') },
+      { label: 'Saree', href: ROUTES.collection('saree') },
+      { label: 'New In', href: ROUTES.collection('new-arrivals') },
+    ],
+  },
+  {
+    title: 'Help',
+    links: [
+      { label: 'Contact us', href: ROUTES.contact },
+      { label: 'Shipping', href: ROUTES.page('shipping') },
+      { label: 'Returns & exchanges', href: ROUTES.page('returns') },
+      { label: 'Size guide', href: ROUTES.page('size-guide') },
+      { label: 'FAQ', href: ROUTES.page('faq') },
+    ],
+  },
+  {
+    title: 'About',
+    links: [
+      { label: 'Our story', href: ROUTES.page('about') },
+      { label: 'The craft', href: ROUTES.page('craft') },
+      { label: 'Careers', href: ROUTES.page('careers') },
+    ],
+  },
+];
+
+/** lucide-react icon names used by the mobile tab bar. */
+export type TabBarIcon = 'Home' | 'LayoutGrid' | 'Search' | 'User' | 'ShoppingBag';
+
+export type TabBarItem = {
+  label: string;
+  icon: TabBarIcon;
+  /** Fallback destination; also used for the active state. */
+  href: string;
+  /** Opens an overlay instead of navigating when JS is available. */
+  action?: 'menu' | 'search' | 'cart';
+};
+
+export const TAB_BAR: TabBarItem[] = [
+  { label: 'Home', icon: 'Home', href: ROUTES.home },
+  { label: 'Shop', icon: 'LayoutGrid', href: ROUTES.shop, action: 'menu' },
+  { label: 'Search', icon: 'Search', href: ROUTES.search, action: 'search' },
+  { label: 'Account', icon: 'User', href: ROUTES.account },
+  { label: 'Bag', icon: 'ShoppingBag', href: ROUTES.cart, action: 'cart' },
+];
+
+/* ------------------------------------------------------------------ Content */
+
+export type Announcement = {
+  text: string;
+  /** Used below md where the full line would wrap. */
+  short: string;
+};
+
+export const ANNOUNCEMENTS: Announcement[] = [
+  {
+    text: 'Complimentary shipping on orders above ₹[AMOUNT]',
+    short: 'Free shipping above ₹[AMOUNT]',
+  },
+];
+
+export const INSTAGRAM_HANDLE = env.NEXT_PUBLIC_INSTAGRAM_HANDLE || '[instaid]';
+
+export const INSTAGRAM_URL = `https://www.instagram.com/${INSTAGRAM_HANDLE.replace(/^@/, '')}`;
+
+export const SITE_NAME = "Kaushal's";

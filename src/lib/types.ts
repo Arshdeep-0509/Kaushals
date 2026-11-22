@@ -1,0 +1,192 @@
+/**
+ * Domain types for the storefront. They mirror our Shopify product CSV so the mock data
+ * and the future Storefront API mapper produce identical shapes.
+ */
+
+export type CurrencyCode = 'INR';
+
+export type Money = {
+  /** Whole rupees. */
+  amount: number;
+  currencyCode: CurrencyCode;
+};
+
+/** `url: null` means no photo yet: render <ImagePlaceholder> with `label`. */
+export type Image = {
+  url: string | null;
+  alt: string;
+  width: number;
+  height: number;
+  label?: string;
+};
+
+export type ProductType = 'Kurti' | 'Lehenga' | 'Saree';
+
+export type ProductOption = {
+  name: 'Size' | 'Colour';
+  values: string[];
+};
+
+export type Variant = {
+  id: string;
+  sku: string;
+  title: string;
+  size: string;
+  colour: string;
+  price: Money;
+  compareAtPrice: Money | null;
+  available: boolean;
+  quantityAvailable: number;
+  image?: Image;
+};
+
+export type ColourSwatch = {
+  name: string;
+  hex: string;
+};
+
+export type ProductMeta = {
+  fabric?: string;
+  fit?: string;
+  collar?: string;
+  sleeve?: string;
+  occasion?: string;
+  discountBand?: string;
+  workType?: string;
+  neckType?: string;
+  setContents?: string;
+  blouseIncluded?: string;
+  sareeLength?: string;
+  pattern?: string;
+  care?: string;
+};
+
+export type ProductBadge = 'New' | 'Sale' | 'Sold out';
+
+export type Product = {
+  id: string;
+  handle: string;
+  title: string;
+  descriptionHtml: string;
+  vendor: string;
+  productType: ProductType;
+  tags: string[];
+  options: ProductOption[];
+  variants: Variant[];
+  images: Image[];
+  swatches: ColourSwatch[];
+  meta: ProductMeta;
+  seo: { title: string; description: string };
+  badge?: ProductBadge;
+};
+
+/** Everything a product card needs, and nothing more. Built by `toCardData`. */
+export type ProductCardData = Pick<Product, 'handle' | 'title' | 'productType' | 'swatches'> & {
+  price: Money;
+  compareAtPrice: Money | null;
+  /** Whole percent off, e.g. 20. Null when not on sale. */
+  discountPercent: number | null;
+  badge: ProductBadge | null;
+  /** First two images: primary and hover. */
+  images: Image[];
+};
+
+export type Collection = {
+  handle: string;
+  title: string;
+  description: string;
+  image: Image;
+  productCount: number;
+};
+
+export type CollectionSort = 'featured' | 'newest' | 'price-asc' | 'price-desc';
+
+export type CollectionFilters = {
+  sizes?: string[];
+  colours?: string[];
+  productTypes?: ProductType[];
+  minPrice?: number;
+  maxPrice?: number;
+  inStockOnly?: boolean;
+};
+
+export type CollectionQuery = {
+  sort?: CollectionSort;
+  filters?: CollectionFilters;
+  /** Cursor from a previous page's `pageInfo.endCursor`. */
+  after?: string;
+  /** Page size. Defaults to 24. */
+  first?: number;
+};
+
+export type PageInfo = {
+  hasNextPage: boolean;
+  endCursor: string | null;
+};
+
+export type CollectionResult = {
+  collection: Collection;
+  products: ProductCardData[];
+  pageInfo: PageInfo;
+};
+
+export type ResponsiveMedia = {
+  type: 'image' | 'video';
+  desktop: Image;
+  tablet: Image;
+  mobile: Image;
+};
+
+export type HeroSlide = {
+  id: string;
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  ctaLabel: string;
+  ctaHref: string;
+  secondaryLabel?: string;
+  secondaryHref?: string;
+  media: ResponsiveMedia;
+};
+
+export type InstagramPost = {
+  id: string;
+  kind: 'reel' | 'post';
+  image: Image;
+  href: string;
+};
+
+export type Editorial = {
+  eyebrow: string;
+  title: string;
+  body: string;
+  ctaLabel: string;
+  ctaHref: string;
+  image: Image;
+};
+
+export type Occasion = {
+  label: string;
+  href: string;
+  image: Image;
+};
+
+/** lucide-react icon names used by the promise strip. */
+export type PromiseIcon = 'HandHeart' | 'Truck' | 'RotateCcw' | 'ShieldCheck';
+
+export type BrandPromise = {
+  icon: PromiseIcon;
+  title: string;
+  text: string;
+};
+
+export type HomeContent = {
+  hero: HeroSlide[];
+  categories: Collection[];
+  newArrivals: ProductCardData[];
+  editorial: Editorial;
+  occasions: Occasion[];
+  bestsellers: ProductCardData[];
+  promises: BrandPromise[];
+  instagram: InstagramPost[];
+};

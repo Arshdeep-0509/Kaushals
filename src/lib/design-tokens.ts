@@ -25,6 +25,21 @@ export const colors = {
 
 export type ColorToken = keyof typeof colors;
 
+/**
+ * Product colourways (swatch dots), not UI colours. Kept here so raw hex values stay in
+ * the token files. Shopify will supply these per product later.
+ */
+export const productColours = {
+  Ivory: '#F8F4E6',
+  Gold: '#D4AF37',
+  Brown: '#5B3A1E',
+  Maroon: '#7A2431',
+  Green: '#4F6B3A',
+  Blush: '#E8C6B8',
+} as const;
+
+export type ProductColour = keyof typeof productColours;
+
 /** Min-width breakpoints in px (match --breakpoint-* in globals.css). */
 export const breakpoints = {
   sm: 480,

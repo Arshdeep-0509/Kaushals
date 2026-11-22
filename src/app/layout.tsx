@@ -6,7 +6,7 @@ import { jost, playfair } from './fonts';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: "Kaushal's",
+  title: { default: "Kaushal's", template: "%s · Kaushal's" },
   description: 'Indo-western womenswear — kurtis, lehengas and sarees.',
 };
 
