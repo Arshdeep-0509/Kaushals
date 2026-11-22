@@ -53,8 +53,7 @@ export function Footer() {
               <li key={social.network}>
                 <a
                   href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  {...(social.href !== '#' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                   aria-label={social.label}
                   className="grid size-11 place-items-center text-ivory hover:text-gold"
                 >

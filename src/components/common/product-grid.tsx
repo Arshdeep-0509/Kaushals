@@ -13,6 +13,8 @@ type ProductGridProps = {
   /** Override the 2 / 3 / 4 column default. */
   columns?: Columns;
   className?: string;
+  /** Per-item classes, e.g. to show some items only at one breakpoint. */
+  itemClassName?: (index: number) => string | undefined;
   'aria-label'?: string;
 };
 
@@ -22,7 +24,13 @@ const mdCols = { 2: 'md:grid-cols-2', 3: 'md:grid-cols-3', 4: 'md:grid-cols-4' }
 const lgCols = { 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4', 5: 'lg:grid-cols-5' } as const;
 
 /** Product list grid: 2 cols (10/24 gap) · md 3 cols (16/32) · lg 4 cols (24/40). */
-export function ProductGrid({ children, columns, className, ...props }: ProductGridProps) {
+export function ProductGrid({
+  children,
+  columns,
+  className,
+  itemClassName,
+  ...props
+}: ProductGridProps) {
   const { base = 2, md = 3, lg = 4 } = columns ?? {};
 
   return (
@@ -36,8 +44,10 @@ export function ProductGrid({ children, columns, className, ...props }: ProductG
       )}
       {...props}
     >
-      {React.Children.map(children, (child) =>
-        child == null || child === false ? null : <li className="min-w-0">{child}</li>,
+      {React.Children.map(children, (child, index) =>
+        child == null || child === false ? null : (
+          <li className={cn('min-w-0', itemClassName?.(index))}>{child}</li>
+        ),
       )}
     </ul>
   );

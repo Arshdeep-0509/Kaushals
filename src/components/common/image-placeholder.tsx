@@ -22,6 +22,8 @@ type BaseProps = {
   priority?: boolean;
   /** Hide from assistive tech, e.g. a thumbnail inside a link that already has a name. */
   decorative?: boolean;
+  /** Placeholder background override from design-tokens (e.g. instagramTones). */
+  background?: string;
 };
 
 /** `sizes` is required whenever a real image may render. */
@@ -46,6 +48,7 @@ export function ImagePlaceholder({
   children,
   priority = false,
   decorative = false,
+  background,
   image,
   sizes,
 }: ImagePlaceholderProps) {
@@ -74,7 +77,7 @@ export function ImagePlaceholder({
   return (
     <div
       className={cn('relative overflow-hidden', toneClasses[tone], className)}
-      style={{ aspectRatio }}
+      style={{ aspectRatio, ...(background ? { backgroundColor: background } : {}) }}
     >
       <div
         {...(decorative

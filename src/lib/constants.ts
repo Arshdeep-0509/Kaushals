@@ -169,7 +169,13 @@ export const ANNOUNCEMENTS: Announcement[] = [
 
 export const INSTAGRAM_HANDLE = env.NEXT_PUBLIC_INSTAGRAM_HANDLE || '[instaid]';
 
-export const INSTAGRAM_URL = `https://www.instagram.com/${INSTAGRAM_HANDLE.replace(/^@/, '')}`;
+/** True once a real handle is configured (not the "[instaid]" placeholder). */
+export const INSTAGRAM_CONFIGURED = !/^\[.*\]$/.test(INSTAGRAM_HANDLE);
+
+/** Profile URL, or "#" until the handle is configured. */
+export const INSTAGRAM_URL = INSTAGRAM_CONFIGURED
+  ? `https://instagram.com/${INSTAGRAM_HANDLE.replace(/^@/, '')}`
+  : '#';
 
 /** Placeholder until the business number is confirmed: https://wa.me/<countrycode><number> */
 export const WHATSAPP_URL = 'https://wa.me/';

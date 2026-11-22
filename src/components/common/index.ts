@@ -1,6 +1,7 @@
 /* Shared building blocks used across pages. Import from '@/components/common'. */
 export { ColorDots } from './color-dots';
 export { Container } from './container';
+export { ItalicTitle } from './italic-title';
 export { ImagePlaceholder, type ImageRatio, type ImageTone } from './image-placeholder';
 export { Ornament } from './ornament';
 export { PriceTag } from './price-tag';

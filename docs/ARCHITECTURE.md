@@ -26,6 +26,8 @@ src/
     pages/[handle]/         Content pages listed in INFO_PAGES (about, craft, careers, shipping, returns,
                             size-guide, faq, privacy, terms).
     api/revalidate/         Shopify webhook → revalidateTag (stub, returns 200).
+    actions/                Server actions ('use server') for client components: search.ts (live
+                            search), newsletter.ts (signup stub). They call lib/data; clients never do.
   components/
     ui/                     shadcn primitives, restyled to the brand. Keep shadcn file names.
     providers.tsx           Client providers mounted once: TooltipProvider, Toaster.
@@ -50,8 +52,6 @@ src/
     use-scroll-direction.ts { direction, y }, rAF-throttled. For hide-on-scroll headers.
     use-mounted.ts          False on server and during hydration, true after.
   lib/
-    actions/                Server actions ('use server') for client components, e.g. search.ts
-                            (live search). They call lib/data; clients never import lib/data.
     data/
       index.ts              PUBLIC data API (server-only). The only data import for pages/components.
       provider.ts           DataProvider contract that each source implements.
@@ -59,6 +59,7 @@ src/
       mock/                 In-memory source: products.ts (16), collections.ts (11), home.ts, index.ts.
       shopify/              Storefront API source: client.ts (stub, throws), queries/ (GraphQL, later).
     types.ts                Domain types mirroring the Shopify product CSV.
+    schemas.ts              Zod form schemas shared by client forms and server actions.
     constants.ts            ROUTES, INFO_PAGES, MAIN_NAV, MEGA_MENU, FOOTER_LINKS, TAB_BAR,
                             ANNOUNCEMENTS, INSTAGRAM_HANDLE/URL; re-exports breakpoints.
     env.ts                  Zod-validated environment. Shopify vars optional while USE_MOCK_DATA=true.

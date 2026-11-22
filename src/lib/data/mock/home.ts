@@ -65,6 +65,20 @@ export const mockHome: HomeContent = {
       title: 'New Arrivals',
       action: { label: 'View all', href: ROUTES.collection('new-arrivals') },
     },
+    occasions: { eyebrow: 'Dressed for the moment', title: 'Shop by Occasion' },
+    bestsellers: {
+      eyebrow: 'Most loved',
+      title: 'Bestsellers',
+      action: { label: 'View all', href: ROUTES.collection('bestsellers') },
+      mobileActionLabel: 'View all bestsellers',
+    },
+    instagram: { title: 'Through Our Lens', body: 'Follow us on' },
+    newsletter: {
+      eyebrow: 'Newsletter',
+      title: 'Join the Kaushal’s circle',
+      titleItalic: 'Kaushal’s',
+      body: 'Early access to new collections and private sales.',
+    },
   },
   hero,
   categories: ['kurti', 'lehenga', 'saree'].map(collection),
@@ -75,12 +89,13 @@ export const mockHome: HomeContent = {
     'saree-ivory-banarasi-01',
   ]),
   editorial: {
-    eyebrow: 'The craft',
+    eyebrow: 'Our craft',
     title: 'Made by hand, worn with heart',
-    body: '[Editorial paragraph — two or three sentences about the artisans, the techniques and the time each piece takes.]',
-    ctaLabel: 'Our story',
+    titleItalic: 'worn with heart',
+    body: '[Two or three sentences about the craft behind Kaushal’s — the artisans, the techniques, the fabrics — and what makes each piece indo-western.]',
+    ctaLabel: 'Discover our story',
     ctaHref: ROUTES.page('about'),
-    image: placeholder('Editorial · craft · 4:5', 1200, 1500),
+    image: placeholder('Editorial image · 4:5', 1200, 1500),
   },
   occasions: (['everyday', 'festive', 'wedding', 'work'] as const).map((handle) => {
     const c = collection(handle);
@@ -91,20 +106,15 @@ export const mockHome: HomeContent = {
     'saree-maroon-georgette-05', // Sale
     'lehenga-maroon-velvet-02',
     'kurti-brown-handloom-06', // Sold out
+    // Tablet shows six; mobile and desktop show the first four.
+    'saree-ivory-banarasi-01',
+    'lehenga-gold-tissue-05',
   ]),
   promises: [
-    { icon: 'HandHeart', title: 'Handcrafted', text: '[Short line about handwork.]' },
-    {
-      icon: 'Truck',
-      title: 'Free shipping above ₹[AMOUNT]',
-      text: '[Short line about delivery times across India.]',
-    },
-    {
-      icon: 'RotateCcw',
-      title: 'Easy returns within [X] days',
-      text: '[Short line about the returns process.]',
-    },
-    { icon: 'ShieldCheck', title: 'Secure payment', text: 'UPI, cards, COD' },
+    { icon: 'Sparkles', title: 'Handcrafted', text: '[Short craft promise]' },
+    { icon: 'Truck', title: 'Free shipping', text: 'On orders above ₹[AMOUNT]' },
+    { icon: 'RotateCcw', title: 'Easy returns', text: 'Within [X] days' },
+    { icon: 'Lock', title: 'Secure payment', text: 'UPI, cards, COD' },
   ],
   instagram,
 };

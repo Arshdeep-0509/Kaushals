@@ -1,6 +1,17 @@
 import type { Metadata } from 'next';
 
-import { Hero, NewArrivals, QuickCategoryChips, ShopByCategory } from '@/components/home';
+import {
+  Bestsellers,
+  Editorial,
+  Hero,
+  NewArrivals,
+  Newsletter,
+  PromiseStrip,
+  QuickCategoryChips,
+  ShopByCategory,
+  ShopByOccasion,
+  ThroughOurLens,
+} from '@/components/home';
 import { SITE_NAME } from '@/lib/constants';
 import { getHomeContent } from '@/lib/data';
 
@@ -35,7 +46,12 @@ export default async function HomePage() {
       <QuickCategoryChips />
       <ShopByCategory copy={home.sectionCopy.categories} categories={home.categories} />
       <NewArrivals copy={home.sectionCopy.newArrivals} products={home.newArrivals} />
-      {/* Prompt 9: Editorial, ShopByOccasion, Bestsellers, PromiseStrip, ThroughOurLens, Newsletter */}
+      <Editorial content={home.editorial} />
+      <ShopByOccasion copy={home.sectionCopy.occasions} occasions={home.occasions} />
+      <Bestsellers copy={home.sectionCopy.bestsellers} products={home.bestsellers} />
+      <PromiseStrip promises={home.promises} />
+      <ThroughOurLens copy={home.sectionCopy.instagram} posts={home.instagram} />
+      <Newsletter copy={home.sectionCopy.newsletter} />
     </>
   );
 }

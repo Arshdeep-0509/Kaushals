@@ -40,6 +40,16 @@ export const productColours = {
 
 export type ProductColour = keyof typeof productColours;
 
+/** Background tones for the Instagram strip placeholders, cycled per tile. */
+export const instagramTones = [
+  '#D9C7A0',
+  '#E6DCC8',
+  '#CFBE98',
+  '#EADBB0',
+  '#D9C7A0',
+  '#DCD3BC',
+] as const;
+
 /** Min-width breakpoints in px (match --breakpoint-* in globals.css). */
 export const breakpoints = {
   sm: 480,

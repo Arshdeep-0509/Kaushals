@@ -3,6 +3,7 @@ import Link from 'next/link';
 
 import { cn } from '@/lib/utils';
 
+import { ItalicTitle } from './italic-title';
 import { Ornament } from './ornament';
 
 type SectionHeadingProps = {
@@ -19,25 +20,6 @@ type SectionHeadingProps = {
   id?: string;
   className?: string;
 };
-
-function renderTitle(title: string, italic?: string) {
-  if (!italic) return title;
-  const index = title.indexOf(italic);
-  if (index === -1) {
-    return (
-      <>
-        {title} <em className="italic">{italic}</em>
-      </>
-    );
-  }
-  return (
-    <>
-      {title.slice(0, index)}
-      <em className="italic">{italic}</em>
-      {title.slice(index + italic.length)}
-    </>
-  );
-}
 
 export function SectionHeading({
   eyebrow,
@@ -59,7 +41,7 @@ export function SectionHeading({
     >
       {eyebrow ? <p className="text-eyebrow">{eyebrow}</p> : null}
       <Heading id={id} className="text-h2 text-brown">
-        {renderTitle(title, titleItalic)}
+        <ItalicTitle title={title} italic={titleItalic} />
       </Heading>
       {showOrnament ? <Ornament variant={centered ? 'center' : 'left'} className="mt-2" /> : null}
     </div>

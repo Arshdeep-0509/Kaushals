@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Sheet, SheetClose, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { useIsMobile } from '@/hooks/use-media-query';
-import { searchAction, type SearchResponse } from '@/lib/actions/search';
+import { searchAction, type SearchResponse } from '@/app/actions/search';
 import {
   MEGA_MENU,
   POPULAR_SEARCHES,

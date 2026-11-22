@@ -22,8 +22,11 @@ export type QuickAddHandler = (product: ProductCardData, size: string) => void;
 
 type ProductCardProps = {
   product: ProductCardData;
-  /** compact: mobile/tablet grids and carousels (16px name, tighter gaps). */
-  variant?: 'default' | 'compact';
+  /**
+   * compact: mobile/tablet grids and carousels (16px name, tighter gaps).
+   * responsive: compact below lg, default from lg (one card set for every breakpoint).
+   */
+  variant?: 'default' | 'compact' | 'responsive';
   /** Preload the primary image (first row above the fold). */
   priority?: boolean;
   /** Hover quick-add bar. Only rendered on hover-capable devices. */
@@ -36,6 +39,16 @@ type ProductCardProps = {
 };
 
 const DEFAULT_SIZES = '(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw';
+
+const VARIANT_CLASSES = {
+  default: { card: 'gap-3.5', info: 'gap-1.5', name: 'text-[19px]' },
+  compact: { card: 'gap-2.5', info: 'gap-1', name: 'text-base' },
+  responsive: {
+    card: 'gap-2.5 lg:gap-3.5',
+    info: 'gap-1 lg:gap-1.5',
+    name: 'text-base lg:text-[19px]',
+  },
+} as const;
 
 /** 1 → 1.03 over 600ms on hover. The wrapper clips it; never under reduced motion. */
 const imageZoom =
@@ -61,7 +74,7 @@ export function ProductCard({
   const isMobile = useIsMobile();
   const nameId = React.useId();
   const canHover = useMediaQuery('(hover: hover)');
-  const compact = variant === 'compact';
+  const sizing = VARIANT_CLASSES[variant];
   const link = href ?? ROUTES.product(product.handle);
   const [primary, secondary] = product.images;
   const allSoldOut = product.sizes.length > 0 && product.sizes.every((s) => !s.available);
@@ -96,11 +109,7 @@ export function ProductCard({
   return (
     <article
       aria-labelledby={nameId}
-      className={cn(
-        'group/card relative flex flex-col',
-        compact ? 'gap-2.5' : 'gap-3.5',
-        className,
-      )}
+      className={cn('group/card relative flex flex-col', sizing.card, className)}
     >
       <Link href={link} aria-labelledby={nameId} className="absolute inset-0 z-[1]" />
 
@@ -182,16 +191,13 @@ export function ProductCard({
         ) : null}
       </div>
 
-      <div className={cn('flex min-w-0 flex-col', compact ? 'gap-1' : 'gap-1.5')}>
+      <div className={cn('flex min-w-0 flex-col', sizing.info)}>
         <p className="text-[11px] leading-none tracking-[0.2em] text-brown-soft uppercase">
           {product.productType}
         </p>
         <h3
           id={nameId}
-          className={cn(
-            'truncate font-display leading-[1.3] text-brown',
-            compact ? 'text-base' : 'text-[19px]',
-          )}
+          className={cn('truncate font-display leading-[1.3] text-brown', sizing.name)}
         >
           {product.title}
         </h3>

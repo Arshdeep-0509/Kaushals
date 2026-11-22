@@ -166,6 +166,8 @@ export type InstagramPost = {
 export type Editorial = {
   eyebrow: string;
   title: string;
+  /** Part of `title` set in italic. */
+  titleItalic?: string;
   body: string;
   ctaLabel: string;
   ctaHref: string;
@@ -179,7 +181,7 @@ export type Occasion = {
 };
 
 /** lucide-react icon names used by the promise strip. */
-export type PromiseIcon = 'HandHeart' | 'Truck' | 'RotateCcw' | 'ShieldCheck';
+export type PromiseIcon = 'Sparkles' | 'Truck' | 'RotateCcw' | 'Lock';
 
 export type BrandPromise = {
   icon: PromiseIcon;
@@ -193,12 +195,20 @@ export type SectionCopy = {
   title: string;
   /** Part of `title` set in italic. */
   titleItalic?: string;
+  /** Supporting line under the title. */
+  body?: string;
   action?: { label: string; href: string };
+  /** Longer label for the full-width mobile button, e.g. "View all bestsellers". */
+  mobileActionLabel?: string;
 };
 
 export type HomeSectionCopy = {
   categories: SectionCopy;
   newArrivals: SectionCopy;
+  occasions: SectionCopy;
+  bestsellers: SectionCopy;
+  instagram: SectionCopy;
+  newsletter: SectionCopy;
 };
 
 export type HomeContent = {

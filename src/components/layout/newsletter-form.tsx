@@ -3,11 +3,9 @@
 import * as React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
-import { z } from 'zod';
-
+import { subscribeToNewsletter } from '@/app/actions/newsletter';
+import { newsletterSchema } from '@/lib/schemas';
 import { cn } from '@/lib/utils';
-
-const emailSchema = z.email();
 
 type NewsletterFormProps = {
   id: string;
@@ -23,15 +21,25 @@ export function NewsletterForm({ id, label, variant, labelClassName }: Newslette
   const [error, setError] = React.useState<string | null>(null);
   const errorId = `${id}-error`;
 
-  const onSubmit = (event: React.FormEvent) => {
+  const [pending, setPending] = React.useState(false);
+
+  const onSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!emailSchema.safeParse(email.trim()).success) {
-      setError('Enter a valid email address.');
+    const parsed = newsletterSchema.safeParse({ email });
+    if (!parsed.success) {
+      setError(parsed.error.issues[0]?.message ?? 'Enter a valid email address.');
       return;
     }
     setError(null);
+    setPending(true);
+    const result = await subscribeToNewsletter(parsed.data.email);
+    setPending(false);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
     setEmail('');
-    toast('Thank you for subscribing', { description: 'Look out for our next collection.' });
+    toast('Thank you — you’re on the list.', { description: 'Look out for our next collection.' });
   };
 
   return (
@@ -63,6 +71,7 @@ export function NewsletterForm({ id, label, variant, labelClassName }: Newslette
         <button
           type="submit"
           aria-label="Subscribe"
+          disabled={pending}
           className={cn(
             'grid shrink-0 cursor-pointer place-items-center focus-visible:outline-gold',
             variant === 'underline'

@@ -70,8 +70,7 @@ export function MobileFooter() {
             <li key={social.network}>
               <a
                 href={social.href}
-                target="_blank"
-                rel="noopener noreferrer"
+                {...(social.href !== '#' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                 aria-label={social.label}
                 className="grid size-11 place-items-center rounded-full border border-ivory/40 text-ivory hover:text-gold"
               >
