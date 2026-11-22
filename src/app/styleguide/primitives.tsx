@@ -125,7 +125,7 @@ export function Primitives() {
   const [price, setPrice] = React.useState<number[]>([2000, 15000]);
 
   return (
-    <div className="grid gap-14 md:gap-16">
+    <div className="grid grid-cols-1 gap-14 md:gap-16">
       <Block title="Buttons · variants">
         <div className="flex flex-wrap items-center gap-4">
           {variants.map((variant) => (

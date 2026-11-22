@@ -333,3 +333,11 @@
     padding-block: 6rem; /* 96px */
   }
 }
+
+/* Hides the scrollbar but keeps native scrolling (rails, chip rows). */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

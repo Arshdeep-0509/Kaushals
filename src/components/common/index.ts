@@ -1,6 +1,13 @@
-/*
- * Shared building blocks used across pages (Prompt 5).
- * Planned exports: ImagePlaceholder, SectionHeading, Ornament, Container, PriceTag, ColorDots, ProductCard, Wordmark
- * Add each component here as it is built: export { Name } from './name';
- */
-export {};
+/* Shared building blocks used across pages. Import from '@/components/common'. */
+export { ColorDots } from './color-dots';
+export { Container } from './container';
+export { ImagePlaceholder, type ImageRatio, type ImageTone } from './image-placeholder';
+export { Ornament } from './ornament';
+export { PriceTag } from './price-tag';
+export { ProductBadge } from './product-badge';
+export { ProductCard, type QuickAddHandler } from './product-card';
+export { ProductGrid } from './product-grid';
+export { ProductRail } from './product-rail';
+export { SectionHeading } from './section-heading';
+export { SkeletonCard } from './skeleton-card';
+export { Wordmark } from './wordmark';

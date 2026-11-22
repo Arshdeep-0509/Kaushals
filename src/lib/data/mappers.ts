@@ -1,15 +1,21 @@
-import type { Money, Product, ProductCardData, Variant } from '@/lib/types';
+import { discountPercent } from '@/lib/utils';
+import type { Money, Product, ProductCardData, SizeAvailability, Variant } from '@/lib/types';
 
-/** Whole percent saved, e.g. compare 5,000 → price 4,000 = 20. Null when not discounted. */
-export function discountPercent(price: Money, compareAtPrice: Money | null): number | null {
-  if (!compareAtPrice || compareAtPrice.amount <= price.amount) return null;
-  return Math.round(((compareAtPrice.amount - price.amount) / compareAtPrice.amount) * 100);
-}
+export { discountPercent };
 
 /** The variant whose price the card shows: cheapest available, else cheapest overall. */
 function displayVariant(variants: Variant[]): Variant | undefined {
   const byPrice = [...variants].sort((a, b) => a.price.amount - b.price.amount);
   return byPrice.find((v) => v.available) ?? byPrice[0];
+}
+
+/** Sizes in option order; a size is available if any colour of it is in stock. */
+function sizeAvailability(product: Product): SizeAvailability[] {
+  const sizes = product.options.find((o) => o.name === 'Size')?.values ?? [];
+  return sizes.map((size) => ({
+    size,
+    available: product.variants.some((v) => v.size === size && v.available),
+  }));
 }
 
 /** Reduces a full Product to what a product card renders. Used by every data source. */
@@ -28,5 +34,6 @@ export function toCardData(product: Product): ProductCardData {
     badge: product.badge ?? null,
     images: product.images.slice(0, 2),
     swatches: product.swatches,
+    sizes: sizeAvailability(product),
   };
 }

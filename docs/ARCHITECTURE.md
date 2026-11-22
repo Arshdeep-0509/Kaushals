@@ -49,14 +49,14 @@ src/
     data/
       index.ts              PUBLIC data API (server-only). The only data import for pages/components.
       provider.ts           DataProvider contract that each source implements.
-      mappers.ts            toCardData, discountPercent. Shared by all sources.
+      mappers.ts            toCardData (card shape incl. size availability). Shared by all sources.
       mock/                 In-memory source: products.ts (16), collections.ts (11), home.ts, index.ts.
       shopify/              Storefront API source: client.ts (stub, throws), queries/ (GraphQL, later).
     types.ts                Domain types mirroring the Shopify product CSV.
     constants.ts            ROUTES, INFO_PAGES, MAIN_NAV, MEGA_MENU, FOOTER_LINKS, TAB_BAR,
                             ANNOUNCEMENTS, INSTAGRAM_HANDLE/URL; re-exports breakpoints.
     env.ts                  Zod-validated environment. Shopify vars optional while USE_MOCK_DATA=true.
-    utils.ts                cn() (tailwind-merge aware of our tokens), formatINR().
+    utils.ts                cn() (tailwind-merge aware of our tokens), formatINR(), discountPercent().
     design-tokens.ts        JS mirror of the CSS tokens, plus product swatch colours.
   styles/                   Reserved. Global CSS stays in app/globals.css.
 ```

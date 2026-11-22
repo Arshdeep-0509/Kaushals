@@ -89,6 +89,13 @@ export type ProductCardData = Pick<Product, 'handle' | 'title' | 'productType' |
   badge: ProductBadge | null;
   /** First two images: primary and hover. */
   images: Image[];
+  /** Size options in display order; available if any colourway is in stock. For quick add. */
+  sizes: SizeAvailability[];
+};
+
+export type SizeAvailability = {
+  size: string;
+  available: boolean;
 };
 
 export type Collection = {

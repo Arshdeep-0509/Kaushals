@@ -1,0 +1,171 @@
+'use client';
+
+import * as React from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { Heart } from 'lucide-react';
+import { toast } from 'sonner';
+
+import { useMediaQuery } from '@/hooks/use-media-query';
+import { ROUTES } from '@/lib/constants';
+import type { ProductCardData } from '@/lib/types';
+import { cn } from '@/lib/utils';
+
+import { ColorDots } from './color-dots';
+import { ImagePlaceholder } from './image-placeholder';
+import { PriceTag } from './price-tag';
+import { ProductBadge } from './product-badge';
+
+export type QuickAddHandler = (product: ProductCardData, size: string) => void;
+
+type ProductCardProps = {
+  product: ProductCardData;
+  /** compact: mobile/tablet grids and carousels (16px name, tighter gaps). */
+  variant?: 'default' | 'compact';
+  /** Preload the primary image (first row above the fold). */
+  priority?: boolean;
+  /** Hover quick-add bar. Only rendered on hover-capable devices. */
+  showQuickAdd?: boolean;
+  href?: string;
+  onQuickAdd?: QuickAddHandler;
+  /** next/image sizes for the card image. */
+  sizes?: string;
+  className?: string;
+};
+
+const DEFAULT_SIZES = '(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw';
+
+/*
+ * One stretched link (first in the DOM) covers the whole card, so the card is a single tab
+ * stop and its accessible name is the product name. Wishlist and size buttons sit above it.
+ */
+export function ProductCard({
+  product,
+  variant = 'default',
+  priority = false,
+  showQuickAdd = true,
+  href,
+  onQuickAdd,
+  sizes = DEFAULT_SIZES,
+  className,
+}: ProductCardProps) {
+  const router = useRouter();
+  const nameId = React.useId();
+  const canHover = useMediaQuery('(hover: hover)');
+  const compact = variant === 'compact';
+  const link = href ?? ROUTES.product(product.handle);
+  const [primary, secondary] = product.images;
+  const allSoldOut = product.sizes.length > 0 && product.sizes.every((s) => !s.available);
+
+  const handleQuickAdd = (size: string) => {
+    if (onQuickAdd) {
+      onQuickAdd(product, size);
+      return;
+    }
+    toast('Added to bag', {
+      description: `${product.title} · ${size}`,
+      action: { label: 'View bag', onClick: () => router.push(ROUTES.cart) },
+    });
+  };
+
+  return (
+    <article
+      aria-labelledby={nameId}
+      className={cn(
+        'group/card relative flex flex-col',
+        compact ? 'gap-2.5' : 'gap-3.5',
+        className,
+      )}
+    >
+      <Link href={link} aria-labelledby={nameId} className="absolute inset-0 z-[1]" />
+
+      <div className="relative overflow-hidden">
+        <ImagePlaceholder
+          ratio="3/4"
+          image={primary ?? { url: null, alt: product.title, width: 3, height: 4 }}
+          sizes={sizes}
+          priority={priority}
+        />
+
+        {canHover && secondary ? (
+          <div
+            aria-hidden
+            className="absolute inset-0 opacity-0 transition-opacity duration-(--duration-base) ease-luxe group-hover/card:opacity-100"
+          >
+            <ImagePlaceholder ratio="3/4" tone="sand" image={secondary} sizes={sizes} />
+          </div>
+        ) : null}
+
+        <ProductBadge
+          badge={product.badge}
+          className="pointer-events-none absolute top-3 left-3 z-[2]"
+        />
+
+        <button
+          type="button"
+          aria-label="Add to wishlist"
+          aria-describedby={nameId}
+          onClick={() => toast('Wishlist coming soon')}
+          className="absolute top-1 right-1 z-[2] inline-flex size-11 cursor-pointer items-center justify-center text-brown transition-colors duration-(--duration-fast) hover:text-ink"
+        >
+          <Heart className="size-5 fill-ivory" strokeWidth={1.4} aria-hidden />
+        </button>
+
+        {showQuickAdd && canHover && product.sizes.length > 0 ? (
+          <div
+            className={cn(
+              'absolute inset-x-0 bottom-0 z-[2] flex flex-col gap-2 bg-ivory/96 p-3',
+              'invisible translate-y-full opacity-0',
+              // Visibility transitions only on hide; on show it flips at once so the sizes are
+              // focusable the instant focus enters the card.
+              'transition-[translate,opacity,visibility] duration-(--duration-base) ease-luxe',
+              'group-focus-within/card:visible group-focus-within/card:translate-y-0 group-focus-within/card:opacity-100 group-focus-within/card:transition-[translate,opacity]',
+              'group-hover/card:visible group-hover/card:translate-y-0 group-hover/card:opacity-100 group-hover/card:transition-[translate,opacity]',
+            )}
+          >
+            <p className="text-center text-[11px] font-medium tracking-[0.18em] text-brown uppercase">
+              {allSoldOut ? 'Sold out' : 'Quick add · select size'}
+            </p>
+            <div className="grid grid-cols-6 gap-1">
+              {product.sizes.map(({ size, available }) => (
+                <button
+                  key={size}
+                  type="button"
+                  disabled={!available}
+                  aria-label={available ? `Add size ${size} to bag` : `Size ${size}, sold out`}
+                  aria-describedby={nameId}
+                  onClick={() => handleQuickAdd(size)}
+                  className={cn(
+                    'h-9 min-w-0 cursor-pointer border border-line bg-white px-0.5 text-xs text-brown',
+                    'transition-colors duration-(--duration-fast) hover:border-brown hover:bg-brown hover:text-ivory',
+                    'disabled:cursor-not-allowed disabled:border-gold-soft disabled:text-brown-soft/70 disabled:line-through disabled:hover:bg-white disabled:hover:text-brown-soft/70',
+                    product.sizes.length > 6 && 'text-[11px]',
+                  )}
+                >
+                  {size}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
+      </div>
+
+      <div className={cn('flex min-w-0 flex-col', compact ? 'gap-1' : 'gap-1.5')}>
+        <p className="text-[11px] leading-none tracking-[0.2em] text-brown-soft uppercase">
+          {product.productType}
+        </p>
+        <h3
+          id={nameId}
+          className={cn(
+            'truncate font-display leading-[1.3] text-brown',
+            compact ? 'text-base' : 'text-[19px]',
+          )}
+        >
+          {product.title}
+        </h3>
+        <PriceTag price={product.price} compareAtPrice={product.compareAtPrice} />
+        <ColorDots swatches={product.swatches} className="pt-0.5" />
+      </div>
+    </article>
+  );
+}

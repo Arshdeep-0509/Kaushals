@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { breakpoints, colors, designWidths, type ColorToken } from '@/lib/design-tokens';
+import { getCollection } from '@/lib/data';
 import { formatINR } from '@/lib/utils';
 
+import { CommonShowcase } from './common-showcase';
 import { Primitives } from './primitives';
 
 export const metadata: Metadata = {
@@ -111,7 +113,20 @@ function SectionHeading({ eyebrow, title }: { eyebrow: string; title: string }) 
   );
 }
 
-export default function StyleguidePage() {
+const FEATURED_HANDLES = [
+  'kurti-ivory-chanderi-01', // New
+  'kurti-maroon-silk-02', // Sale
+  'kurti-brown-handloom-06', // Sold out
+];
+
+export default async function StyleguidePage() {
+  const all = await getCollection('all', { first: 16 });
+  const products = all?.products ?? [];
+  const featured = FEATURED_HANDLES.flatMap((handle) => {
+    const product = products.find((p) => p.handle === handle);
+    return product ? [product] : [];
+  });
+
   return (
     <main className="bg-ivory text-brown">
       <div className="container-site section-y">
@@ -215,7 +230,11 @@ export default function StyleguidePage() {
           </ul>
         </section>
 
-        <section id="primitives" className="section-y" aria-labelledby="primitives-title">
+        <section
+          id="primitives"
+          className="border-b border-gold-soft section-y"
+          aria-labelledby="primitives-title"
+        >
           <header className="mb-8 md:mb-12">
             <p className="text-eyebrow">05 · Components</p>
             <h2 id="primitives-title" className="mt-3 text-h2">
@@ -223,6 +242,16 @@ export default function StyleguidePage() {
             </h2>
           </header>
           <Primitives />
+        </section>
+
+        <section id="common" className="section-y" aria-labelledby="common-title">
+          <header className="mb-8 md:mb-12">
+            <p className="text-eyebrow">06 · Components</p>
+            <h2 id="common-title" className="mt-3 text-h2">
+              Common components
+            </h2>
+          </header>
+          <CommonShowcase products={products} featured={featured} />
         </section>
       </div>
     </main>

@@ -22,6 +22,15 @@ export function cn(...inputs: ClassValue[]): string {
   return twMerge(clsx(inputs));
 }
 
+/** Whole percent saved, e.g. compare 5,000 → price 4,000 = 20. Null when not discounted. */
+export function discountPercent(
+  price: { amount: number },
+  compareAtPrice: { amount: number } | null | undefined,
+): number | null {
+  if (!compareAtPrice || compareAtPrice.amount <= price.amount) return null;
+  return Math.round(((compareAtPrice.amount - price.amount) / compareAtPrice.amount) * 100);
+}
+
 const inrFormatter = new Intl.NumberFormat('en-IN', {
   style: 'currency',
   currency: 'INR',
