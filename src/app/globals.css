@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
 
 /*
  * Kaushal's design tokens. This file and src/lib/design-tokens.ts are the only places
@@ -31,6 +32,7 @@
   --color-sale: #9e3b2f;
   --color-success: #4f6b3a;
   --color-success-bg: #e3ebda;
+  --color-handle: #d9c48e; /* bottom-sheet drag handle */
 
   --font-display: var(--font-playfair), Georgia, serif;
   --font-sans: var(--font-jost), system-ui, sans-serif;
@@ -41,17 +43,87 @@
   --breakpoint-xl: 1280px;
   --breakpoint-2xl: 1440px;
 
+  /*
+   * Brand corners are square. Tailwind's default radius scale is pinned to --radius (0) so a
+   * stray rounded-md stays square. Only rounded-full, rounded-pill, rounded-input (2px) and
+   * rounded-sheet (16px, bottom-sheet top) produce curves.
+   */
+  --radius-xs: var(--radius);
+  --radius-sm: var(--radius);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius);
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-3xl: var(--radius);
+  --radius-4xl: var(--radius);
   --radius-none: 0;
   --radius-input: 2px;
   --radius-pill: 999px;
   --radius-sheet: 16px;
 
   --shadow-drawer: -12px 0 32px rgb(62 39 19 / 0.12);
+  --shadow-drawer-left: 12px 0 32px rgb(62 39 19 / 0.12);
   --shadow-bar: 0 -4px 16px rgb(62 39 19 / 0.08);
   --shadow-toast: 0 8px 24px rgb(62 39 19 / 0.25);
   --shadow-menu: 0 12px 24px rgb(62 39 19 / 0.08);
 
   --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-skeleton: skeleton-pulse 1.6s ease-in-out infinite;
+
+  @keyframes skeleton-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.45;
+    }
+  }
+}
+
+/* shadcn/ui semantic tokens, mapped onto the brand palette. No dark mode. */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+:root {
+  --background: var(--color-ivory);
+  --foreground: var(--color-brown);
+  --card: var(--color-white);
+  --card-foreground: var(--color-brown);
+  --popover: var(--color-white);
+  --popover-foreground: var(--color-brown);
+  --primary: var(--color-brown);
+  --primary-foreground: var(--color-ivory);
+  --secondary: var(--color-sand);
+  --secondary-foreground: var(--color-brown);
+  --muted: var(--color-sand);
+  --muted-foreground: var(--color-brown-soft);
+  --accent: var(--color-gold-soft);
+  --accent-foreground: var(--color-brown);
+  --destructive: var(--color-sale);
+  --border: var(--color-gold-soft);
+  --input: var(--color-line);
+  --ring: var(--color-gold-deep);
+  --radius: 0px;
 }
 
 /* Values without a Tailwind namespace. Use as duration-(--duration-base), z-(--z-header). */
@@ -68,6 +140,18 @@
 }
 
 @layer base {
+  /*
+   * A bare `border` class draws a gold-soft hairline. Outline colour is preset to gold so
+   * focus rings never fade in from currentColor on elements with transition-colors.
+   */
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    border-color: var(--color-border);
+    outline-color: var(--color-gold-deep);
+  }
+
   html {
     background-color: var(--color-ivory);
     color: var(--color-brown);

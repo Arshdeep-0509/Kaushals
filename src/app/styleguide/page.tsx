@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { breakpoints, colors, designWidths, type ColorToken } from '@/lib/design-tokens';
 import { formatINR } from '@/lib/utils';
 
+import { Primitives } from './primitives';
+
 export const metadata: Metadata = {
   title: "Styleguide · Kaushal's",
   robots: { index: false, follow: false },
@@ -52,6 +54,7 @@ const swatches: Swatch[] = [
   { token: 'sale', role: 'Sale price, errors', pair: ['sale', 'ivory'] },
   { token: 'success', role: 'Success text', pair: ['success', 'success-bg'] },
   { token: 'success-bg', role: 'Success background', pair: ['success', 'success-bg'] },
+  { token: 'handle', role: 'Bottom-sheet drag handle', pair: ['handle', 'white'] },
 ];
 
 const typeSpecimens = [
@@ -182,7 +185,7 @@ export default function StyleguidePage() {
           </div>
         </section>
 
-        <section className="section-y" aria-labelledby="layout">
+        <section className="border-b border-gold-soft section-y" aria-labelledby="layout">
           <SectionHeading eyebrow="04 · Layout" title="Spacing and breakpoints" />
           <h3 id="layout" className="text-h3">
             Brand rhythm
@@ -210,6 +213,16 @@ export default function StyleguidePage() {
               </li>
             ))}
           </ul>
+        </section>
+
+        <section id="primitives" className="section-y" aria-labelledby="primitives-title">
+          <header className="mb-8 md:mb-12">
+            <p className="text-eyebrow">05 · Components</p>
+            <h2 id="primitives-title" className="mt-3 text-h2">
+              Primitives
+            </h2>
+          </header>
+          <Primitives />
         </section>
       </div>
     </main>
