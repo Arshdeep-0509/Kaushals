@@ -1,0 +1,68 @@
+import { z } from 'zod';
+
+/** Treats unset or blank values as undefined so `.optional()` / `.default()` apply. */
+const optionalString = z.preprocess(
+  (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+  z.string().trim().optional(),
+);
+
+const booleanFlag = z
+  .preprocess(
+    (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+    z.enum(['true', 'false', '1', '0']).optional(),
+  )
+  .transform((value) => value === undefined || value === 'true' || value === '1');
+
+const envSchema = z
+  .object({
+    SHOPIFY_STORE_DOMAIN: optionalString,
+    SHOPIFY_STOREFRONT_ACCESS_TOKEN: optionalString,
+    SHOPIFY_API_VERSION: optionalString.transform((value) => value ?? '2025-10'),
+    SHOPIFY_REVALIDATION_SECRET: optionalString,
+    NEXT_PUBLIC_SITE_URL: optionalString
+      .transform((value) => value ?? 'http://localhost:3000')
+      .pipe(z.url()),
+    NEXT_PUBLIC_INSTAGRAM_HANDLE: optionalString.transform((value) => value ?? '[instaid]'),
+    /** Defaults to true, so a missing flag never breaks local development. */
+    USE_MOCK_DATA: booleanFlag,
+  })
+  .superRefine((values, ctx) => {
+    if (values.USE_MOCK_DATA) return;
+    if (!values.SHOPIFY_STORE_DOMAIN) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['SHOPIFY_STORE_DOMAIN'],
+        message: 'Required when USE_MOCK_DATA is false.',
+      });
+    }
+    if (!values.SHOPIFY_STOREFRONT_ACCESS_TOKEN) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['SHOPIFY_STOREFRONT_ACCESS_TOKEN'],
+        message: 'Required when USE_MOCK_DATA is false.',
+      });
+    }
+  });
+
+export type Env = z.infer<typeof envSchema>;
+
+/*
+ * Each variable is referenced explicitly so Next.js can inline the NEXT_PUBLIC_* values
+ * into client bundles. Non-public values are only defined on the server; in the browser
+ * they read as undefined, and USE_MOCK_DATA falls back to true, so validation still passes.
+ */
+const parsed = envSchema.safeParse({
+  SHOPIFY_STORE_DOMAIN: process.env.SHOPIFY_STORE_DOMAIN,
+  SHOPIFY_STOREFRONT_ACCESS_TOKEN: process.env.SHOPIFY_STOREFRONT_ACCESS_TOKEN,
+  SHOPIFY_API_VERSION: process.env.SHOPIFY_API_VERSION,
+  SHOPIFY_REVALIDATION_SECRET: process.env.SHOPIFY_REVALIDATION_SECRET,
+  NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+  NEXT_PUBLIC_INSTAGRAM_HANDLE: process.env.NEXT_PUBLIC_INSTAGRAM_HANDLE,
+  USE_MOCK_DATA: process.env.USE_MOCK_DATA,
+});
+
+if (!parsed.success) {
+  throw new Error(`Invalid environment variables:\n${z.prettifyError(parsed.error)}`);
+}
+
+export const env: Env = parsed.data;
