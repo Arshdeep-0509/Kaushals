@@ -20,6 +20,8 @@ type BaseProps = {
   children?: React.ReactNode;
   /** Above-the-fold image: preloads it (next/image `preload`). */
   priority?: boolean;
+  /** Hide from assistive tech, e.g. a thumbnail inside a link that already has a name. */
+  decorative?: boolean;
 };
 
 /** `sizes` is required whenever a real image may render. */
@@ -43,6 +45,7 @@ export function ImagePlaceholder({
   className,
   children,
   priority = false,
+  decorative = false,
   image,
   sizes,
 }: ImagePlaceholderProps) {
@@ -57,7 +60,7 @@ export function ImagePlaceholder({
       >
         <NextImage
           src={image.url}
-          alt={image.alt}
+          alt={decorative ? '' : image.alt}
           fill
           sizes={sizes}
           preload={priority}
@@ -74,8 +77,9 @@ export function ImagePlaceholder({
       style={{ aspectRatio }}
     >
       <div
-        role="img"
-        aria-label={caption || 'Image placeholder'}
+        {...(decorative
+          ? { 'aria-hidden': true }
+          : { role: 'img', 'aria-label': caption || 'Image placeholder' })}
         className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 p-4 text-center"
       >
         <ImageIcon className="size-7" strokeWidth={1.2} aria-hidden />

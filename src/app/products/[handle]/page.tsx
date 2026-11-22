@@ -32,10 +32,10 @@ async function ProductStub({ params }: Pick<PageProps<'/products/[handle]'>, 'pa
 
 export default function ProductPage({ params }: PageProps<'/products/[handle]'>) {
   return (
-    <main className="container-site section-y">
+    <div className="container-site section-y">
       <Suspense fallback={<Skeleton className="h-11 w-56" />}>
         <ProductStub params={params} />
       </Suspense>
-    </main>
+    </div>
   );
 }

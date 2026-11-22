@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 
+import { SiteShell } from '@/components/layout';
 import { Providers } from '@/components/providers';
 
 import { jost, playfair } from './fonts';
@@ -13,8 +14,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="en" className={`${playfair.variable} ${jost.variable} h-full`}>
-      <body className="flex min-h-full flex-col font-sans">
-        <Providers>{children}</Providers>
+      {/* Below md the fixed tab bar (64px + safe area) must never cover content. */}
+      <body className="flex min-h-full flex-col pb-[calc(4rem+1px+env(safe-area-inset-bottom))] font-sans md:pb-0">
+        <Providers>
+          <SiteShell>{children}</SiteShell>
+        </Providers>
       </body>
     </html>
   );

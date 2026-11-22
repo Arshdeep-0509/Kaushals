@@ -10,9 +10,9 @@ export default async function ShopPage() {
   if (!result) notFound();
 
   return (
-    <main className="container-site section-y">
+    <div className="container-site section-y">
       <h1 className="text-h1">All Products</h1>
       <p className="mt-4 text-body text-brown-soft">{result.collection.productCount} products</p>
-    </main>
+    </div>
   );
 }

@@ -6,7 +6,9 @@ import { useRouter } from 'next/navigation';
 import { Heart } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { useMediaQuery } from '@/hooks/use-media-query';
+import { useCart } from '@/components/cart/cart-store';
+import { useUI } from '@/components/layout/ui-provider';
+import { useIsMobile, useMediaQuery } from '@/hooks/use-media-query';
 import { ROUTES } from '@/lib/constants';
 import type { ProductCardData } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -50,6 +52,9 @@ export function ProductCard({
   className,
 }: ProductCardProps) {
   const router = useRouter();
+  const cart = useCart();
+  const ui = useUI();
+  const isMobile = useIsMobile();
   const nameId = React.useId();
   const canHover = useMediaQuery('(hover: hover)');
   const compact = variant === 'compact';
@@ -62,9 +67,25 @@ export function ProductCard({
       onQuickAdd(product, size);
       return;
     }
+    const colour = product.swatches[0]?.name;
+    cart.addLine({
+      handle: product.handle,
+      title: product.title,
+      productType: product.productType,
+      variantTitle: [colour, size].filter(Boolean).join(' · '),
+      size,
+      colour,
+      image: primary ?? null,
+      price: product.price,
+      compareAtPrice: product.compareAtPrice,
+    });
     toast('Added to bag', {
-      description: `${product.title} · ${size}`,
-      action: { label: 'View bag', onClick: () => router.push(ROUTES.cart) },
+      description: `${[product.title, colour, size].filter(Boolean).join(' · ')}`,
+      action: {
+        label: 'View bag',
+        // md+: open the drawer. Mobile: the full bag page.
+        onClick: () => (isMobile ? router.push(ROUTES.cart) : ui.openOverlay('cart')),
+      },
     });
   };
 

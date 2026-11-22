@@ -26,10 +26,10 @@ async function CollectionStub({ params }: Pick<PageProps<'/shop/[collection]'>, 
 
 export default function CollectionPage({ params }: PageProps<'/shop/[collection]'>) {
   return (
-    <main className="container-site section-y">
+    <div className="container-site section-y">
       <Suspense fallback={<Skeleton className="h-11 w-56" />}>
         <CollectionStub params={params} />
       </Suspense>
-    </main>
+    </div>
   );
 }

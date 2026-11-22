@@ -33,19 +33,25 @@ src/
                             PriceTag, ColorDots, ProductCard, Wordmark.
     layout/                 Site chrome: AnnouncementBar, Header, MegaMenu, MobileMenu, TabletMenu,
                             SearchOverlay, CartDrawer, Footer, MobileFooter, MobileTabBar, SiteShell.
+                            ui-provider.tsx holds overlay state (menu | search | cart | mega) and
+                            focus return; routed.tsx holds the pathname-aware pieces (see below).
     home/                   Home sections in page order: Hero, QuickCategoryChips, ShopByCategory,
                             NewArrivals, Editorial, ShopByOccasion, Bestsellers, PromiseStrip,
                             ThroughOurLens, Newsletter.
     motion/                 Motion primitives (Reveal, Stagger) and shared presets.ts.
     product/                Product page parts (gallery, variant pickers, buy bar). Later prompt.
     listing/                Collection grid, filters, sort. Later prompt.
-    cart/                   Line items, totals, cart state. Later prompt.
+    cart/                   cart-store.ts: temporary client cart (context + useReducer, localStorage).
+                            API to keep when Shopify replaces it: lines, count, subtotal, addLine,
+                            updateQty, removeLine. useCartCount() for hydration-safe badges.
     account/                Account and order views. Later prompt.
   hooks/
     use-media-query.ts      SSR-safe matchMedia; useIsMobile / useIsTablet / useIsDesktop.
     use-scroll-direction.ts { direction, y }, rAF-throttled. For hide-on-scroll headers.
     use-mounted.ts          False on server and during hydration, true after.
   lib/
+    actions/                Server actions ('use server') for client components, e.g. search.ts
+                            (live search). They call lib/data; clients never import lib/data.
     data/
       index.ts              PUBLIC data API (server-only). The only data import for pages/components.
       provider.ts           DataProvider contract that each source implements.
@@ -87,6 +93,20 @@ Barrels: `components/{common,layout,home,motion}/index.ts`. Import from the fold
 - `searchParams`, `cookies()` and `headers()` are read inside `<Suspense>` too.
 - No `Date.now()`, `Math.random()` or `new Date()` during render outside `<Suspense>` + `connection()`.
 - A `notFound()` inside a streamed boundary returns HTTP 200 with `<meta name="robots" content="noindex">`.
+- `usePathname()` suspends in the root layout while a dynamic route's params are unknown. Site chrome
+  that reads it (header variant/active link, tab bar, close-on-navigate) lives in
+  `components/layout/routed.tsx` and renders inside `<Suspense>` with a pathname-free fallback.
+- Client state read by components inside those boundaries must render the server value during
+  hydration (`useMounted`, `useCartCount`), because they can hydrate after the state has loaded.
+
+## Site chrome rules
+
+- `SiteShell` (in the root layout) owns `<main id="main">`. Pages render a `<div>`, never `<main>`.
+- Header variant: `TRANSPARENT_HEADER_ROUTES` in constants (home). Tab bar hides on
+  `TAB_BAR_HIDDEN_ROUTES` (/products/_, /cart, /shop/_), which render their own action bars.
+- Open overlays through `useUI().openOverlay()`; pass `ui.restoreFocus` to the sheet/dialog
+  `onCloseAutoFocus` so focus returns to the opener.
+- Body has bottom padding below md for the fixed tab bar (64px + 1px border + safe area).
 
 ## Naming conventions
 

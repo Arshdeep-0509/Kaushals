@@ -13,10 +13,10 @@ async function OrderStub({ params }: Pick<PageProps<'/account/orders/[id]'>, 'pa
 
 export default function OrderPage({ params }: PageProps<'/account/orders/[id]'>) {
   return (
-    <main className="container-site section-y">
+    <div className="container-site section-y">
       <Suspense fallback={<Skeleton className="h-11 w-56" />}>
         <OrderStub params={params} />
       </Suspense>
-    </main>
+    </div>
   );
 }

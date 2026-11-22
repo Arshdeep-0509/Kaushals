@@ -1,0 +1,186 @@
+'use client';
+
+import * as React from 'react';
+import Link from 'next/link';
+import { ChevronDown, Heart, Menu, Search, ShoppingBag, User } from 'lucide-react';
+import { toast } from 'sonner';
+
+import { useCartCount } from '@/components/cart/cart-store';
+import { Wordmark } from '@/components/common';
+import { useIsMobile } from '@/hooks/use-media-query';
+import { useScrollDirection } from '@/hooks/use-scroll-direction';
+import { MAIN_NAV, ROUTES } from '@/lib/constants';
+import { cn } from '@/lib/utils';
+
+import { MEGA_MENU_ID, MegaMenuPanel, useMegaMenu } from './mega-menu';
+import { useUI } from './ui-provider';
+
+export type HeaderVariant = 'solid' | 'transparent';
+
+type HeaderProps = {
+  variant?: HeaderVariant;
+  /** Current route, for active states. Null while unknown (prerendered shell). */
+  pathname?: string | null;
+};
+
+const SOLID_AFTER = 80;
+const HIDE_AFTER = 200;
+
+const iconButton =
+  'relative grid size-11 shrink-0 cursor-pointer place-items-center transition-opacity duration-(--duration-fast) hover:opacity-70';
+
+export function Header({ variant = 'solid', pathname = null }: HeaderProps) {
+  const ui = useUI();
+  const count = useCartCount();
+  const isMobile = useIsMobile();
+  const { direction, y } = useScrollDirection();
+  const mega = useMegaMenu();
+
+  const overlayOpen = ui.open !== null;
+  const transparent = variant === 'transparent' && y <= SOLID_AFTER && !overlayOpen;
+  const hidden = direction === 'down' && y > HIDE_AFTER && !overlayOpen;
+  const bagLabel = `Bag, ${count} ${count === 1 ? 'item' : 'items'}`;
+
+  return (
+    <div
+      className={cn(
+        'sticky top-0 z-(--z-header)',
+        // Transparent headers overlay the hero: take no space, so nothing jumps on scroll.
+        variant === 'transparent' && 'h-0',
+      )}
+      onBlur={(event) => {
+        if (mega.open && !event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          mega.close();
+        }
+      }}
+    >
+      <header
+        className={cn(
+          'relative border-b transition-[translate,background-color,color,border-color] duration-(--duration-base) ease-luxe',
+          hidden && '-translate-y-full',
+          transparent
+            ? 'border-ivory/35 bg-transparent text-ivory'
+            : 'border-gold-soft bg-ivory/96 text-brown backdrop-blur-md',
+        )}
+      >
+        <div className="container-site grid h-15 grid-cols-[1fr_auto_1fr] items-center gap-4 max-md:px-2! md:h-21">
+          {/* Left: desktop nav or hamburger */}
+          <div className="flex items-center">
+            <button
+              type="button"
+              aria-label="Open menu"
+              aria-haspopup="dialog"
+              onClick={() => ui.openOverlay('menu')}
+              className={cn(iconButton, 'lg:hidden')}
+            >
+              <Menu className="size-[22px]" strokeWidth={1.4} aria-hidden />
+            </button>
+
+            <nav aria-label="Primary" className="hidden items-center gap-8 lg:flex">
+              {MAIN_NAV.map((item) =>
+                item.megaMenu ? (
+                  <button
+                    key={item.label}
+                    ref={mega.triggerRef}
+                    type="button"
+                    aria-expanded={mega.open}
+                    aria-controls={MEGA_MENU_ID}
+                    onClick={mega.toggle}
+                    onMouseEnter={mega.scheduleOpen}
+                    onMouseLeave={mega.scheduleClose}
+                    className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-label"
+                  >
+                    {item.label}
+                    <ChevronDown
+                      className={cn(
+                        'size-3.5 transition-transform duration-(--duration-fast)',
+                        mega.open && 'rotate-180',
+                      )}
+                      strokeWidth={1.4}
+                      aria-hidden
+                    />
+                  </button>
+                ) : (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    aria-current={pathname === item.href ? 'page' : undefined}
+                    className="inline-flex min-h-11 items-center text-label text-current hover:opacity-70"
+                  >
+                    {item.label}
+                  </Link>
+                ),
+              )}
+            </nav>
+          </div>
+
+          {/* Centre */}
+          <Wordmark tone={transparent ? 'ivory' : 'brown'} />
+
+          {/* Right */}
+          <div className="flex items-center justify-end gap-0.5 md:gap-1">
+            <Link
+              href={ROUTES.search}
+              aria-label="Search"
+              aria-haspopup="dialog"
+              className={cn(iconButton, 'text-current')}
+              onClick={(event) => {
+                event.preventDefault();
+                ui.openOverlay('search');
+              }}
+            >
+              <Search className="size-[22px]" strokeWidth={1.4} aria-hidden />
+            </Link>
+            <Link
+              href={ROUTES.account}
+              aria-label="Account"
+              className={cn(iconButton, 'hidden text-current lg:grid')}
+            >
+              <User className="size-[22px]" strokeWidth={1.4} aria-hidden />
+            </Link>
+            <button
+              type="button"
+              aria-label="Wishlist"
+              onClick={() => toast('Wishlist coming soon')}
+              className={cn(iconButton, 'hidden lg:grid')}
+            >
+              <Heart className="size-[22px]" strokeWidth={1.4} aria-hidden />
+            </button>
+            <Link
+              href={ROUTES.cart}
+              aria-label={bagLabel}
+              className={cn(iconButton, 'text-current')}
+              onClick={(event) => {
+                // md+ opens the drawer; mobile goes to the full bag page.
+                if (isMobile) return;
+                event.preventDefault();
+                ui.openOverlay('cart');
+              }}
+            >
+              <ShoppingBag className="size-[22px]" strokeWidth={1.4} aria-hidden />
+              {count > 0 ? (
+                <span
+                  aria-hidden
+                  className="absolute top-1.5 right-1 grid h-4 min-w-4 place-items-center rounded-full bg-gold px-1 text-[10px] leading-none font-medium text-ink"
+                >
+                  {count}
+                </span>
+              ) : null}
+            </Link>
+          </div>
+        </div>
+
+        <div className="hidden lg:block">
+          <MegaMenuPanel
+            open={mega.open}
+            panelRef={mega.panelRef}
+            pathname={pathname}
+            onMouseEnter={mega.cancelClose}
+            onMouseLeave={mega.scheduleClose}
+            onClose={() => mega.close()}
+          />
+        </div>
+      </header>
+    </div>
+  );
+}

@@ -128,7 +128,7 @@ export default async function StyleguidePage() {
   });
 
   return (
-    <main className="bg-ivory text-brown">
+    <div className="bg-ivory text-brown">
       <div className="container-site section-y">
         <header className="border-b border-gold-soft pb-10 md:pb-14">
           <p className="text-wordmark">Kaushal&apos;s</p>
@@ -254,6 +254,6 @@ export default async function StyleguidePage() {
           <CommonShowcase products={products} featured={featured} />
         </section>
       </div>
-    </main>
+    </div>
   );
 }

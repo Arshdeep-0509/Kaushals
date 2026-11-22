@@ -161,10 +161,67 @@ export const ANNOUNCEMENTS: Announcement[] = [
     text: 'Complimentary shipping on orders above ₹[AMOUNT]',
     short: 'Free shipping above ₹[AMOUNT]',
   },
+  {
+    text: 'Easy returns and exchanges within [X] days',
+    short: 'Easy [X]-day returns',
+  },
 ];
 
 export const INSTAGRAM_HANDLE = env.NEXT_PUBLIC_INSTAGRAM_HANDLE || '[instaid]';
 
 export const INSTAGRAM_URL = `https://www.instagram.com/${INSTAGRAM_HANDLE.replace(/^@/, '')}`;
 
+/** Placeholder until the business number is confirmed: https://wa.me/<countrycode><number> */
+export const WHATSAPP_URL = 'https://wa.me/';
+
 export const SITE_NAME = "Kaushal's";
+
+export const BRAND_LINE = '[Brand line — one sentence about Kaushal’s indo-western craft]';
+
+export type SocialNetwork = 'instagram' | 'facebook' | 'pinterest' | 'youtube' | 'whatsapp';
+
+export const SOCIAL_LINKS: { network: SocialNetwork; label: string; href: string }[] = [
+  { network: 'instagram', label: `Instagram ${INSTAGRAM_HANDLE}`, href: INSTAGRAM_URL },
+  { network: 'facebook', label: 'Facebook', href: 'https://www.facebook.com/' },
+  { network: 'pinterest', label: 'Pinterest', href: 'https://www.pinterest.com/' },
+  { network: 'youtube', label: 'YouTube', href: 'https://www.youtube.com/' },
+];
+
+export const PAYMENT_METHODS = ['UPI', 'VISA', 'MASTERCARD', 'RUPAY', 'NETBANKING'] as const;
+
+/* ---------------------------------------------------------------- Commerce */
+
+/** Placeholder: free shipping applies at or above this subtotal (₹). */
+export const FREE_SHIPPING_THRESHOLD = 2999;
+
+/* ------------------------------------------------------------- Route config */
+
+/** Routes whose header starts transparent over a full-bleed hero. */
+export const TRANSPARENT_HEADER_ROUTES: string[] = [ROUTES.home];
+
+/** Route prefixes that render their own sticky action bar, so the mobile tab bar hides. */
+export const TAB_BAR_HIDDEN_ROUTES: string[] = ['/products/', ROUTES.cart, '/shop'];
+
+/* ------------------------------------------------------------------ Search */
+
+/** Suggestion phrases matched against the typed query (Shopify predictive search later). */
+export const SEARCH_SUGGESTIONS = [
+  'kurti sets',
+  'kurti with dupatta',
+  'cotton kurti',
+  'chanderi kurti',
+  'festive kurti sets',
+  'silk saree',
+  'banarasi saree',
+  'organza saree',
+  'bridal lehenga',
+  'lehenga for wedding',
+  'festive lehenga',
+  'gold zari',
+];
+
+export const POPULAR_SEARCHES = ['Festive', 'Bridal lehenga', 'Silk saree'];
+
+export const TRENDING_SEARCHES = ['Festive kurti sets', 'Bridal lehenga', 'Chanderi', 'Gold zari'];
+
+export const SEARCH_MIN_CHARS = 2;

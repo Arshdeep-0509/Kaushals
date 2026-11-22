@@ -21,11 +21,11 @@ async function SearchResults({ searchParams }: Pick<PageProps<'/search'>, 'searc
 
 export default function SearchPage({ searchParams }: PageProps<'/search'>) {
   return (
-    <main className="container-site section-y">
+    <div className="container-site section-y">
       <h1 className="text-h1">Search</h1>
       <Suspense fallback={<Skeleton className="mt-4 h-6 w-48" />}>
         <SearchResults searchParams={searchParams} />
       </Suspense>
-    </main>
+    </div>
   );
 }

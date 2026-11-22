@@ -18,10 +18,10 @@ async function InfoPageStub({ params }: Pick<PageProps<'/pages/[handle]'>, 'para
 
 export default function InfoPage({ params }: PageProps<'/pages/[handle]'>) {
   return (
-    <main className="container-site section-y">
+    <div className="container-site section-y">
       <Suspense fallback={<Skeleton className="h-11 w-56" />}>
         <InfoPageStub params={params} />
       </Suspense>
-    </main>
+    </div>
   );
 }
