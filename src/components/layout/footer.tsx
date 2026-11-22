@@ -1,37 +1,40 @@
 import Link from 'next/link';
 
 import { Ornament, Wordmark } from '@/components/common';
+import { Stagger, StaggerItem } from '@/components/motion';
 import { BRAND_LINE, FOOTER_LINKS, PAYMENT_METHODS, ROUTES, SOCIAL_LINKS } from '@/lib/constants';
 
 import { NewsletterForm } from './newsletter-form';
 import { SocialIcon } from './social-icon';
 
 const columnHeading = 'mb-1 text-xs font-medium tracking-[0.22em] text-gold uppercase';
-const footerLink = 'self-start py-0.5 text-sm text-ivory hover:text-gold';
+const footerLink = 'link-underline self-start py-0.5 text-sm text-ivory hover:text-gold-soft';
 
 /** md+ footer. Brown ground, ivory type, gold headings. */
 export function Footer() {
   return (
     <footer className="hidden bg-brown text-ivory md:block">
       <div className="container-site flex flex-col gap-12 pt-18 pb-8">
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-10">
-          <div className="flex flex-col gap-4">
+        <Stagger className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-10" count={5}>
+          <StaggerItem className="flex flex-col gap-4">
             <Wordmark tone="ivory" className="self-start md:text-[26px] lg:text-[26px]" />
             <p className="max-w-[260px] text-sm leading-[1.7] text-ivory/80">{BRAND_LINE}</p>
-          </div>
+          </StaggerItem>
 
           {FOOTER_LINKS.map((column) => (
-            <nav key={column.title} aria-label={column.title} className="flex flex-col gap-3">
-              <h2 className={columnHeading}>{column.title}</h2>
-              {column.links.map((link) => (
-                <Link key={link.href + link.label} href={link.href} className={footerLink}>
-                  {link.label}
-                </Link>
-              ))}
-            </nav>
+            <StaggerItem key={column.title}>
+              <nav aria-label={column.title} className="flex flex-col gap-3">
+                <h2 className={columnHeading}>{column.title}</h2>
+                {column.links.map((link) => (
+                  <Link key={link.href + link.label} href={link.href} className={footerLink}>
+                    {link.label}
+                  </Link>
+                ))}
+              </nav>
+            </StaggerItem>
           ))}
 
-          <div className="flex flex-col gap-3">
+          <StaggerItem className="flex flex-col gap-3">
             <h2 className={columnHeading}>Newsletter</h2>
             <NewsletterForm
               id="footer-email"
@@ -39,8 +42,8 @@ export function Footer() {
               label="New collections and private sales, first."
               labelClassName="text-sm leading-relaxed text-ivory/85"
             />
-          </div>
-        </div>
+          </StaggerItem>
+        </Stagger>
 
         <Ornament className="[&>span:not(:nth-child(2))]:flex-1 [&>span:not(:nth-child(2))]:bg-gold/60" />
 

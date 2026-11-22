@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
 const buttonVariants = cva(
   [
     'inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-none whitespace-nowrap',
-    'text-label transition-colors duration-(--duration-fast) ease-luxe',
+    'text-label transition-[color,background-color,border-color,scale] duration-(--duration-fast) ease-luxe motion-safe:active:scale-[0.98]',
     'disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50',
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[18px]",
   ],

@@ -341,3 +341,41 @@
     display: none;
   }
 }
+
+/* ------------------------------------------------------------------ Motion */
+
+/*
+ * Native View Transitions. `@view-transition` covers cross-document navigations (full page
+ * loads, e.g. links opened from outside the app); client-side navigations use the
+ * template.tsx fade instead. Root cross-fade: 300ms ease-luxe, never with reduced motion.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--duration-base);
+    animation-timing-function: var(--ease-luxe);
+  }
+}
+
+/*
+ * Nav and footer links: a 1px gold line grows from the left on hover/focus.
+ * Uses background-size, so the line never shifts layout.
+ */
+@utility link-underline {
+  background-image: linear-gradient(var(--color-gold), var(--color-gold));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  transition: background-size var(--duration-base) var(--ease-luxe);
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible,
+  &[aria-current='page'] {
+    background-size: 100% 1px;
+  }
+}

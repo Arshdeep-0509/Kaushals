@@ -15,6 +15,7 @@ import {
 
 import { useCartCount } from '@/components/cart/cart-store';
 import { ImagePlaceholder, Wordmark } from '@/components/common';
+import { Stagger, StaggerItem } from '@/components/motion';
 import {
   Accordion,
   AccordionContent,
@@ -81,44 +82,50 @@ export function MobileMenu({ open }: { open: boolean }) {
           Search kurti, lehenga, saree…
         </button>
 
-        <nav aria-label="Categories" className="flex flex-col px-5 py-2">
-          {categories?.links.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="flex min-h-22 items-center gap-4 border-b border-gold-soft text-brown"
-            >
-              <ImagePlaceholder
-                ratio="3/4"
-                label="3:4"
-                decorative
-                className="w-14 shrink-0 [&_svg]:hidden"
-              />
-              <span className="flex-1 font-display text-[22px]">{link.label}</span>
-              <ChevronRight className="size-5" strokeWidth={1.4} aria-hidden />
-            </Link>
-          ))}
-        </nav>
+        {/* Sheet content mounts on open, so this stagger replays every time the menu opens. */}
+        <Stagger trigger="mount" interval={0.05} count={6}>
+          <nav aria-label="Categories" className="flex flex-col px-5 py-2">
+            {categories?.links.map((link) => (
+              <StaggerItem key={link.href} variant="menuItem">
+                <Link
+                  href={link.href}
+                  className="flex min-h-22 items-center gap-4 border-b border-gold-soft text-brown"
+                >
+                  <ImagePlaceholder
+                    ratio="3/4"
+                    label="3:4"
+                    decorative
+                    className="w-14 shrink-0 [&_svg]:hidden"
+                  />
+                  <span className="flex-1 font-display text-[22px]">{link.label}</span>
+                  <ChevronRight className="size-5" strokeWidth={1.4} aria-hidden />
+                </Link>
+              </StaggerItem>
+            ))}
+          </nav>
 
-        <Accordion type="multiple" defaultValue={['occasion']} className="px-5">
-          {[
-            { value: 'occasion', column: occasions },
-            { value: 'featured', column: featured },
-          ].map(({ value, column }) =>
-            column ? (
-              <AccordionItem key={value} value={value}>
-                <AccordionTrigger>{column.title}</AccordionTrigger>
-                <AccordionContent className="flex flex-wrap gap-2 pb-4">
-                  {column.links.map((link) => (
-                    <Link key={link.href} href={link.href} className={pill}>
-                      {link.label}
-                    </Link>
-                  ))}
-                </AccordionContent>
-              </AccordionItem>
-            ) : null,
-          )}
-        </Accordion>
+          <Accordion type="multiple" defaultValue={['occasion']} className="px-5">
+            {[
+              { value: 'occasion', column: occasions },
+              { value: 'featured', column: featured },
+            ].map(({ value, column }) =>
+              column ? (
+                <StaggerItem key={value} variant="menuItem">
+                  <AccordionItem value={value}>
+                    <AccordionTrigger>{column.title}</AccordionTrigger>
+                    <AccordionContent className="flex flex-wrap gap-2 pb-4">
+                      {column.links.map((link) => (
+                        <Link key={link.href} href={link.href} className={pill}>
+                          {link.label}
+                        </Link>
+                      ))}
+                    </AccordionContent>
+                  </AccordionItem>
+                </StaggerItem>
+              ) : null,
+            )}
+          </Accordion>
+        </Stagger>
 
         <nav aria-label="Account and help" className="flex flex-col px-5 py-4 text-[15px]">
           {SERVICE_LINKS.map(({ label, href, icon: Icon, external }) => (

@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import { MinusIcon, PlusIcon } from 'lucide-react';
 import { Accordion as AccordionPrimitive } from 'radix-ui';
 
 import { cn } from '@/lib/utils';
@@ -23,6 +22,30 @@ function AccordionItem({
   );
 }
 
+/**
+ * Plus that becomes a minus: the vertical stroke scales to 0 when the item opens
+ * (300ms ease-luxe, transform only). Drawn in lucide's 24px grid at stroke 1.4.
+ */
+function PlusMinusIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.4}
+      strokeLinecap="round"
+      aria-hidden
+      className="pointer-events-none size-[18px] shrink-0"
+    >
+      <path d="M5 12h14" />
+      <path
+        d="M12 5v14"
+        className="origin-center transition-transform duration-(--duration-base) ease-luxe [transform-box:fill-box] group-data-[state=open]:scale-y-0"
+      />
+    </svg>
+  );
+}
+
 function AccordionTrigger({
   className,
   children,
@@ -40,16 +63,7 @@ function AccordionTrigger({
         {...props}
       >
         {children}
-        <PlusIcon
-          className="pointer-events-none size-[18px] shrink-0 group-data-[state=open]:hidden"
-          strokeWidth={1.4}
-          aria-hidden
-        />
-        <MinusIcon
-          className="pointer-events-none hidden size-[18px] shrink-0 group-data-[state=open]:block"
-          strokeWidth={1.4}
-          aria-hidden
-        />
+        <PlusMinusIcon />
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
   );

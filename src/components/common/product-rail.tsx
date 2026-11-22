@@ -67,9 +67,9 @@ export function ProductRail({
     'inline-flex size-12 cursor-pointer items-center justify-center rounded-full border border-brown text-brown transition-colors duration-(--duration-fast) hover:bg-brown hover:text-ivory disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-brown';
 
   return (
-    <div className={cn('relative w-full min-w-0', className)} style={style}>
+    <div className={cn('group/rail relative w-full min-w-0', className)} style={style}>
       {arrows ? (
-        <div className="container-site mb-4 hidden justify-end gap-3 lg:flex">
+        <div className="container-site mb-4 hidden justify-end gap-3 opacity-0 transition-opacity duration-(--duration-base) ease-luxe group-focus-within/rail:opacity-100 group-hover/rail:opacity-100 lg:flex">
           <button
             type="button"
             className={arrowClasses}

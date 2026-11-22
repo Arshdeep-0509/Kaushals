@@ -24,7 +24,7 @@ function SheetPortal({ ...props }: React.ComponentProps<typeof SheetPrimitive.Po
 
 /** Shared by Sheet and Dialog: ink at 45% with a light blur. */
 export const overlayClasses =
-  'fixed inset-0 z-(--z-overlay) bg-ink/45 backdrop-blur-[2px] duration-(--duration-base) ease-luxe data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0';
+  'fixed inset-0 z-(--z-overlay) bg-ink/45 backdrop-blur-[2px] duration-(--duration-fast) ease-luxe data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0';
 
 function SheetOverlay({
   className,

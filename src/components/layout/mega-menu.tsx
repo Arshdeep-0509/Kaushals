@@ -3,7 +3,10 @@
 import * as React from 'react';
 import Link from 'next/link';
 
+import { motion } from 'motion/react';
+
 import { ImagePlaceholder } from '@/components/common';
+import { Stagger, StaggerItem, useReducedMotionSafe } from '@/components/motion';
 import { MEGA_MENU, ROUTES } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 
@@ -108,23 +111,36 @@ export function MegaMenuPanel({
   onClose,
 }: MegaMenuPanelProps) {
   const [categories, featured, occasions] = MEGA_MENU.columns;
+  const { dropDown } = useReducedMotionSafe();
 
   return (
     <div id={MEGA_MENU_ID} hidden={!open} className="absolute inset-x-0 top-full text-brown">
       <div
         aria-hidden
-        className="absolute inset-x-0 top-0 h-dvh animate-in bg-ink/35 duration-(--duration-base) fade-in-0"
+        className="absolute inset-x-0 top-0 h-dvh animate-in bg-ink/35 duration-(--duration-fast) fade-in-0"
         onClick={onClose}
       />
-      <div
+      {/* Keyed on open so the fade + drop and the column stagger replay on every open. */}
+      <motion.div
+        key={open ? 'open' : 'closed'}
         ref={panelRef}
         onMouseEnter={onMouseEnter}
         onMouseLeave={onMouseLeave}
-        className="relative animate-in border-b border-gold-soft bg-ivory shadow-menu duration-(--duration-base) ease-luxe fade-in-0 slide-in-from-top-1"
+        initial="hidden"
+        animate="show"
+        variants={dropDown}
+        className="relative border-b border-gold-soft bg-ivory shadow-menu"
       >
-        <nav aria-label="Shop menu" className="container-site grid grid-cols-5 gap-10 pt-12 pb-14">
+        <Stagger
+          as="nav"
+          trigger="mount"
+          interval={0.04}
+          count={5}
+          aria-label="Shop menu"
+          className="container-site grid grid-cols-5 gap-10 pt-12 pb-14"
+        >
           {categories ? (
-            <div className="flex flex-col gap-3.5">
+            <StaggerItem variant="menuItem" className="flex flex-col gap-3.5">
               <h2 className={columnHeading}>{categories.title}</h2>
               {categories.links.map((link) => {
                 const active = pathname === link.href;
@@ -134,22 +150,24 @@ export function MegaMenuPanel({
                     href={link.href}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'self-start font-display text-[22px] leading-snug text-brown hover:text-ink',
-                      active
-                        ? 'border-b border-gold'
-                        : 'border-b border-transparent hover:border-gold',
+                      'self-start link-underline font-display text-[22px] leading-snug text-brown hover:text-ink',
+                      active && 'font-medium',
                     )}
                   >
                     {link.label}
                   </Link>
                 );
               })}
-            </div>
+            </StaggerItem>
           ) : null}
 
           {[featured, occasions].map((column) =>
             column ? (
-              <div key={column.title} className="flex flex-col gap-3.5 text-[15px]">
+              <StaggerItem
+                key={column.title}
+                variant="menuItem"
+                className="flex flex-col gap-3.5 text-[15px]"
+              >
                 <h2 className={columnHeading}>{column.title}</h2>
                 {column.links.map((link) => (
                   <Link
@@ -157,32 +175,30 @@ export function MegaMenuPanel({
                     href={link.href}
                     aria-current={pathname === link.href ? 'page' : undefined}
                     className={cn(
-                      'self-start py-0.5 hover:underline hover:decoration-gold hover:underline-offset-4',
+                      'self-start link-underline py-0.5',
                       link.href === ROUTES.collection('sale') ? 'text-sale' : 'text-brown',
                     )}
                   >
                     {link.label}
                   </Link>
                 ))}
-              </div>
+              </StaggerItem>
             ) : null,
           )}
 
           {MEGA_MENU.tiles.map((tile) => (
-            <Link
-              key={tile.href + tile.label}
-              href={tile.href}
-              className="group flex flex-col gap-3"
-            >
-              <ImagePlaceholder ratio="4/5" label={tile.imageLabel} decorative />
-              <span className="font-display text-lg text-brown">{tile.label}</span>
-              <span className="text-xs font-medium tracking-[0.22em] text-brown uppercase underline-offset-4 group-hover:underline group-hover:decoration-gold">
-                Shop now
-              </span>
-            </Link>
+            <StaggerItem key={tile.href + tile.label} variant="menuItem">
+              <Link href={tile.href} className="group flex flex-col gap-3">
+                <ImagePlaceholder ratio="4/5" label={tile.imageLabel} decorative />
+                <span className="font-display text-lg text-brown">{tile.label}</span>
+                <span className="text-xs font-medium tracking-[0.22em] text-brown uppercase underline-offset-4 group-hover:underline group-hover:decoration-gold">
+                  Shop now
+                </span>
+              </Link>
+            </StaggerItem>
           ))}
-        </nav>
-      </div>
+        </Stagger>
+      </motion.div>
     </div>
   );
 }

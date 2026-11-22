@@ -27,7 +27,7 @@ const SOLID_AFTER = 80;
 const HIDE_AFTER = 200;
 
 const iconButton =
-  'relative grid size-11 shrink-0 cursor-pointer place-items-center transition-opacity duration-(--duration-fast) hover:opacity-70';
+  'relative grid size-11 shrink-0 cursor-pointer place-items-center [&>svg]:opacity-70 [&>svg]:transition-opacity [&>svg]:duration-(--duration-fast) hover:[&>svg]:opacity-100 focus-visible:[&>svg]:opacity-100';
 
 export function Header({ variant = 'solid', pathname = null }: HeaderProps) {
   const ui = useUI();
@@ -105,7 +105,7 @@ export function Header({ variant = 'solid', pathname = null }: HeaderProps) {
                     key={item.label}
                     href={item.href}
                     aria-current={pathname === item.href ? 'page' : undefined}
-                    className="inline-flex min-h-11 items-center text-label text-current hover:opacity-70"
+                    className="inline-flex min-h-11 items-center link-underline text-label text-current"
                   >
                     {item.label}
                   </Link>

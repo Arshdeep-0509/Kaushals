@@ -1,6 +1,22 @@
 /*
- * Motion primitives built on the motion library (Prompt 7).
- * Planned exports: Reveal, Stagger, presets (presets.ts)
- * Add each component here as it is built: export { Name } from './name';
+ * Motion system. These components are the only client boundaries for motion: section
+ * components stay server components and wrap their content in them.
  */
-export {};
+export { Crossfade } from './crossfade';
+export { ImageReveal } from './image-reveal';
+export {
+  DURATION,
+  EASE,
+  MAX_STAGGER_SPAN,
+  PRESETS,
+  REDUCED_PRESETS,
+  cappedStagger,
+  type MotionPresets,
+} from './presets';
+export { Reveal, type MotionTag, type RevealVariant } from './reveal';
+export { Stagger, StaggerItem } from './stagger';
+export {
+  MotionPreference,
+  ReducedMotionOverride,
+  useReducedMotionSafe,
+} from './use-reduced-motion-safe';

@@ -29,6 +29,7 @@ function Toaster({ toastOptions, ...props }: ToasterProps) {
 
   return (
     <Sonner
+      duration={4000}
       position={isMdUp ? 'top-right' : 'bottom-center'}
       offset={isMdUp ? 24 : MOBILE_OFFSET}
       mobileOffset={MOBILE_OFFSET}

@@ -37,6 +37,10 @@ type ProductCardProps = {
 
 const DEFAULT_SIZES = '(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw';
 
+/** 1 → 1.03 over 600ms on hover. The wrapper clips it; never under reduced motion. */
+const imageZoom =
+  'transition-[scale] duration-(--duration-slow) ease-luxe motion-safe:group-hover/card:scale-[1.03]';
+
 /*
  * One stretched link (first in the DOM) covers the whole card, so the card is a single tab
  * stop and its accessible name is the product name. Wishlist and size buttons sit above it.
@@ -106,6 +110,7 @@ export function ProductCard({
           image={primary ?? { url: null, alt: product.title, width: 3, height: 4 }}
           sizes={sizes}
           priority={priority}
+          className={imageZoom}
         />
 
         {canHover && secondary ? (
@@ -113,7 +118,13 @@ export function ProductCard({
             aria-hidden
             className="absolute inset-0 opacity-0 transition-opacity duration-(--duration-base) ease-luxe group-hover/card:opacity-100"
           >
-            <ImagePlaceholder ratio="3/4" tone="sand" image={secondary} sizes={sizes} />
+            <ImagePlaceholder
+              ratio="3/4"
+              tone="sand"
+              image={secondary}
+              sizes={sizes}
+              className={imageZoom}
+            />
           </div>
         ) : null}
 

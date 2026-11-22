@@ -3,7 +3,10 @@ import { breakpoints, colors, designWidths, type ColorToken } from '@/lib/design
 import { getCollection } from '@/lib/data';
 import { formatINR } from '@/lib/utils';
 
+import { Reveal } from '@/components/motion';
+
 import { CommonShowcase } from './common-showcase';
+import { MotionShowcase } from './motion-showcase';
 import { Primitives } from './primitives';
 
 export const metadata: Metadata = {
@@ -106,10 +109,10 @@ const devices = [
 
 function SectionHeading({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
-    <header className="mb-8 md:mb-12">
+    <Reveal as="header" className="mb-8 md:mb-12">
       <p className="text-eyebrow">{eyebrow}</p>
       <h2 className="mt-3 text-h2">{title}</h2>
-    </header>
+    </Reveal>
   );
 }
 
@@ -235,23 +238,41 @@ export default async function StyleguidePage() {
           className="border-b border-gold-soft section-y"
           aria-labelledby="primitives-title"
         >
-          <header className="mb-8 md:mb-12">
+          <Reveal as="header" className="mb-8 md:mb-12">
             <p className="text-eyebrow">05 · Components</p>
             <h2 id="primitives-title" className="mt-3 text-h2">
               Primitives
             </h2>
-          </header>
+          </Reveal>
           <Primitives />
         </section>
 
-        <section id="common" className="section-y" aria-labelledby="common-title">
-          <header className="mb-8 md:mb-12">
+        <section
+          id="common"
+          className="border-b border-gold-soft section-y"
+          aria-labelledby="common-title"
+        >
+          <Reveal as="header" className="mb-8 md:mb-12">
             <p className="text-eyebrow">06 · Components</p>
             <h2 id="common-title" className="mt-3 text-h2">
               Common components
             </h2>
-          </header>
+          </Reveal>
           <CommonShowcase products={products} featured={featured} />
+        </section>
+
+        <section id="motion" className="section-y" aria-labelledby="motion-title">
+          <Reveal as="header" className="mb-8 md:mb-12">
+            <p className="text-eyebrow">07 · Motion</p>
+            <h2 id="motion-title" className="mt-3 text-h2">
+              Motion
+            </h2>
+            <p className="mt-4 max-w-xl text-body text-brown-soft">
+              Calm and editorial: opacity and small translates, ease-luxe, never a spring. See
+              docs/MOTION.md.
+            </p>
+          </Reveal>
+          <MotionShowcase />
         </section>
       </div>
     </div>
