@@ -12,7 +12,7 @@ const twMerge = extendTailwindMerge({
       font: ['display'],
       radius: ['input', 'pill', 'sheet'],
       shadow: ['drawer', 'drawer-left', 'bar', 'toast', 'menu'],
-      animate: ['skeleton'],
+      animate: ['skeleton', 'hero-text'],
       ease: ['luxe'],
     },
   },

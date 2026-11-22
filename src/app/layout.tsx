@@ -2,11 +2,13 @@ import type { Metadata } from 'next';
 
 import { SiteShell } from '@/components/layout';
 import { Providers } from '@/components/providers';
+import { env } from '@/lib/env';
 
 import { jost, playfair } from './fonts';
 import './globals.css';
 
 export const metadata: Metadata = {
+  metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
   title: { default: "Kaushal's", template: "%s · Kaushal's" },
   description: 'Indo-western womenswear — kurtis, lehengas and sarees.',
 };

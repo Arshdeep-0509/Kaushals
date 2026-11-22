@@ -28,16 +28,16 @@ const hero: HeroSlide[] = [1, 2, 3].map((n) => ({
   id: `hero-${n}`,
   eyebrow: 'New collection · [Season]',
   title: 'Grace, woven in gold',
-  subtitle: '[Hero subtitle — one line about the collection.]',
+  subtitle: '[One line introducing the collection — fabric, mood, occasion.]',
   ctaLabel: 'Shop the collection',
   ctaHref: ROUTES.collection('new-arrivals'),
-  secondaryLabel: 'Explore lehengas',
-  secondaryHref: ROUTES.collection('lehenga'),
+  secondaryLabel: 'View lookbook',
+  secondaryHref: ROUTES.collection('festive'),
   media: {
     type: 'image',
     desktop: placeholder(`Hero slide ${n} · image or video · 1920×1080`, 1920, 1080),
-    tablet: placeholder(`Hero slide ${n} · tablet crop 4:5 · 1668×2085`, 1668, 2085),
-    mobile: placeholder(`Hero slide ${n} · mobile crop 4:5 · 1080×1350`, 1080, 1350),
+    tablet: placeholder(`Hero slide ${n} · image or video · 1668×2085 (4:5)`, 1668, 2085),
+    mobile: placeholder(`Hero slide ${n} · image or video · 1080×1350 (4:5)`, 1080, 1350),
   },
 }));
 
@@ -58,6 +58,14 @@ const instagram: InstagramPost[] = Array.from({ length: 6 }, (_, i) => {
 });
 
 export const mockHome: HomeContent = {
+  sectionCopy: {
+    categories: { eyebrow: 'The collections', title: 'Shop by Category' },
+    newArrivals: {
+      eyebrow: 'Just in',
+      title: 'New Arrivals',
+      action: { label: 'View all', href: ROUTES.collection('new-arrivals') },
+    },
+  },
   hero,
   categories: ['kurti', 'lehenga', 'saree'].map(collection),
   newArrivals: productsByHandle([

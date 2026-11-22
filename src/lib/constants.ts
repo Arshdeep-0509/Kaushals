@@ -194,6 +194,16 @@ export const PAYMENT_METHODS = ['UPI', 'VISA', 'MASTERCARD', 'RUPAY', 'NETBANKIN
 /** Placeholder: free shipping applies at or above this subtotal (₹). */
 export const FREE_SHIPPING_THRESHOLD = 2999;
 
+/** Mobile home: quick category chips under the hero. */
+export const QUICK_CATEGORY_CHIPS: (NavLink & { active?: boolean; sale?: boolean })[] = [
+  { label: 'All', href: ROUTES.shop, active: true },
+  { label: 'Kurti', href: ROUTES.collection('kurti') },
+  { label: 'Lehenga', href: ROUTES.collection('lehenga') },
+  { label: 'Saree', href: ROUTES.collection('saree') },
+  { label: 'New In', href: ROUTES.collection('new-arrivals') },
+  { label: 'Sale', href: ROUTES.collection('sale'), sale: true },
+];
+
 /* ------------------------------------------------------------- Route config */
 
 /** Routes whose header starts transparent over a full-bleed hero. */

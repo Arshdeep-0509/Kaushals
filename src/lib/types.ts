@@ -187,7 +187,23 @@ export type BrandPromise = {
   text: string;
 };
 
+/** Eyebrow + title for a home section, optionally with a "View all" style link. */
+export type SectionCopy = {
+  eyebrow?: string;
+  title: string;
+  /** Part of `title` set in italic. */
+  titleItalic?: string;
+  action?: { label: string; href: string };
+};
+
+export type HomeSectionCopy = {
+  categories: SectionCopy;
+  newArrivals: SectionCopy;
+};
+
 export type HomeContent = {
+  /** Section headings (Shopify metaobject later). */
+  sectionCopy: HomeSectionCopy;
   hero: HeroSlide[];
   categories: Collection[];
   newArrivals: ProductCardData[];

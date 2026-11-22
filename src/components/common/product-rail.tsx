@@ -16,6 +16,8 @@ type ProductRailProps = {
   /** Prev/next buttons on desktop. Touch and trackpads always scroll natively. */
   arrows?: boolean;
   className?: string;
+  /** Extra classes for the scrolling list, e.g. a different gap. */
+  trackClassName?: string;
 };
 
 const DEFAULT_BASIS: ItemBasis = { base: '60%', md: '36%', lg: '25%' };
@@ -30,6 +32,7 @@ export function ProductRail({
   itemBasis = DEFAULT_BASIS,
   arrows = true,
   className,
+  trackClassName,
 }: ProductRailProps) {
   const trackRef = React.useRef<HTMLUListElement>(null);
   const [edges, setEdges] = React.useState({ start: true, end: false });
@@ -102,6 +105,7 @@ export function ProductRail({
           'gap-2.5 md:gap-4 lg:gap-6',
           'scroll-px-5 px-5 md:scroll-px-8 md:px-8',
           'lg:scroll-px-[max(2.5rem,calc((100%-1440px)/2+2.5rem))] lg:px-[max(2.5rem,calc((100%-1440px)/2+2.5rem))]',
+          trackClassName,
         )}
       >
         {React.Children.map(children, (child) =>

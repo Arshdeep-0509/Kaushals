@@ -37,7 +37,7 @@ All variants use the state names `hidden` → `show`.
 | `staggerContainer(interval = 0.08, delay = 0)` | children start `interval` apart      | —         | `<Stagger>`                                 |
 | `slideInRight` / `slideInLeft`                 | x ±100% → 0                          | 0.3s      | JS-driven drawers                           |
 | `slideUp`                                      | y 100% → 0                           | 0.3s      | JS-driven bottom sheets                     |
-| `heroText` + `heroTextItem`                    | stagger 0.12; opacity 0, y 32 → 1, 0 | 0.6s each | Hero copy (Prompt 8)                        |
+| `heroText` + `heroTextItem`                    | stagger 0.12; opacity 0, y 32 → 1, 0 | 0.6s each | Reference for hero copy (CSS twin below)    |
 | `dropDown`                                     | opacity 0, y −8 → 1, 0               | 0.2s      | Mega menu panel                             |
 | `menuItem`                                     | opacity 0, y 6 → 1, 0                | 0.3s      | Mega menu columns, mobile menu rows         |
 | `page`                                         | opacity 0, y 8 → 1, 0                | 0.4s      | Page transition                             |
@@ -58,6 +58,14 @@ All variants use the state names `hidden` → `show`.
 
 These are the only client boundaries for motion. Section components stay server components and
 wrap their content: `<Reveal><SectionHeading … /></Reveal>`.
+
+### Hero text: CSS twin of `heroText`
+
+The hero copy animates with the `animate-hero-text` keyframes (globals.css) plus 0 / 120 / 240 /
+360ms delays, keyed on the slide so it replays on every change. It is CSS, not Motion, so the
+title is visible before JavaScript loads and remains the LCP element. The keyframes start at
+opacity 0.01 because Chrome ignores fully transparent elements for LCP. Under reduced motion the
+hero text uses `motion-reduce:animate-none`, so there is no first-frame offset at all.
 
 ## Page transitions
 
