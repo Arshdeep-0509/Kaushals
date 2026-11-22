@@ -2,6 +2,17 @@
 
 Read docs/PROJECT_BRIEF.md before any task. Follow the file structure in docs/ARCHITECTURE.md once it exists. Use pnpm. Run pnpm lint and pnpm typecheck before finishing.
 
+Design blueprints live in docs/blueprints/ (mobile/, tablet/, desktop/, shared/).
+See docs/blueprints/README.md for the page map. They are reference markup only:
+read them for exact layout, sizes, spacing and copy, but never import, render or
+copy their inline styles. Rebuild with our tokens and components.
+
+## Commits and authorship
+
+- Never add Co-Authored-By trailers, 'Generated with ...' lines, session links, or any mention of an AI tool or model to commit messages, PR titles/descriptions, code comments or files.
+- Commit messages use Conventional Commits (feat:, fix:, chore:, docs:, refactor:, test:), one short subject line, optional body. Nothing else.
+- Commits are authored by the git user configured on this machine; never change git user.name or user.email.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

@@ -35,3 +35,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# design blueprints (local reference only)
+/docs/blueprints/
+
+# local Claude Code settings
+.claude/settings.local.json

@@ -1,0 +1,23 @@
+#!/bin/sh
+# Strips AI attribution lines from commit messages, then trims trailing blank lines.
+# Portable: POSIX sh + awk only (macOS, Linux, Git for Windows).
+
+msg_file="$1"
+[ -f "$msg_file" ] || exit 0
+tmp_file="${msg_file}.tmp.$$"
+
+LC_ALL=C awk '
+{
+  line = tolower($0)
+  if (line ~ /^co-authored-by:.*(claude|anthropic|openai|copilot|cursor|gpt)/) next
+  if (line ~ /^claude-session:/) next
+  if (line ~ /generated with \[?claude code/) next
+  if (index(line, "\360\237\244\226 generated with") > 0) next
+  if (index(line, "noreply@anthropic.com") > 0) next
+  lines[++n] = $0
+}
+END {
+  while (n > 0 && lines[n] ~ /^[ \t\r]*$/) n--
+  for (i = 1; i <= n; i++) print lines[i]
+}
+' "$msg_file" > "$tmp_file" && mv "$tmp_file" "$msg_file"
