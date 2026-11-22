@@ -123,7 +123,7 @@ const FEATURED_HANDLES = [
 ];
 
 export default async function StyleguidePage() {
-  const all = await getCollection('all', { first: 16 });
+  const all = await getCollection('all', undefined, { first: 48 });
   const products = all?.products ?? [];
   const featured = FEATURED_HANDLES.flatMap((handle) => {
     const product = products.find((p) => p.handle === handle);

@@ -3,6 +3,11 @@
  * and the future Storefront API mapper produce identical shapes.
  */
 
+import type { FilterGroup } from '@/lib/listing/filters';
+import type { ActiveFilterChip, ListingState } from '@/lib/listing/state';
+
+export type { ActiveFilterChip, FilterGroup, ListingState };
+
 export type CurrencyCode = 'INR';
 
 export type Money = {
@@ -78,6 +83,8 @@ export type Product = {
   meta: ProductMeta;
   seo: { title: string; description: string };
   badge?: ProductBadge;
+  /** ISO timestamp the product was created; drives "What's New" and New Arrivals. */
+  createdAt: string;
 };
 
 /** Everything a product card needs, and nothing more. Built by `toCardData`. */
@@ -102,28 +109,21 @@ export type Collection = {
   handle: string;
   title: string;
   description: string;
+  /** Card image (home categories, occasions). */
   image: Image;
+  /** Wide banner at the top of the listing page. */
+  banner: Image;
+  /** Parent collection handle for breadcrumbs; null for the root ("all"). */
+  parent: string | null;
   productCount: number;
 };
 
-export type CollectionSort = 'featured' | 'newest' | 'price-asc' | 'price-desc';
-
-export type CollectionFilters = {
-  sizes?: string[];
-  colours?: string[];
-  productTypes?: ProductType[];
-  minPrice?: number;
-  maxPrice?: number;
-  inStockOnly?: boolean;
-};
-
-export type CollectionQuery = {
-  sort?: CollectionSort;
-  filters?: CollectionFilters;
-  /** Cursor from a previous page's `pageInfo.endCursor`. */
-  after?: string;
+/** Pagination options alongside the listing state. */
+export type CollectionPageOptions = {
   /** Page size. Defaults to 24. */
   first?: number;
+  /** Cursor from a previous page's `pageInfo.endCursor` ("load more" on the client). */
+  after?: string;
 };
 
 export type PageInfo = {
@@ -134,7 +134,23 @@ export type PageInfo = {
 export type CollectionResult = {
   collection: Collection;
   products: ProductCardData[];
+  /** Products matching the filters, across all pages. */
+  total: number;
+  filterGroups: FilterGroup[];
+  appliedChips: ActiveFilterChip[];
+  /** The state actually applied: filters that do not apply to this collection are dropped. */
+  state: ListingState;
   pageInfo: PageInfo;
+};
+
+/** Sub-category chips for a collection page. */
+export type CollectionNeighbours = {
+  current: Collection;
+  parent: Collection | null;
+  /** Collections whose parent is `current`. */
+  children: Collection[];
+  /** Other collections under the same parent (excludes `current`). */
+  siblings: Collection[];
 };
 
 export type ResponsiveMedia = {

@@ -3,11 +3,14 @@ import 'server-only';
 import { cacheLife, cacheTag } from 'next/cache';
 
 import { env } from '@/lib/env';
+import { DEFAULT_LISTING_STATE } from '@/lib/listing/state';
 import type {
   Collection,
-  CollectionQuery,
+  CollectionNeighbours,
+  CollectionPageOptions,
   CollectionResult,
   HomeContent,
+  ListingState,
   Product,
   ProductCardData,
 } from '@/lib/types';
@@ -51,15 +54,32 @@ export async function getCollections(): Promise<Collection[]> {
   return provider().getCollections();
 }
 
-/** Resolves a collection page. Returns null for an unknown handle (call notFound()). */
+/**
+ * A listing page: the collection, one page of cards, faceted filter groups, applied chips
+ * and pageInfo. `state` comes from parseListingParams(searchParams) (see
+ * '@/lib/listing/url-state'); the cache key is the state, so canonical states share entries.
+ * Pass `options.after` to fetch the next page for "load more".
+ * Returns null for an unknown handle (call notFound()).
+ */
 export async function getCollection(
   handle: string,
-  opts: CollectionQuery = {},
+  state: ListingState = DEFAULT_LISTING_STATE,
+  options: CollectionPageOptions = {},
 ): Promise<CollectionResult | null> {
   'use cache';
   cacheLife('hours');
   cacheTag(CACHE_TAGS.collection(handle), CACHE_TAGS.collections, CACHE_TAGS.products);
-  return provider().getCollection(handle, opts);
+  return provider().getCollection(handle, state, options);
+}
+
+/** Parent, children and siblings of a collection, for sub-category chips and breadcrumbs. */
+export async function getCollectionNeighbours(
+  handle: string,
+): Promise<CollectionNeighbours | null> {
+  'use cache';
+  cacheLife('hours');
+  cacheTag(CACHE_TAGS.collections);
+  return provider().getCollectionNeighbours(handle);
 }
 
 /** Full product for the product page. Null for an unknown handle (call notFound()). */

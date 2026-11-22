@@ -31,11 +31,14 @@ export type ColorToken = keyof typeof colors;
  */
 export const productColours = {
   Ivory: '#F8F4E6',
+  White: '#FFFFFF',
   Gold: '#D4AF37',
   Brown: '#5B3A1E',
   Maroon: '#7A2431',
   Green: '#4F6B3A',
+  Blue: '#2F4A6D',
   Blush: '#E8C6B8',
+  Black: '#1E1A17',
 } as const;
 
 export type ProductColour = keyof typeof productColours;

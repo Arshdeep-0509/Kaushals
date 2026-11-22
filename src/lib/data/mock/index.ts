@@ -1,8 +1,18 @@
-import type { CollectionFilters, CollectionSort, Product } from '@/lib/types';
+import {
+  applyFilters,
+  buildFilterGroups,
+  effectiveState,
+  type FilterContext,
+  type ListingItem,
+} from '@/lib/listing/filters';
+import { paginate } from '@/lib/listing/pagination';
+import { sortItems } from '@/lib/listing/sort';
+import { activeFilterChips } from '@/lib/listing/state';
+import type { Collection, Product } from '@/lib/types';
 
 import { toCardData } from '../mappers';
-import { DEFAULT_PAGE_SIZE, type DataProvider } from '../provider';
-import { mockCollections, publicCollection } from './collections';
+import type { DataProvider } from '../provider';
+import { mockCollections, publicCollection, type MockCollection } from './collections';
 import { mockHome } from './home';
 import { mockProducts, type MockProduct } from './products';
 
@@ -11,54 +21,32 @@ import { mockProducts, type MockProduct } from './products';
  * src/lib/data/index.ts; ESLint blocks imports from anywhere else.
  */
 
-function toProduct({ addedOn: _addedOn, ...product }: MockProduct): Product {
+function toProduct({ salesRank: _salesRank, ...product }: MockProduct): Product {
   return product;
 }
 
-function minPrice(product: MockProduct) {
-  return Math.min(...product.variants.map((v) => v.price.amount));
+/** Built once: each product with its card data, as the listing engine expects. */
+const items: (ListingItem & { source: MockProduct })[] = mockProducts.map((source) => ({
+  source,
+  product: toProduct(source),
+  card: toCardData(source),
+  salesRank: source.salesRank,
+}));
+
+const byHandle = new Map(mockCollections.map((c) => [c.handle, c]));
+
+function childrenOf(handle: string): MockCollection[] {
+  return mockCollections.filter((c) => c.parent === handle);
 }
 
-function applyFilters(products: MockProduct[], filters: CollectionFilters = {}) {
-  return products.filter((p) => {
-    const variants = filters.inStockOnly ? p.variants.filter((v) => v.available) : p.variants;
-    if (variants.length === 0) return false;
-    if (filters.productTypes?.length && !filters.productTypes.includes(p.productType)) {
-      return false;
-    }
-    if (filters.sizes?.length && !variants.some((v) => filters.sizes?.includes(v.size))) {
-      return false;
-    }
-    if (filters.colours?.length && !variants.some((v) => filters.colours?.includes(v.colour))) {
-      return false;
-    }
-    const price = minPrice(p);
-    if (filters.minPrice !== undefined && price < filters.minPrice) return false;
-    if (filters.maxPrice !== undefined && price > filters.maxPrice) return false;
-    return true;
-  });
-}
-
-function applySort(products: MockProduct[], sort: CollectionSort = 'featured') {
-  const sorted = [...products];
-  switch (sort) {
-    case 'newest':
-      return sorted.sort((a, b) => b.addedOn.localeCompare(a.addedOn));
-    case 'price-asc':
-      return sorted.sort((a, b) => minPrice(a) - minPrice(b));
-    case 'price-desc':
-      return sorted.sort((a, b) => minPrice(b) - minPrice(a));
-    case 'featured':
-      return sorted;
-  }
-}
+const publicList = (list: MockCollection[]): Collection[] => list.map(publicCollection);
 
 function searchHaystack(p: MockProduct) {
   return [
     p.title,
     p.handle.replace(/-/g, ' '),
     p.productType,
-    ...p.tags.map((t) => t.replace('occasion:', '')),
+    ...p.tags.map((t) => t.replace(/-/g, ' ')),
     ...p.swatches.map((s) => s.name),
     p.meta.fabric,
     p.meta.workType,
@@ -75,29 +63,51 @@ export const mockProvider: DataProvider = {
   },
 
   async getCollections() {
-    return mockCollections.map(publicCollection);
+    return publicList(mockCollections);
   },
 
-  async getCollection(handle, query = {}) {
-    const collection = mockCollections.find((c) => c.handle === handle);
+  async getCollection(handle, state, options = {}) {
+    const collection = byHandle.get(handle);
     if (!collection) return null;
 
-    const matching = applySort(
-      applyFilters(mockProducts.filter(collection.match), query.filters),
-      query.sort,
+    // A sub-collection chip only counts if it is a child of this collection.
+    const sub = state.sub ? childrenOf(handle).find((c) => c.handle === state.sub) : undefined;
+    const base = items.filter(
+      (item) => collection.match(item.source) && (!sub || sub.match(item.source)),
     );
-    const first = query.first ?? DEFAULT_PAGE_SIZE;
-    const start = query.after ? Number.parseInt(query.after, 10) || 0 : 0;
-    const page = matching.slice(start, start + first);
-    const end = start + page.length;
+
+    const context: FilterContext = { includeCategory: handle === 'all' };
+    const applied = { ...effectiveState(base, state, context), sub: sub?.handle ?? null };
+    const filterGroups = buildFilterGroups(base, applied, context);
+    const matching = sortItems(applyFilters(base, applied), applied.sort);
+    const page = paginate(matching, {
+      first: options.first,
+      after: options.after,
+      page: applied.page,
+    });
 
     return {
       collection: publicCollection(collection),
-      products: page.map(toCardData),
-      pageInfo: {
-        hasNextPage: end < matching.length,
-        endCursor: page.length ? String(end) : null,
-      },
+      products: page.items.map((item) => item.card),
+      total: matching.length,
+      filterGroups,
+      appliedChips: activeFilterChips(applied, filterGroups),
+      state: applied,
+      pageInfo: page.pageInfo,
+    };
+  },
+
+  async getCollectionNeighbours(handle) {
+    const current = byHandle.get(handle);
+    if (!current) return null;
+    const parent = current.parent ? byHandle.get(current.parent) : undefined;
+    return {
+      current: publicCollection(current),
+      parent: parent ? publicCollection(parent) : null,
+      children: publicList(childrenOf(handle)),
+      siblings: parent
+        ? publicList(childrenOf(parent.handle).filter((c) => c.handle !== handle))
+        : [],
     };
   },
 

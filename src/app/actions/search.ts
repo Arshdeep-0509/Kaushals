@@ -22,7 +22,7 @@ export async function searchAction(rawQuery: string, limit = 8): Promise<SearchR
   const results = await searchProducts(query);
   const popular =
     results.length === 0
-      ? ((await getCollection('bestsellers', { first: 4 }))?.products ?? [])
+      ? ((await getCollection('bestsellers', undefined, { first: 4 }))?.products ?? [])
       : [];
 
   return { query, products: results.slice(0, limit), total: results.length, popular };

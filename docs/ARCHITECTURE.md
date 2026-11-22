@@ -54,13 +54,19 @@ src/
     use-media-query.ts      SSR-safe matchMedia; useIsMobile / useIsTablet / useIsDesktop.
     use-scroll-direction.ts { direction, y }, rAF-throttled. For hide-on-scroll headers.
     use-mounted.ts          False on server and during hydration, true after.
+    use-listing-state.ts    Listing filters/sort/page -> URL (router.replace in a transition,
+                            optimistic state, isPending). Takes the server-parsed state.
   lib/
     data/
       index.ts              PUBLIC data API (server-only). The only data import for pages/components.
-      provider.ts           DataProvider contract that each source implements.
+      provider.ts           DataProvider contract + how listing filters map to Shopify productFilters.
       mappers.ts            toCardData (card shape incl. size availability). Shared by all sources.
-      mock/                 In-memory source: products.ts (16), collections.ts (11), home.ts, index.ts.
+      mock/                 In-memory source: products.ts (48), collections.ts (13), home.ts, index.ts.
       shopify/              Storefront API source: client.ts (stub, throws), queries/ (GraphQL, later).
+    listing/                Listing engine. facets.ts (vocabulary, URL values), state.ts (ListingState,
+                            serialise, toggle/clear helpers, chips; client-safe), url-state.ts
+                            (parseListingParams with zod; server only), filters.ts (faceted groups
+                            and counts), sort.ts, pagination.ts. Unit tests: *.test.ts (Vitest).
     types.ts                Domain types mirroring the Shopify product CSV.
     schemas.ts              Zod schemas for server actions (server-only).
     validation.ts           Client-side form rules (no zod in the browser); keep in sync with schemas.
@@ -148,7 +154,7 @@ components from their own file** (`@/components/common/product-card`). A barrel 
 
 `pnpm dev` · `pnpm build` · `pnpm lint` · `pnpm typecheck` (runs `next typegen` first so
 `PageProps`/`LayoutProps` route types exist) · `pnpm format` · `pnpm format:check` ·
-`pnpm test:e2e` (Playwright, `tests/`) · `pnpm analyze` · `pnpm qa:audit` · `pnpm qa:lighthouse`.
+`pnpm test` (Vitest unit tests, `src/**/*.test.ts`) · `pnpm test:e2e` (Playwright, `tests/`) · `pnpm analyze` · `pnpm qa:audit` · `pnpm qa:lighthouse`.
 
 Other top-level folders: `tests/` (Playwright specs, `playwright.config.ts`), `scripts/` (QA
 scripts), `qa/` (generated screenshots and reports, git-ignored).
