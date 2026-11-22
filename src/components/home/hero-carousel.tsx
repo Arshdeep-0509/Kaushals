@@ -5,8 +5,9 @@ import Link from 'next/link';
 import { getImageProps } from 'next/image';
 import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react';
 
-import { ImagePlaceholder } from '@/components/common';
-import { Crossfade, useReducedMotionSafe } from '@/components/motion';
+import { ImagePlaceholder } from '@/components/common/image-placeholder';
+import { Crossfade } from '@/components/motion/crossfade';
+import { useReducedMotionSafe } from '@/components/motion/use-reduced-motion-safe';
 import { Button } from '@/components/ui/button';
 import { breakpoints } from '@/lib/design-tokens';
 import type { HeroSlide, ResponsiveMedia } from '@/lib/types';
@@ -140,10 +141,12 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
   if (!slide) return null;
 
   return (
+    // Height: the viewport below the 36px announcement bar, capped per breakpoint, so the CTA
+    // stays visible on short screens (landscape phones, small laptops).
     <section
       aria-roledescription="carousel"
       aria-label="Featured collections"
-      className="relative h-[min(700px,100svh)] touch-pan-y overflow-hidden bg-espresso text-ivory md:h-[900px] lg:h-[min(820px,100svh)]"
+      className="relative h-[min(700px,calc(100svh-2.25rem))] touch-pan-y overflow-hidden bg-espresso text-ivory md:h-[min(900px,calc(100svh-2.25rem))] lg:h-[min(820px,calc(100svh-2.25rem))]"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocus={() => setFocusWithin(true)}
@@ -186,9 +189,9 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
         />
 
         <div className="absolute inset-x-0 bottom-0 z-[2]">
-          <div className="container-site flex flex-col gap-3.5 pb-7 md:gap-4.5 md:pb-12 lg:gap-5 lg:pb-18">
+          <div className="container-site flex flex-col gap-3.5 pb-7 md:gap-4.5 md:pb-12 lg:gap-5 lg:pb-18 short:gap-2 short:pb-5">
             {/* Keyed on the slide so the rise animation replays on every change. */}
-            <div key={slide.id} className="flex flex-col gap-3.5 md:gap-4.5 lg:gap-5">
+            <div key={slide.id} className="flex flex-col gap-3.5 md:gap-4.5 lg:gap-5 short:gap-2">
               <p
                 className={cn(
                   'text-[11px] font-medium tracking-[0.28em] uppercase md:text-xs md:tracking-[0.3em]',
@@ -197,12 +200,17 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
               >
                 {slide.eyebrow}
               </p>
-              <h1 className={cn('max-w-[560px] text-display lg:max-w-[640px]', rise(1))}>
+              <h1
+                className={cn(
+                  'max-w-[560px] text-display lg:max-w-[640px] short:max-w-[520px] short:text-[34px]',
+                  rise(1),
+                )}
+              >
                 {slide.title}
               </h1>
               <p
                 className={cn(
-                  'max-w-[460px] text-[15px] leading-[1.55] text-ivory/90 md:text-[17px] md:leading-[1.6] lg:max-w-[480px]',
+                  'max-w-[460px] text-[15px] leading-[1.55] text-ivory/90 md:text-[17px] md:leading-[1.6] lg:max-w-[480px] short:hidden',
                   rise(2),
                 )}
               >

@@ -1,7 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
 
 import { cn } from '@/lib/utils';
 
@@ -33,7 +34,7 @@ export function Crossfade({ activeKey, children, kenBurns = true, className }: C
   return (
     <div className={cn('relative overflow-hidden', className)}>
       <AnimatePresence mode="sync" initial={false}>
-        <motion.div
+        <m.div
           key={activeKey}
           className="absolute inset-0"
           // Incoming slide sits on top and fades in; the outgoing one stays opaque beneath
@@ -42,15 +43,15 @@ export function Crossfade({ activeKey, children, kenBurns = true, className }: C
           animate={{ opacity: 1, zIndex: 1, transition: fade }}
           exit={{ opacity: 1, zIndex: 0, transition: fade }}
         >
-          <motion.div
+          <m.div
             className="size-full"
             initial={{ scale: 1 }}
             animate={{ scale: drift ? KEN_BURNS_SCALE : 1 }}
             transition={drift ? { duration: KEN_BURNS_SECONDS, ease: 'linear' } : { duration: 0 }}
           >
             {children}
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       </AnimatePresence>
     </div>
   );

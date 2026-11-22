@@ -14,8 +14,9 @@ import {
 } from 'lucide-react';
 
 import { useCartCount } from '@/components/cart/cart-store';
-import { ImagePlaceholder, Wordmark } from '@/components/common';
-import { Stagger, StaggerItem } from '@/components/motion';
+import { ImagePlaceholder } from '@/components/common/image-placeholder';
+import { Wordmark } from '@/components/common/wordmark';
+import { Stagger, StaggerItem } from '@/components/motion/stagger';
 import {
   Accordion,
   AccordionContent,

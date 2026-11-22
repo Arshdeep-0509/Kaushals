@@ -3,10 +3,11 @@
 import * as React from 'react';
 import Link from 'next/link';
 
-import { motion } from 'motion/react';
+import * as m from 'motion/react-m';
 
-import { ImagePlaceholder } from '@/components/common';
-import { Stagger, StaggerItem, useReducedMotionSafe } from '@/components/motion';
+import { ImagePlaceholder } from '@/components/common/image-placeholder';
+import { Stagger, StaggerItem } from '@/components/motion/stagger';
+import { useReducedMotionSafe } from '@/components/motion/use-reduced-motion-safe';
 import { MEGA_MENU, ROUTES } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 
@@ -115,90 +116,94 @@ export function MegaMenuPanel({
 
   return (
     <div id={MEGA_MENU_ID} hidden={!open} className="absolute inset-x-0 top-full text-brown">
-      <div
-        aria-hidden
-        className="absolute inset-x-0 top-0 h-dvh animate-in bg-ink/35 duration-(--duration-fast) fade-in-0"
-        onClick={onClose}
-      />
-      {/* Keyed on open so the fade + drop and the column stagger replay on every open. */}
-      <motion.div
-        key={open ? 'open' : 'closed'}
-        ref={panelRef}
-        onMouseEnter={onMouseEnter}
-        onMouseLeave={onMouseLeave}
-        initial="hidden"
-        animate="show"
-        variants={dropDown}
-        className="relative border-b border-gold-soft bg-ivory shadow-menu"
-      >
-        <Stagger
-          as="nav"
-          trigger="mount"
-          interval={0.04}
-          count={5}
-          aria-label="Shop menu"
-          className="container-site grid grid-cols-5 gap-10 pt-12 pb-14"
-        >
-          {categories ? (
-            <StaggerItem variant="menuItem" className="flex flex-col gap-3.5">
-              <h2 className={columnHeading}>{categories.title}</h2>
-              {categories.links.map((link) => {
-                const active = pathname === link.href;
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    aria-current={active ? 'page' : undefined}
-                    className={cn(
-                      'self-start link-underline font-display text-[22px] leading-snug text-brown hover:text-ink',
-                      active && 'font-medium',
-                    )}
-                  >
-                    {link.label}
-                  </Link>
-                );
-              })}
-            </StaggerItem>
-          ) : null}
+      {/* Content renders only while open: nothing to hydrate on pages where it never opens. */}
+      {open ? (
+        <>
+          <div
+            aria-hidden
+            className="absolute inset-x-0 top-0 h-dvh animate-in bg-ink/35 duration-(--duration-fast) fade-in-0"
+            onClick={onClose}
+          />
+          {/* Keyed on open so the fade + drop and the column stagger replay on every open. */}
+          <m.div
+            key={open ? 'open' : 'closed'}
+            ref={panelRef}
+            onMouseEnter={onMouseEnter}
+            onMouseLeave={onMouseLeave}
+            initial="hidden"
+            animate="show"
+            variants={dropDown}
+            className="relative border-b border-gold-soft bg-ivory shadow-menu"
+          >
+            <Stagger
+              as="nav"
+              trigger="mount"
+              interval={0.04}
+              count={5}
+              aria-label="Shop menu"
+              className="container-site grid grid-cols-5 gap-10 pt-12 pb-14"
+            >
+              {categories ? (
+                <StaggerItem variant="menuItem" className="flex flex-col gap-3.5">
+                  <h2 className={columnHeading}>{categories.title}</h2>
+                  {categories.links.map((link) => {
+                    const active = pathname === link.href;
+                    return (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        aria-current={active ? 'page' : undefined}
+                        className={cn(
+                          'self-start link-underline font-display text-[22px] leading-snug text-brown hover:text-ink',
+                        )}
+                      >
+                        {link.label}
+                      </Link>
+                    );
+                  })}
+                </StaggerItem>
+              ) : null}
 
-          {[featured, occasions].map((column) =>
-            column ? (
-              <StaggerItem
-                key={column.title}
-                variant="menuItem"
-                className="flex flex-col gap-3.5 text-[15px]"
-              >
-                <h2 className={columnHeading}>{column.title}</h2>
-                {column.links.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    aria-current={pathname === link.href ? 'page' : undefined}
-                    className={cn(
-                      'self-start link-underline py-0.5',
-                      link.href === ROUTES.collection('sale') ? 'text-sale' : 'text-brown',
-                    )}
+              {[featured, occasions].map((column) =>
+                column ? (
+                  <StaggerItem
+                    key={column.title}
+                    variant="menuItem"
+                    className="flex flex-col gap-3.5 text-[15px]"
                   >
-                    {link.label}
-                  </Link>
-                ))}
-              </StaggerItem>
-            ) : null,
-          )}
+                    <h2 className={columnHeading}>{column.title}</h2>
+                    {column.links.map((link) => (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        aria-current={pathname === link.href ? 'page' : undefined}
+                        className={cn(
+                          'self-start link-underline py-0.5',
+                          link.href === ROUTES.collection('sale') ? 'text-sale' : 'text-brown',
+                        )}
+                      >
+                        {link.label}
+                      </Link>
+                    ))}
+                  </StaggerItem>
+                ) : null,
+              )}
 
-          {MEGA_MENU.tiles.map((tile) => (
-            <StaggerItem key={tile.href + tile.label} variant="menuItem">
-              <Link href={tile.href} className="group flex flex-col gap-3">
-                <ImagePlaceholder ratio="4/5" label={tile.imageLabel} decorative />
-                <span className="font-display text-lg text-brown">{tile.label}</span>
-                <span className="text-xs font-medium tracking-[0.22em] text-brown uppercase underline-offset-4 group-hover:underline group-hover:decoration-gold">
-                  Shop now
-                </span>
-              </Link>
-            </StaggerItem>
-          ))}
-        </Stagger>
-      </motion.div>
+              {MEGA_MENU.tiles.map((tile) => (
+                <StaggerItem key={tile.href + tile.label} variant="menuItem">
+                  <Link href={tile.href} className="group flex flex-col gap-3">
+                    <ImagePlaceholder ratio="4/5" label={tile.imageLabel} decorative />
+                    <span className="font-display text-lg text-brown">{tile.label}</span>
+                    <span className="text-xs font-medium tracking-[0.22em] text-brown uppercase underline-offset-4 group-hover:underline group-hover:decoration-gold">
+                      Shop now
+                    </span>
+                  </Link>
+                </StaggerItem>
+              ))}
+            </Stagger>
+          </m.div>
+        </>
+      ) : null}
     </div>
   );
 }

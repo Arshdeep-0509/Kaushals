@@ -1,4 +1,4 @@
-import { ItalicTitle } from '@/components/common';
+import { ItalicTitle } from '@/components/common/italic-title';
 import type { SectionCopy } from '@/lib/types';
 
 import { NewsletterSignup } from './newsletter-signup';

@@ -1,7 +1,8 @@
 import Link from 'next/link';
 
-import { ImagePlaceholder, Ornament } from '@/components/common';
-import { Stagger, StaggerItem } from '@/components/motion';
+import { ImagePlaceholder } from '@/components/common/image-placeholder';
+import { Ornament } from '@/components/common/ornament';
+import { Stagger, StaggerItem } from '@/components/motion/stagger';
 import type { Occasion, SectionCopy } from '@/lib/types';
 
 /** Fills the responsive frame (the frame sets the ratio); zooms 1.03 on hover over 600ms. */

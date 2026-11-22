@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { motion } from 'motion/react';
+import * as m from 'motion/react-m';
 
 import {
   ImagePlaceholder,
@@ -50,7 +50,7 @@ export function ImageReveal({
       className={cn('relative overflow-hidden', toneBg, className)}
       style={{ aspectRatio: ratio.replace('/', ' / ') }}
     >
-      <motion.div
+      <m.div
         className="absolute inset-0"
         initial="hidden"
         whileInView="show"
@@ -77,7 +77,7 @@ export function ImageReveal({
             className="size-full"
           />
         )}
-      </motion.div>
+      </m.div>
       {children}
     </div>
   );

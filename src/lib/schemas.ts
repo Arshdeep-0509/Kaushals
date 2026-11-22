@@ -1,13 +1,17 @@
-import { z } from 'zod';
+import 'server-only';
 
-/* Form schemas shared by client forms (react-hook-form) and server actions. */
+import * as z from 'zod/mini';
+
+/*
+ * Zod schemas for server actions (server-only; clients use src/lib/validation.ts).
+ * zod/mini keeps the client bundle small; the API is functional (checks, pipe).
+ */
 
 export const newsletterSchema = z.object({
-  email: z
-    .string()
-    .trim()
-    .min(1, 'Enter your email address.')
-    .pipe(z.email('Enter a valid email address.')),
+  email: z.pipe(
+    z.string().check(z.trim(), z.minLength(1, 'Enter your email address.')),
+    z.email('Enter a valid email address.'),
+  ),
 });
 
 export type NewsletterInput = z.infer<typeof newsletterSchema>;

@@ -3,9 +3,9 @@
 import * as React from 'react';
 import { ArrowLeft, ArrowRight, Play } from 'lucide-react';
 
-import { ImagePlaceholder } from '@/components/common';
+import { ImagePlaceholder } from '@/components/common/image-placeholder';
 import { SocialIcon } from '@/components/layout/social-icon';
-import { Stagger, StaggerItem } from '@/components/motion';
+import { Stagger, StaggerItem } from '@/components/motion/stagger';
 import { INSTAGRAM_CONFIGURED, INSTAGRAM_URL } from '@/lib/constants';
 import { instagramTones } from '@/lib/design-tokens';
 import type { InstagramPost } from '@/lib/types';
@@ -19,44 +19,53 @@ function InstagramTile({ post, index }: { post: InstagramPost; index: number }) 
   const name = isReel ? 'Reel' : 'Post';
 
   return (
-    <a
-      href={post.href}
-      {...external(post.href)}
-      aria-label={`${name} on Instagram`}
-      className="group relative block overflow-hidden"
-    >
-      {post.image.url ? (
-        <ImagePlaceholder
-          ratio="9/16"
-          decorative
-          image={post.image}
-          sizes="(min-width: 1024px) 300px, (min-width: 768px) 31vw, 62vw"
-        />
-      ) : (
-        <ImagePlaceholder
-          ratio="9/16"
-          decorative
-          label=""
-          background={instagramTones[index % instagramTones.length]}
-          className="[&_svg]:hidden"
-        />
-      )}
+    <div className="relative">
+      <a
+        href={post.href}
+        {...external(post.href)}
+        aria-label={`${name} on Instagram`}
+        className="group relative block overflow-hidden"
+      >
+        {post.image.url ? (
+          <ImagePlaceholder
+            ratio="9/16"
+            decorative
+            image={post.image}
+            sizes="(min-width: 1024px) 300px, (min-width: 768px) 31vw, 62vw"
+          />
+        ) : (
+          <ImagePlaceholder
+            ratio="9/16"
+            decorative
+            label=""
+            background={instagramTones[index % instagramTones.length]}
+            className="[&_svg]:hidden"
+          />
+        )}
 
-      {isReel ? (
-        <span
-          aria-hidden
-          className="absolute top-1/2 left-1/2 grid size-14 -translate-1/2 place-items-center rounded-full border border-ivory/60 bg-ink/72 md:size-15 lg:size-16"
-        >
-          <Play className="ml-0.5 size-5 fill-ivory text-ivory" strokeWidth={1.4} />
-        </span>
-      ) : null}
+        {isReel ? (
+          <span
+            aria-hidden
+            className="absolute top-1/2 left-1/2 grid size-14 -translate-1/2 place-items-center rounded-full border border-ivory/60 bg-ink/72 md:size-15 lg:size-16"
+          >
+            <Play className="ml-0.5 size-5 fill-ivory text-ivory" strokeWidth={1.4} />
+          </span>
+        ) : null}
+      </a>
 
-      <span className="absolute inset-x-0 bottom-4 flex justify-center lg:bottom-5">
+      {/*
+       * Placeholder caption sits outside the link (WCAG 2.5.3 label-in-name: the link's
+       * accessible name is "Reel/Post on Instagram" and it contains no other visible text).
+       */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center lg:bottom-5"
+      >
         <span className="bg-ivory/85 px-2 py-1 text-[10.5px] tracking-[0.16em] text-placeholder-ink uppercase lg:px-2.5 lg:text-[11px] lg:tracking-[0.18em]">
           {name} · 9:16
         </span>
       </span>
-    </a>
+    </div>
   );
 }
 

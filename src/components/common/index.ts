@@ -1,3 +1,8 @@
+/*
+ * Reference list of this folder's components. Import from the component's own file:
+ * a barrel import pulls every 'use client' module it re-exports into the page bundle
+ * (enforced by ESLint).
+ */
 /* Shared building blocks used across pages. Import from '@/components/common'. */
 export { ColorDots } from './color-dots';
 export { Container } from './container';

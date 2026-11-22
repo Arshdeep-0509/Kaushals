@@ -1,6 +1,6 @@
 import { Lock, RotateCcw, Sparkles, Truck, type LucideIcon } from 'lucide-react';
 
-import { Stagger, StaggerItem } from '@/components/motion';
+import { Stagger, StaggerItem } from '@/components/motion/stagger';
 import type { BrandPromise, PromiseIcon } from '@/lib/types';
 
 const ICONS: Record<PromiseIcon, LucideIcon> = { Sparkles, Truck, RotateCcw, Lock };

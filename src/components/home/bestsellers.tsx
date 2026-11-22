@@ -1,7 +1,8 @@
 import Link from 'next/link';
 
-import { ProductCard, ProductGrid } from '@/components/common';
-import { Stagger, StaggerItem } from '@/components/motion';
+import { ProductCard } from '@/components/common/product-card';
+import { ProductGrid } from '@/components/common/product-grid';
+import { Stagger, StaggerItem } from '@/components/motion/stagger';
 import { Button } from '@/components/ui/button';
 import type { ProductCardData, SectionCopy } from '@/lib/types';
 

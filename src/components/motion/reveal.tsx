@@ -1,23 +1,24 @@
 'use client';
 
 import * as React from 'react';
-import { motion, type Variants } from 'motion/react';
+import type { Variants } from 'motion/react';
+import * as m from 'motion/react-m';
 
 import { useReducedMotionSafe } from './use-reduced-motion-safe';
 
 /* Static map so each tag is a stable motion component. */
 const TAGS = {
-  div: motion.div,
-  section: motion.section,
-  article: motion.article,
-  header: motion.header,
-  nav: motion.nav,
-  footer: motion.footer,
-  figure: motion.figure,
-  li: motion.li,
-  ul: motion.ul,
-  p: motion.p,
-  span: motion.span,
+  div: m.div,
+  section: m.section,
+  article: m.article,
+  header: m.header,
+  nav: m.nav,
+  footer: m.footer,
+  figure: m.figure,
+  li: m.li,
+  ul: m.ul,
+  p: m.p,
+  span: m.span,
 } as const;
 
 export type MotionTag = keyof typeof TAGS;

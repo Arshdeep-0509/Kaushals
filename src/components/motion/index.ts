@@ -1,4 +1,9 @@
 /*
+ * Reference list of this folder's components. Import from the component's own file:
+ * a barrel import pulls every 'use client' module it re-exports into the page bundle
+ * (enforced by ESLint).
+ */
+/*
  * Motion system. These components are the only client boundaries for motion: section
  * components stay server components and wrap their content in them.
  */

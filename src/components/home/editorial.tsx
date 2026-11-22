@@ -1,7 +1,8 @@
 import Link from 'next/link';
 
-import { ItalicTitle } from '@/components/common';
-import { ImageReveal, Stagger, StaggerItem } from '@/components/motion';
+import { ItalicTitle } from '@/components/common/italic-title';
+import { ImageReveal } from '@/components/motion/image-reveal';
+import { Stagger, StaggerItem } from '@/components/motion/stagger';
 import { Button } from '@/components/ui/button';
 import type { Editorial as EditorialContent } from '@/lib/types';
 

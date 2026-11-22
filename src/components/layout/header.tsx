@@ -3,10 +3,10 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { ChevronDown, Heart, Menu, Search, ShoppingBag, User } from 'lucide-react';
-import { toast } from 'sonner';
 
+import { notify } from '@/components/ui/notify';
 import { useCartCount } from '@/components/cart/cart-store';
-import { Wordmark } from '@/components/common';
+import { Wordmark } from '@/components/common/wordmark';
 import { useIsMobile } from '@/hooks/use-media-query';
 import { useScrollDirection } from '@/hooks/use-scroll-direction';
 import { MAIN_NAV, ROUTES } from '@/lib/constants';
@@ -15,10 +15,7 @@ import { cn } from '@/lib/utils';
 import { MEGA_MENU_ID, MegaMenuPanel, useMegaMenu } from './mega-menu';
 import { useUI } from './ui-provider';
 
-export type HeaderVariant = 'solid' | 'transparent';
-
 type HeaderProps = {
-  variant?: HeaderVariant;
   /** Current route, for active states. Null while unknown (prerendered shell). */
   pathname?: string | null;
 };
@@ -29,7 +26,14 @@ const HIDE_AFTER = 200;
 const iconButton =
   'relative grid size-11 shrink-0 cursor-pointer place-items-center [&>svg]:opacity-70 [&>svg]:transition-opacity [&>svg]:duration-(--duration-fast) hover:[&>svg]:opacity-100 focus-visible:[&>svg]:opacity-100';
 
-export function Header({ variant = 'solid', pathname = null }: HeaderProps) {
+/*
+ * Transparent mode is pure CSS so it is right in the first server-rendered paint: a page
+ * opts in by rendering <TransparentHeader /> (a hidden marker), and the selectors below
+ * match ":root:has([data-header-transparent])". JS only adds data-solid once the visitor
+ * scrolls past 80px or opens an overlay. No pathname is needed, so the prerendered
+ * fallback and the live header are identical and nothing shifts.
+ */
+export function Header({ pathname = null }: HeaderProps) {
   const ui = useUI();
   const count = useCartCount();
   const isMobile = useIsMobile();
@@ -37,17 +41,14 @@ export function Header({ variant = 'solid', pathname = null }: HeaderProps) {
   const mega = useMegaMenu();
 
   const overlayOpen = ui.open !== null;
-  const transparent = variant === 'transparent' && y <= SOLID_AFTER && !overlayOpen;
+  const solid = y > SOLID_AFTER || overlayOpen;
   const hidden = direction === 'down' && y > HIDE_AFTER && !overlayOpen;
   const bagLabel = `Bag, ${count} ${count === 1 ? 'item' : 'items'}`;
 
   return (
     <div
-      className={cn(
-        'sticky top-0 z-(--z-header)',
-        // Transparent headers overlay the hero: take no space, so nothing jumps on scroll.
-        variant === 'transparent' && 'h-0',
-      )}
+      // Transparent pages: the header overlays the hero and takes no space.
+      className="sticky top-0 z-(--z-header) [:root:has([data-header-transparent])_&]:h-0"
       onBlur={(event) => {
         if (mega.open && !event.currentTarget.contains(event.relatedTarget as Node | null)) {
           mega.close();
@@ -55,12 +56,15 @@ export function Header({ variant = 'solid', pathname = null }: HeaderProps) {
       }}
     >
       <header
+        data-solid={solid ? '' : undefined}
         className={cn(
-          'relative border-b transition-[translate,background-color,color,border-color] duration-(--duration-base) ease-luxe',
+          'relative border-b border-gold-soft bg-ivory/96 text-brown backdrop-blur-md',
+          'transition-[translate,background-color,color,border-color] duration-(--duration-base) ease-luxe',
+          '[:root:has([data-header-transparent])_&:not([data-solid])]:border-ivory/35',
+          '[:root:has([data-header-transparent])_&:not([data-solid])]:bg-transparent',
+          '[:root:has([data-header-transparent])_&:not([data-solid])]:text-ivory',
+          '[:root:has([data-header-transparent])_&:not([data-solid])]:backdrop-blur-none',
           hidden && '-translate-y-full',
-          transparent
-            ? 'border-ivory/35 bg-transparent text-ivory'
-            : 'border-gold-soft bg-ivory/96 text-brown backdrop-blur-md',
         )}
       >
         <div className="container-site grid h-15 grid-cols-[1fr_auto_1fr] items-center gap-4 max-md:px-2! md:h-21">
@@ -115,7 +119,7 @@ export function Header({ variant = 'solid', pathname = null }: HeaderProps) {
           </div>
 
           {/* Centre */}
-          <Wordmark tone={transparent ? 'ivory' : 'brown'} />
+          <Wordmark tone="current" />
 
           {/* Right */}
           <div className="flex items-center justify-end gap-0.5 md:gap-1">
@@ -141,7 +145,7 @@ export function Header({ variant = 'solid', pathname = null }: HeaderProps) {
             <button
               type="button"
               aria-label="Wishlist"
-              onClick={() => toast('Wishlist coming soon')}
+              onClick={() => notify('Wishlist coming soon')}
               className={cn(iconButton, 'hidden lg:grid')}
             >
               <Heart className="size-[22px]" strokeWidth={1.4} aria-hidden />

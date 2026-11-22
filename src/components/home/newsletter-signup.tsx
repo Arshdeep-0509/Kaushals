@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 
@@ -16,7 +15,9 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { newsletterSchema, type NewsletterInput } from '@/lib/schemas';
+import { validateEmail } from '@/lib/validation';
+
+type NewsletterInput = { email: string };
 
 /**
  * Home newsletter form. Mobile: stacked full-width field and button. md+: side by side.
@@ -24,15 +25,13 @@ import { newsletterSchema, type NewsletterInput } from '@/lib/schemas';
  */
 export function NewsletterSignup() {
   const [done, setDone] = React.useState(false);
-  const form = useForm<NewsletterInput>({
-    resolver: zodResolver(newsletterSchema),
-    defaultValues: { email: '' },
-  });
+  // Client rules are a fast first pass; the server action re-validates with zod.
+  const form = useForm<NewsletterInput>({ defaultValues: { email: '' } });
   const pending = form.formState.isSubmitting;
 
   const onSubmit = async ({ email }: NewsletterInput) => {
     setDone(false);
-    const result = await subscribeToNewsletter(email);
+    const result = await subscribeToNewsletter(email.trim());
     if (result.ok) {
       setDone(true);
       form.reset();
@@ -48,6 +47,7 @@ export function NewsletterSignup() {
           <FormField
             control={form.control}
             name="email"
+            rules={{ validate: (value) => validateEmail(value) ?? true }}
             render={({ field }) => (
               <FormItem className="min-w-0 flex-1 gap-1.5 text-left">
                 <FormLabel className="sr-only">Email address</FormLabel>

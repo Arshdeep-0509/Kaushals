@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { ChevronRight, X } from 'lucide-react';
 
-import { ImagePlaceholder, Wordmark } from '@/components/common';
+import { ImagePlaceholder } from '@/components/common/image-placeholder';
+import { Wordmark } from '@/components/common/wordmark';
 import { Sheet, SheetClose, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL, MEGA_MENU, ROUTES } from '@/lib/constants';
 import { cn } from '@/lib/utils';

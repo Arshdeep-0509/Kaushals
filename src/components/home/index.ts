@@ -1,4 +1,9 @@
 /*
+ * Reference list of this folder's components. Import from the component's own file:
+ * a barrel import pulls every 'use client' module it re-exports into the page bundle
+ * (enforced by ESLint).
+ */
+/*
  * Home page sections, in page order. Server components; client islands are the hero
  * carousel, rails, product cards, the Instagram strip controls and the newsletter form.
  */

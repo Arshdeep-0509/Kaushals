@@ -2,9 +2,9 @@
 
 import * as React from 'react';
 import { ArrowRight } from 'lucide-react';
-import { toast } from 'sonner';
+import { notify } from '@/components/ui/notify';
 import { subscribeToNewsletter } from '@/app/actions/newsletter';
-import { newsletterSchema } from '@/lib/schemas';
+import { validateEmail } from '@/lib/validation';
 import { cn } from '@/lib/utils';
 
 type NewsletterFormProps = {
@@ -25,21 +25,23 @@ export function NewsletterForm({ id, label, variant, labelClassName }: Newslette
 
   const onSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    const parsed = newsletterSchema.safeParse({ email });
-    if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? 'Enter a valid email address.');
+    // Light client check for instant feedback; the server action is the real (zod) gate.
+    const value = email.trim();
+    const problem = validateEmail(value);
+    if (problem) {
+      setError(problem);
       return;
     }
     setError(null);
     setPending(true);
-    const result = await subscribeToNewsletter(parsed.data.email);
+    const result = await subscribeToNewsletter(value);
     setPending(false);
     if (!result.ok) {
       setError(result.error);
       return;
     }
     setEmail('');
-    toast('Thank you — you’re on the list.', { description: 'Look out for our next collection.' });
+    notify('Thank you — you’re on the list.', { description: 'Look out for our next collection.' });
   };
 
   return (

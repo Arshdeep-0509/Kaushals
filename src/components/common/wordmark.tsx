@@ -4,7 +4,8 @@ import { ROUTES, SITE_NAME } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 
 type WordmarkProps = {
-  tone?: 'brown' | 'ivory';
+  /** current: inherit the parent's text colour (the header switches it). */
+  tone?: 'brown' | 'ivory' | 'current';
   className?: string;
 };
 
@@ -16,7 +17,9 @@ export function Wordmark({ tone = 'brown', className }: WordmarkProps) {
       aria-label={`${SITE_NAME} — home`}
       className={cn(
         'inline-flex min-h-11 items-center text-wordmark whitespace-nowrap',
-        tone === 'brown' ? 'text-brown hover:text-ink' : 'text-ivory hover:text-gold-soft',
+        tone === 'brown' && 'text-brown hover:text-ink',
+        tone === 'ivory' && 'text-ivory hover:text-gold-soft',
+        tone === 'current' && 'text-current hover:opacity-80',
         className,
       )}
     >

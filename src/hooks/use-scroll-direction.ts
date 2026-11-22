@@ -18,6 +18,15 @@ export function useScrollDirection(threshold = 8): ScrollState {
   useEffect(() => {
     lastY.current = window.scrollY;
 
+    // The page may already be scrolled when this mounts (restored position, back/forward,
+    // or a scroll before hydration finished). Sync y once on the next frame; direction
+    // stays 'up' so the header is shown.
+    const initial = window.requestAnimationFrame(() => {
+      const y = Math.max(0, window.scrollY);
+      lastY.current = y;
+      setState((prev) => (prev.y === y ? prev : { direction: 'up', y }));
+    });
+
     const update = () => {
       frame.current = null;
       const y = Math.max(0, window.scrollY);
@@ -34,6 +43,7 @@ export function useScrollDirection(threshold = 8): ScrollState {
 
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
+      window.cancelAnimationFrame(initial);
       window.removeEventListener('scroll', onScroll);
       if (frame.current !== null) window.cancelAnimationFrame(frame.current);
     };

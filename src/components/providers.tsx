@@ -1,22 +1,28 @@
 'use client';
 
 import * as React from 'react';
+import { LazyMotion } from 'motion/react';
 
 import { CartProvider } from '@/components/cart/cart-store';
 import { UIProvider } from '@/components/layout/ui-provider';
-import { Toaster } from '@/components/ui/sonner';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { LazyToaster } from '@/components/ui/lazy-toaster';
 
-/** App-wide client providers. Mounted once in the root layout. */
+/**
+ * App-wide client providers. Mounted once in the root layout.
+ * LazyMotion: motion components use the small `m` build, and the animation features load
+ * asynchronously (not in the startup bundle). `strict` throws if a full `motion.*` sneaks in.
+ */
+const loadMotionFeatures = () => import('@/components/motion/features').then((mod) => mod.default);
+
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
-    <UIProvider>
-      <CartProvider>
-        <TooltipProvider>
+    <LazyMotion features={loadMotionFeatures} strict>
+      <UIProvider>
+        <CartProvider>
           {children}
-          <Toaster />
-        </TooltipProvider>
-      </CartProvider>
-    </UIProvider>
+          <LazyToaster />
+        </CartProvider>
+      </UIProvider>
+    </LazyMotion>
   );
 }

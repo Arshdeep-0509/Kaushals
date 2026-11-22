@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { Minus, Plus, ShoppingBag } from 'lucide-react';
 
 import { MAX_LINE_QUANTITY, useCart, type CartLine } from '@/components/cart/cart-store';
-import { ImagePlaceholder, PriceTag } from '@/components/common';
+import { ImagePlaceholder } from '@/components/common/image-placeholder';
+import { PriceTag } from '@/components/common/price-tag';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { FREE_SHIPPING_THRESHOLD, MEGA_MENU, ROUTES } from '@/lib/constants';

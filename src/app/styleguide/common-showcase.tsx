@@ -1,16 +1,16 @@
 import {
   ImagePlaceholder,
-  Ornament,
-  PriceTag,
-  ProductCard,
-  ProductGrid,
-  ProductRail,
-  SectionHeading,
-  SkeletonCard,
-  Wordmark,
   type ImageRatio,
   type ImageTone,
-} from '@/components/common';
+} from '@/components/common/image-placeholder';
+import { Ornament } from '@/components/common/ornament';
+import { PriceTag } from '@/components/common/price-tag';
+import { ProductCard } from '@/components/common/product-card';
+import { ProductGrid } from '@/components/common/product-grid';
+import { ProductRail } from '@/components/common/product-rail';
+import { SectionHeading } from '@/components/common/section-heading';
+import { SkeletonCard } from '@/components/common/skeleton-card';
+import { Wordmark } from '@/components/common/wordmark';
 import { ROUTES } from '@/lib/constants';
 import type { Money, ProductCardData } from '@/lib/types';
 

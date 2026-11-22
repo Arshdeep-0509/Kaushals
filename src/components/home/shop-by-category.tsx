@@ -1,7 +1,8 @@
 import Link from 'next/link';
 
-import { SectionHeading } from '@/components/common';
-import { ImageReveal, Stagger, StaggerItem } from '@/components/motion';
+import { SectionHeading } from '@/components/common/section-heading';
+import { ImageReveal } from '@/components/motion/image-reveal';
+import { Stagger, StaggerItem } from '@/components/motion/stagger';
 import { ROUTES } from '@/lib/constants';
 import type { Collection, SectionCopy } from '@/lib/types';
 

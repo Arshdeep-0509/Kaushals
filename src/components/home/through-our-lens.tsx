@@ -1,4 +1,4 @@
-import { Ornament } from '@/components/common';
+import { Ornament } from '@/components/common/ornament';
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from '@/lib/constants';
 import type { InstagramPost, SectionCopy } from '@/lib/types';
 

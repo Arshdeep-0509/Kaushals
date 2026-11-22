@@ -1,12 +1,6 @@
 import Link from 'next/link';
 
-import { Wordmark } from '@/components/common';
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from '@/components/ui/accordion';
+import { Wordmark } from '@/components/common/wordmark';
 import {
   BRAND_LINE,
   FOOTER_LINKS,
@@ -42,26 +36,42 @@ export function MobileFooter() {
         labelClassName="text-xs font-medium tracking-[0.22em] text-gold uppercase"
       />
 
-      <Accordion type="multiple" defaultValue={['Shop']} className="border-t border-gold/50">
-        {FOOTER_LINKS.map((column) => (
-          <AccordionItem key={column.title} value={column.title} className="border-gold/50">
-            <AccordionTrigger className="text-ivory max-md:text-[13px] [&>svg]:text-gold">
+      {/* Native <details>: accessible disclosure with zero JS on every page. */}
+      <div className="border-t border-gold/50">
+        {FOOTER_LINKS.map((column, index) => (
+          <details key={column.title} open={index === 0} className="group border-b border-gold/50">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-[13px] font-medium tracking-[0.2em] text-ivory uppercase [&::-webkit-details-marker]:hidden">
               {column.title}
-            </AccordionTrigger>
-            <AccordionContent className="flex flex-col pb-3">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.4}
+                strokeLinecap="round"
+                aria-hidden
+                className="size-[18px] shrink-0 text-gold"
+              >
+                <path d="M5 12h14" />
+                <path
+                  d="M12 5v14"
+                  className="origin-center transition-transform duration-(--duration-base) ease-luxe [transform-box:fill-box] group-open:scale-y-0"
+                />
+              </svg>
+            </summary>
+            <div className="flex flex-col pb-3">
               {column.links.map((link) => (
                 <Link
                   key={link.href + link.label}
                   href={link.href}
-                  className="flex min-h-10 items-center text-[15px] text-ivory/90 hover:text-gold"
+                  className="flex min-h-11 items-center text-[15px] text-ivory/90 hover:text-gold"
                 >
                   {link.label}
                 </Link>
               ))}
-            </AccordionContent>
-          </AccordionItem>
+            </div>
+          </details>
         ))}
-      </Accordion>
+      </div>
 
       <div className="flex flex-col items-center gap-3.5">
         <p className="text-xs tracking-[0.22em] text-gold uppercase">Follow {INSTAGRAM_HANDLE}</p>

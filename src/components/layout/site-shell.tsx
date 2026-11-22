@@ -2,32 +2,31 @@ import * as React from 'react';
 
 import { AnnouncementBar } from './announcement-bar';
 import { Footer } from './footer';
-import { Header, type HeaderVariant } from './header';
+import { Header } from './header';
 import { MobileFooter } from './mobile-footer';
 import { Overlays, RouteChangeCloser, RoutedHeader, RoutedTabBar } from './routed';
 
 type SiteShellProps = {
   children: React.ReactNode;
-  /** Force a header variant. Default: from TRANSPARENT_HEADER_ROUTES in constants. */
-  headerVariant?: HeaderVariant;
 };
 
 /**
  * Site chrome around every page: skip link, announcement bar, header, <main id="main">,
  * footers, mobile tab bar and the overlays (menus, search, bag).
  */
-export function SiteShell({ children, headerVariant }: SiteShellProps) {
+export function SiteShell({ children }: SiteShellProps) {
   return (
     <>
       <a
         href="#main"
-        className="sr-only z-(--z-toast) bg-brown px-4 py-3 text-label text-ivory focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+        className="sr-only z-(--z-toast) bg-brown px-4 py-3 text-label text-ivory focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:inline-flex focus:min-h-11 focus:items-center"
       >
         Skip to content
       </a>
       <AnnouncementBar />
-      <React.Suspense fallback={<Header variant={headerVariant ?? 'solid'} />}>
-        <RoutedHeader variant={headerVariant} />
+      {/* Same markup with or without the pathname, so the streamed swap cannot shift layout. */}
+      <React.Suspense fallback={<Header />}>
+        <RoutedHeader />
       </React.Suspense>
 
       <main id="main" tabIndex={-1} className="flex-1 outline-none">

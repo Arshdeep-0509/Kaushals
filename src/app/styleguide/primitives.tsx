@@ -4,7 +4,6 @@ import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Heart } from 'lucide-react';
 import { useForm } from 'react-hook-form';
-import { toast } from 'sonner';
 import { z } from 'zod';
 
 import {
@@ -13,6 +12,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
+import { notify } from '@/components/ui/notify';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -97,7 +97,7 @@ function NewsletterForm() {
       <form
         noValidate
         className="grid gap-4"
-        onSubmit={form.handleSubmit((values) => toast.success(`Subscribed ${values.email}`))}
+        onSubmit={form.handleSubmit((values) => notify(`Subscribed ${values.email}`))}
       >
         <FormField
           control={form.control}
@@ -392,7 +392,7 @@ export function Primitives() {
 
           <Button
             onClick={() =>
-              toast('Added to bag', {
+              notify('Added to bag', {
                 description: 'Chanderi silk kurti · Size M',
                 action: { label: 'View bag', onClick: () => undefined },
               })

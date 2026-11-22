@@ -4,8 +4,8 @@ import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Heart } from 'lucide-react';
-import { toast } from 'sonner';
 
+import { notify } from '@/components/ui/notify';
 import { useCart } from '@/components/cart/cart-store';
 import { useUI } from '@/components/layout/ui-provider';
 import { useIsMobile, useMediaQuery } from '@/hooks/use-media-query';
@@ -96,7 +96,7 @@ export function ProductCard({
       price: product.price,
       compareAtPrice: product.compareAtPrice,
     });
-    toast('Added to bag', {
+    notify('Added to bag', {
       description: `${[product.title, colour, size].filter(Boolean).join(' · ')}`,
       action: {
         label: 'View bag',
@@ -146,7 +146,7 @@ export function ProductCard({
           type="button"
           aria-label="Add to wishlist"
           aria-describedby={nameId}
-          onClick={() => toast('Wishlist coming soon')}
+          onClick={() => notify('Wishlist coming soon')}
           className="absolute top-1 right-1 z-[2] inline-flex size-11 cursor-pointer items-center justify-center text-brown transition-colors duration-(--duration-fast) hover:text-ink"
         >
           <Heart className="size-5 fill-ivory" strokeWidth={1.4} aria-hidden />

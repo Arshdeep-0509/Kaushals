@@ -3,7 +3,7 @@ import { breakpoints, colors, designWidths, type ColorToken } from '@/lib/design
 import { getCollection } from '@/lib/data';
 import { formatINR } from '@/lib/utils';
 
-import { Reveal } from '@/components/motion';
+import { Reveal } from '@/components/motion/reveal';
 
 import { CommonShowcase } from './common-showcase';
 import { MotionShowcase } from './motion-showcase';

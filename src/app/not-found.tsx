@@ -1,15 +1,53 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 
+import { Ornament } from '@/components/common/ornament';
+import { SearchFieldButton } from '@/components/layout/search-field-button';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/lib/constants';
 
+export const metadata: Metadata = {
+  title: 'Page not found',
+  robots: { index: false, follow: true },
+};
+
+const CATEGORIES = [
+  { label: 'Kurti', href: ROUTES.collection('kurti') },
+  { label: 'Lehenga', href: ROUTES.collection('lehenga') },
+  { label: 'Saree', href: ROUTES.collection('saree') },
+];
+
+/** 404, per the NotFound artboards (desktop / tablet / mobile). */
 export default function NotFound() {
   return (
-    <div className="container-site section-y">
-      <h1 className="text-h1">This page has slipped away</h1>
-      <Button asChild variant="outline" className="mt-8">
-        <Link href={ROUTES.home}>Back to home</Link>
-      </Button>
+    <div className="mx-auto flex max-w-[720px] flex-col items-center gap-[18px] px-5 pt-16 pb-14 text-center md:max-w-[560px] md:gap-5 md:px-0 md:pt-24 md:pb-28 lg:max-w-[720px] lg:gap-[22px] lg:px-4 lg:pt-28 lg:pb-32">
+      <p
+        aria-hidden
+        className="font-display text-[104px] leading-none text-gold-deep italic md:text-[132px] lg:text-[160px]"
+      >
+        404
+      </p>
+      <Ornament />
+      <h1 className="text-h2 text-brown">This page has slipped away</h1>
+      <p className="text-[15px] leading-[1.65] text-brown md:text-base md:leading-[1.7]">
+        It may have moved. Try a search, or explore a collection.
+      </p>
+      <SearchFieldButton className="lg:mt-2" />
+      <div className="grid w-full grid-cols-3 gap-2 md:flex md:w-auto md:flex-wrap md:justify-center md:gap-2.5 lg:mt-4 lg:gap-3">
+        {CATEGORIES.map((c) => (
+          <Button
+            key={c.href}
+            asChild
+            variant="outline"
+            className="h-12 px-2 tracking-[0.14em] md:px-[26px] md:tracking-[0.2em]"
+          >
+            <Link href={c.href}>{c.label}</Link>
+          </Button>
+        ))}
+        <Button asChild className="col-span-3 h-13 md:col-span-1 md:h-12 md:px-[26px]">
+          <Link href={ROUTES.home}>Back to home</Link>
+        </Button>
+      </div>
     </div>
   );
 }

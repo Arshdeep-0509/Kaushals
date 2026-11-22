@@ -1,7 +1,8 @@
 import Link from 'next/link';
 
-import { Ornament, Wordmark } from '@/components/common';
-import { Stagger, StaggerItem } from '@/components/motion';
+import { Ornament } from '@/components/common/ornament';
+import { Wordmark } from '@/components/common/wordmark';
+import { Stagger, StaggerItem } from '@/components/motion/stagger';
 import { BRAND_LINE, FOOTER_LINKS, PAYMENT_METHODS, ROUTES, SOCIAL_LINKS } from '@/lib/constants';
 
 import { NewsletterForm } from './newsletter-form';

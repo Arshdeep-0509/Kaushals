@@ -24,12 +24,15 @@ type UIContextValue = {
   modalOpen: boolean;
   /** onCloseAutoFocus handler: returns focus to whatever opened the overlay. */
   restoreFocus: (event: Event) => void;
+  /** Overlays opened at least once this visit (their code is loaded lazily). */
+  opened: ReadonlySet<Overlay>;
 };
 
 const UIContext = React.createContext<UIContextValue | null>(null);
 
 export function UIProvider({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = React.useState<Overlay | null>(null);
+  const [opened, setOpened] = React.useState<ReadonlySet<Overlay>>(() => new Set());
   const returnFocusTo = React.useRef<HTMLElement | null>(null);
 
   const openOverlay = React.useCallback((overlay: Overlay) => {
@@ -39,8 +42,21 @@ export function UIProvider({ children }: { children: React.ReactNode }) {
     if (active instanceof HTMLElement && active !== document.body && !insideOverlay) {
       returnFocusTo.current = active;
     }
+    setOpened((prev) => (prev.has(overlay) ? prev : new Set(prev).add(overlay)));
     setOpen(overlay);
   }, []);
+
+  // Cmd/Ctrl+K opens search from anywhere (lives here so the search code can load lazily).
+  React.useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        openOverlay('search');
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [openOverlay]);
 
   const restoreFocus = React.useCallback((event: Event) => {
     event.preventDefault();
@@ -61,8 +77,9 @@ export function UIProvider({ children }: { children: React.ReactNode }) {
       },
       modalOpen: open !== null && open !== 'mega',
       restoreFocus,
+      opened,
     }),
-    [open, openOverlay, restoreFocus],
+    [open, opened, openOverlay, restoreFocus],
   );
 
   return <UIContext.Provider value={value}>{children}</UIContext.Provider>;

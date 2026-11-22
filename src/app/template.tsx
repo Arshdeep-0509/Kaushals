@@ -1,9 +1,9 @@
 'use client';
 
 import * as React from 'react';
-import { motion } from 'motion/react';
+import * as m from 'motion/react-m';
 
-import { useReducedMotionSafe } from '@/components/motion';
+import { useReducedMotionSafe } from '@/components/motion/use-reduced-motion-safe';
 
 /*
  * Re-mounts on every navigation, so each new page fades in (opacity 0 → 1, y 8 → 0, 0.4s).
@@ -23,12 +23,12 @@ export default function Template({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <motion.div
+    <m.div
       initial={animateIn ? page.initial : false}
       animate={page.animate}
       transition={page.transition}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }

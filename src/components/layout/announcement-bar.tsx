@@ -35,7 +35,7 @@ export function AnnouncementBar() {
   if (!message) return null;
 
   const arrow =
-    'grid size-6 shrink-0 cursor-pointer place-items-center text-ivory transition-opacity hover:opacity-75';
+    "relative grid size-6 shrink-0 cursor-pointer place-items-center text-ivory transition-opacity hover:opacity-75 after:absolute after:-inset-2.5 after:content-['']"; // 24px icon, 44px hit area
 
   return (
     <div

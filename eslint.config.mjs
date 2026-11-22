@@ -28,6 +28,17 @@ const eslintConfig = defineConfig([
       'no-restricted-imports': [
         'error',
         {
+          // Exact barrel names only; '@/components/common/product-card' etc. are allowed.
+          paths: [
+            '@/components/common',
+            '@/components/motion',
+            '@/components/layout',
+            '@/components/home',
+          ].map((name) => ({
+            name,
+            message:
+              "Import from the component's own file (e.g. '@/components/common/product-card'). Barrel imports pull every client component they re-export into the bundle.",
+          })),
           patterns: [
             {
               group: [

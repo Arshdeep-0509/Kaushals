@@ -3,16 +3,14 @@
 import * as React from 'react';
 import { ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react';
 
-import { ImagePlaceholder, SkeletonCard } from '@/components/common';
-import {
-  Crossfade,
-  DURATION,
-  ImageReveal,
-  MotionPreference,
-  Reveal,
-  Stagger,
-  StaggerItem,
-} from '@/components/motion';
+import { ImagePlaceholder } from '@/components/common/image-placeholder';
+import { SkeletonCard } from '@/components/common/skeleton-card';
+import { Crossfade } from '@/components/motion/crossfade';
+import { ImageReveal } from '@/components/motion/image-reveal';
+import { DURATION } from '@/components/motion/presets';
+import { Reveal } from '@/components/motion/reveal';
+import { Stagger, StaggerItem } from '@/components/motion/stagger';
+import { MotionPreference } from '@/components/motion/use-reduced-motion-safe';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';

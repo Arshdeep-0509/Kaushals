@@ -1,5 +1,6 @@
-import { ProductCard, ProductGrid, ProductRail, SectionHeading } from '@/components/common';
-import { Stagger, StaggerItem } from '@/components/motion';
+import { ProductCard } from '@/components/common/product-card';
+import { SectionHeading } from '@/components/common/section-heading';
+import { Stagger, StaggerItem } from '@/components/motion/stagger';
 import type { ProductCardData, SectionCopy } from '@/lib/types';
 
 type NewArrivalsProps = {
@@ -8,8 +9,9 @@ type NewArrivalsProps = {
 };
 
 /**
- * White band. Mobile/tablet: rail of compact cards (60% / 36% wide), no quick add.
- * Desktop: 4-column grid of default cards with hover quick add.
+ * White band. One list of cards: below lg a native scroll-snap rail (60% / 36% wide, compact,
+ * no quick add); at lg a 4-column grid of default cards with hover quick add. Rendering the
+ * cards once (not a rail plus a grid) halves the DOM and hydration work.
  */
 export function NewArrivals({ copy, products }: NewArrivalsProps) {
   if (products.length === 0) return null;
@@ -27,41 +29,32 @@ export function NewArrivals({ copy, products }: NewArrivalsProps) {
         />
       </div>
 
-      {/* Mobile + tablet */}
-      <Stagger count={products.length} className="lg:hidden">
-        <ProductRail
-          label={copy.title}
-          arrows={false}
-          itemBasis={{ base: '60%', md: '36%' }}
-          trackClassName="gap-3 md:gap-4"
+      <div className="container-site max-lg:px-0!">
+        <Stagger
+          as="ul"
+          count={products.length}
+          aria-label={copy.title}
+          className={[
+            // Rail (mobile + tablet)
+            'scrollbar-none flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain',
+            'scroll-px-5 px-5 md:scroll-px-8 md:gap-4 md:px-8',
+            // Grid (desktop)
+            'lg:grid lg:grid-cols-4 lg:gap-x-6 lg:gap-y-8 lg:overflow-visible lg:px-0',
+          ].join(' ')}
         >
           {products.map((product) => (
-            <StaggerItem key={product.handle}>
+            <StaggerItem
+              key={product.handle}
+              as="li"
+              className="min-w-0 shrink-0 grow-0 basis-[60%] snap-start md:basis-[36%] lg:basis-auto"
+            >
               <ProductCard
                 product={product}
-                variant="compact"
-                showQuickAdd={false}
-                sizes="(min-width: 768px) 36vw, 60vw"
+                variant="responsive"
+                sizes="(min-width: 1024px) 25vw, (min-width: 768px) 36vw, 60vw"
               />
             </StaggerItem>
           ))}
-        </ProductRail>
-      </Stagger>
-
-      {/* Desktop */}
-      <div className="container-site hidden lg:block">
-        <Stagger count={products.length}>
-          <ProductGrid
-            columns={{ lg: 4 }}
-            className="lg:gap-x-6 lg:gap-y-8"
-            aria-label={copy.title}
-          >
-            {products.map((product) => (
-              <StaggerItem key={product.handle}>
-                <ProductCard product={product} sizes="(min-width: 1440px) 340px, 25vw" />
-              </StaggerItem>
-            ))}
-          </ProductGrid>
         </Stagger>
       </div>
     </section>

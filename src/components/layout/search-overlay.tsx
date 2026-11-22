@@ -5,7 +5,10 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Search, SearchX, X } from 'lucide-react';
 
-import { ImagePlaceholder, ProductCard, SkeletonCard, Wordmark } from '@/components/common';
+import { ImagePlaceholder } from '@/components/common/image-placeholder';
+import { ProductCard } from '@/components/common/product-card';
+import { SkeletonCard } from '@/components/common/skeleton-card';
+import { Wordmark } from '@/components/common/wordmark';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Sheet, SheetClose, SheetContent, SheetTitle } from '@/components/ui/sheet';
@@ -425,18 +428,7 @@ export function SearchOverlay() {
   const [query, setQuery] = React.useState('');
   const search = useLiveSearch(query);
   const inputRef = React.useRef<HTMLInputElement>(null);
-  const { openOverlay, closeOverlay, setOverlay } = ui;
-
-  React.useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault();
-        openOverlay('search');
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [openOverlay]);
+  const { closeOverlay, setOverlay } = ui;
 
   const goToResults = (term: string) => {
     const t = term.trim();

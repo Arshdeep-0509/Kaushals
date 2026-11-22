@@ -13,6 +13,8 @@ src/
     template.tsx            Re-mounts per navigation; page transition lands here (Prompt 7).
     page.tsx                Home.
     not-found.tsx           404 UI ("This page has slipped away").
+    sitemap.ts, robots.ts   sitemap.xml (data layer + content pages) and robots.txt.
+    icon.tsx                Placeholder "K" favicon generated from the design tokens.
     globals.css             Design tokens (@theme), shadcn semantic vars, base layer, type/layout utilities.
     fonts.ts                next/font: Playfair Display (--font-playfair), Jost (--font-jost).
     styleguide/             Internal, noindex. Tokens + primitives showcase (primitives.tsx is its client half).
@@ -30,7 +32,8 @@ src/
                             search), newsletter.ts (signup stub). They call lib/data; clients never do.
   components/
     ui/                     shadcn primitives, restyled to the brand. Keep shadcn file names.
-    providers.tsx           Client providers mounted once: TooltipProvider, Toaster.
+    providers.tsx           Client providers mounted once: LazyMotion (async features), UIProvider,
+                            CartProvider, LazyToaster (Sonner mounts on the first notify()).
     common/                 Shared building blocks: ImagePlaceholder, SectionHeading, Ornament, Container,
                             PriceTag, ColorDots, ProductCard, Wordmark.
     layout/                 Site chrome: AnnouncementBar, Header, MegaMenu, MobileMenu, TabletMenu,
@@ -59,7 +62,8 @@ src/
       mock/                 In-memory source: products.ts (16), collections.ts (11), home.ts, index.ts.
       shopify/              Storefront API source: client.ts (stub, throws), queries/ (GraphQL, later).
     types.ts                Domain types mirroring the Shopify product CSV.
-    schemas.ts              Zod form schemas shared by client forms and server actions.
+    schemas.ts              Zod schemas for server actions (server-only).
+    validation.ts           Client-side form rules (no zod in the browser); keep in sync with schemas.
     constants.ts            ROUTES, INFO_PAGES, MAIN_NAV, MEGA_MENU, FOOTER_LINKS, TAB_BAR,
                             ANNOUNCEMENTS, INSTAGRAM_HANDLE/URL; re-exports breakpoints.
     env.ts                  Zod-validated environment. Shopify vars optional while USE_MOCK_DATA=true.
@@ -68,8 +72,9 @@ src/
   styles/                   Reserved. Global CSS stays in app/globals.css.
 ```
 
-Barrels: `components/{common,layout,home,motion}/index.ts`. Import from the folder
-(`@/components/common`), never from a sibling's file path, when a barrel exists.
+Barrels (`components/{common,layout,home,motion}/index.ts`) are reference lists only. **Import
+components from their own file** (`@/components/common/product-card`). A barrel import makes every
+`'use client'` module it re-exports part of the page's client bundle; ESLint forbids it.
 
 ## The data-layer rule
 
@@ -103,11 +108,26 @@ Barrels: `components/{common,layout,home,motion}/index.ts`. Import from the fold
 ## Site chrome rules
 
 - `SiteShell` (in the root layout) owns `<main id="main">`. Pages render a `<div>`, never `<main>`.
-- Header variant: `TRANSPARENT_HEADER_ROUTES` in constants (home). Tab bar hides on
+- Transparent header: a page renders `<TransparentHeader />` (`components/layout/transparent-header`).
+  The header reads it with CSS (`:root:has([data-header-transparent])`), so the first paint is right
+  and nothing shifts; JS only sets `data-solid` after 80px of scroll. Tab bar hides on
   `TAB_BAR_HIDDEN_ROUTES` (/products/_, /cart, /shop/_), which render their own action bars.
 - Open overlays through `useUI().openOverlay()`; pass `ui.restoreFocus` to the sheet/dialog
   `onCloseAutoFocus` so focus returns to the opener.
 - Body has bottom padding below md for the fixed tab bar (64px + 1px border + safe area).
+- Overlays (menus, search, cart drawer) are code-split in `routed.tsx` and mount on first open;
+  never import them statically from a page or barrel.
+- Toasts: call `notify()` from `@/components/ui/notify`, not `toast` from 'sonner'.
+
+## Performance rules
+
+- Keep client components small and leaf-level; pass server-rendered children into them.
+- No zod, `env.ts` or the data layer in client code (`schemas.ts` is `server-only`).
+- Every `next/image` sets `sizes`; only the first hero slide may `preload`.
+- Motion: import `m` from `motion/react-m` (LazyMotion is `strict`).
+- Do not wrap page sections in `<Suspense>` for hydration splitting: with Cache Components
+  they stream and shift layout.
+- Check with `pnpm analyze` and `node scripts/lighthouse.mjs` (see docs/QA.md).
 
 ## Naming conventions
 
@@ -127,4 +147,8 @@ Barrels: `components/{common,layout,home,motion}/index.ts`. Import from the fold
 ## Scripts
 
 `pnpm dev` · `pnpm build` · `pnpm lint` · `pnpm typecheck` (runs `next typegen` first so
-`PageProps`/`LayoutProps` route types exist) · `pnpm format` · `pnpm format:check`.
+`PageProps`/`LayoutProps` route types exist) · `pnpm format` · `pnpm format:check` ·
+`pnpm test:e2e` (Playwright, `tests/`) · `pnpm analyze` · `pnpm qa:audit` · `pnpm qa:lighthouse`.
+
+Other top-level folders: `tests/` (Playwright specs, `playwright.config.ts`), `scripts/` (QA
+scripts), `qa/` (generated screenshots and reports, git-ignored).

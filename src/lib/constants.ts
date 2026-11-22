@@ -1,5 +1,3 @@
-import { env } from '@/lib/env';
-
 export { breakpoints, designWidths } from '@/lib/design-tokens';
 
 /* ------------------------------------------------------------------ Routes */
@@ -167,7 +165,8 @@ export const ANNOUNCEMENTS: Announcement[] = [
   },
 ];
 
-export const INSTAGRAM_HANDLE = env.NEXT_PUBLIC_INSTAGRAM_HANDLE || '[instaid]';
+/* Read directly (inlined at build) so client bundles do not pull in env.ts and zod. */
+export const INSTAGRAM_HANDLE = process.env.NEXT_PUBLIC_INSTAGRAM_HANDLE?.trim() || '[instaid]';
 
 /** True once a real handle is configured (not the "[instaid]" placeholder). */
 export const INSTAGRAM_CONFIGURED = !/^\[.*\]$/.test(INSTAGRAM_HANDLE);
@@ -211,9 +210,6 @@ export const QUICK_CATEGORY_CHIPS: (NavLink & { active?: boolean; sale?: boolean
 ];
 
 /* ------------------------------------------------------------- Route config */
-
-/** Routes whose header starts transparent over a full-bleed hero. */
-export const TRANSPARENT_HEADER_ROUTES: string[] = [ROUTES.home];
 
 /** Route prefixes that render their own sticky action bar, so the mobile tab bar hides. */
 export const TAB_BAR_HIDDEN_ROUTES: string[] = ['/products/', ROUTES.cart, '/shop'];
