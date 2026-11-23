@@ -20,6 +20,7 @@ src/
     styleguide/             Internal, noindex. Tokens + primitives showcase (primitives.tsx is its client half).
     shop/page.tsx           All Products (the "all" collection).
     shop/[collection]/      Any collection: kurti, lehenga, saree, new-arrivals, bestsellers, sale, occasions.
+    shop/listing-metadata.ts  Shared generateMetadata: canonical without params, noindex at 2+ groups.
     products/[handle]/      Product detail.
     search/                 Search results (?q=).
     cart/                   Full bag page (the drawer lives in components/layout).
@@ -29,7 +30,8 @@ src/
                             size-guide, faq, privacy, terms).
     api/revalidate/         Shopify webhook → revalidateTag (stub, returns 200).
     actions/                Server actions ('use server') for client components: search.ts (live
-                            search), newsletter.ts (signup stub). They call lib/data; clients never do.
+                            search), newsletter.ts (signup stub), listing.ts (loadMoreProducts).
+                            They call lib/data; clients never do.
   components/
     ui/                     shadcn primitives, restyled to the brand. Keep shadcn file names.
     providers.tsx           Client providers mounted once: LazyMotion (async features), UIProvider,
@@ -45,7 +47,11 @@ src/
                             ThroughOurLens, Newsletter.
     motion/                 Motion primitives (Reveal, Stagger) and shared presets.ts.
     product/                Product page parts (gallery, variant pickers, buy bar). Later prompt.
-    listing/                Collection grid, filters, sort. Later prompt.
+    listing/                Listing pages. listing-page.tsx (server body for /shop and /shop/[collection]),
+                            listing-provider.tsx (one useListingState per page, shared via context),
+                            filter-sidebar / filter-options / price-filter (desktop filters),
+                            sort-select, applied-chips, listing-results (grid, load more),
+                            breadcrumbs (+ BreadcrumbList JSON-LD), listing-skeleton.
     cart/                   cart-store.ts: temporary client cart (context + useReducer, localStorage).
                             API to keep when Shopify replaces it: lines, count, subtotal, addLine,
                             updateQty, removeLine. useCartCount() for hydration-safe badges.
@@ -54,8 +60,9 @@ src/
     use-media-query.ts      SSR-safe matchMedia; useIsMobile / useIsTablet / useIsDesktop.
     use-scroll-direction.ts { direction, y }, rAF-throttled. For hide-on-scroll headers.
     use-mounted.ts          False on server and during hydration, true after.
-    use-listing-state.ts    Listing filters/sort/page -> URL (router.replace in a transition,
-                            optimistic state, isPending). Takes the server-parsed state.
+    use-listing-state.ts    Listing filters/sort/page -> URL in a transition (push for filters and
+                            sort, replace for ?page), optimistic state, isPending. Takes the
+                            server-parsed state.
   lib/
     data/
       index.ts              PUBLIC data API (server-only). The only data import for pages/components.

@@ -198,7 +198,7 @@ export const FACETS: FacetDefinition[] = [
   },
   {
     id: 'workType',
-    label: 'Work',
+    label: 'Work type',
     type: 'checkbox',
     param: 'work',
     values: fromLabels(WORK_TYPES),

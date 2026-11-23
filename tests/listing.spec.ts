@@ -1,0 +1,205 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+
+/* Desktop listing (lg+). Mobile and tablet layouts are covered by their own prompts. */
+test.beforeEach(({}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'Desktop layout only');
+});
+
+const sidebar = (page: Page) => page.getByRole('complementary', { name: 'Filters' });
+const results = (page: Page) => page.getByRole('region', { name: 'Kurti products' });
+const cards = (page: Page) => results(page).locator('ul.grid > li');
+const heading = (page: Page) => page.getByRole('heading', { level: 1 });
+
+/** Distinct left offsets of the cards in the first grid row = column count. */
+async function columnCount(page: Page) {
+  return cards(page).evaluateAll((items) => {
+    const top = items[0]?.getBoundingClientRect().top;
+    return items.filter((el) => el.getBoundingClientRect().top === top).length;
+  });
+}
+
+async function openKurti(page: Page, query = '') {
+  await page.goto(`/shop/kurti${query}`);
+  await expect(heading(page)).toContainText('Kurti');
+  await page.waitForLoadState('networkidle');
+}
+
+test.describe('listing · desktop', () => {
+  test('matches the artboard layout at 1440 and 1280', async ({ page }) => {
+    await openKurti(page);
+    await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText(
+      'Home/Shop/Kurti',
+    );
+    await expect(page.locator('[aria-current="page"]', { hasText: 'Kurti' })).toBeVisible();
+    await expect(heading(page)).toContainText('— 18 items');
+
+    expect(await sidebar(page).evaluate((el) => getComputedStyle(el).position)).toBe('sticky');
+    const sort = page.getByRole('combobox', { name: /Sort by/ });
+    const sortBox = await sort.boundingBox();
+    const headingBox = await heading(page).boundingBox();
+    expect(sortBox!.x).toBeGreaterThan(headingBox!.x + headingBox!.width);
+    expect(sortBox!.width).toBeGreaterThanOrEqual(220);
+    expect(Math.round(sortBox!.height)).toBe(44);
+
+    expect(await columnCount(page)).toBe(4);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    expect(await columnCount(page)).toBe(3);
+    await page.setViewportSize({ width: 1024, height: 800 });
+    expect(await columnCount(page)).toBe(3);
+  });
+
+  test('Ivory + M + Cotton update URL, grid, counts and chips; chips and Clear all reset', async ({
+    page,
+  }) => {
+    await openKurti(page);
+    const colour = sidebar(page).getByRole('group', { name: /Colour/ });
+    const ivoryBefore = await colour.getByRole('checkbox', { name: /Ivory/ }).textContent();
+
+    await colour.getByRole('checkbox', { name: /Ivory/ }).click();
+    await expect(page).toHaveURL(/\?colour=ivory$/);
+    await expect(heading(page)).toContainText('— 8 items');
+    // Faceted: other colours keep their counts.
+    await expect(colour.getByText('(8)').first()).toBeVisible();
+    expect(ivoryBefore).toBe(await colour.getByRole('checkbox', { name: /Ivory/ }).textContent());
+
+    await sidebar(page).getByRole('button', { name: /^M\b/ }).click();
+    await expect(page).toHaveURL(/\?colour=ivory&size=m$/);
+    await sidebar(page)
+      .getByRole('checkbox', { name: /^Cotton/ })
+      .click();
+    await expect(page).toHaveURL(/\?colour=ivory&fabric=cotton&size=m$/);
+
+    const chips = page.getByRole('list', { name: 'Applied filters' });
+    await expect(chips.getByRole('button', { name: /^Remove filter/ })).toHaveCount(3);
+    await expect(chips.getByRole('button', { name: 'Remove filter Size: M' })).toBeVisible();
+    const total = Number((await heading(page).textContent())!.match(/— (\d+)/)![1]);
+    await expect(cards(page)).toHaveCount(total);
+
+    await chips.getByRole('button', { name: 'Remove filter Ivory' }).click();
+    await expect(page).toHaveURL(/\?fabric=cotton&size=m$/);
+    await expect(chips.getByRole('button', { name: /^Remove filter/ })).toHaveCount(2);
+    // Focus moved to the neighbouring chip, not <body>.
+    await expect(page.locator(':focus')).toHaveAttribute('aria-label', /^Remove filter/);
+
+    await chips.getByRole('button', { name: 'Clear all' }).click();
+    await expect(page).toHaveURL(/\/shop\/kurti$/);
+    await expect(chips).toHaveCount(0);
+    await expect(heading(page)).toContainText('— 18 items');
+  });
+
+  test('back and forward replay filter states', async ({ page }) => {
+    await openKurti(page);
+    await sidebar(page)
+      .getByRole('checkbox', { name: /^Ivory/ })
+      .click();
+    await expect(page).toHaveURL(/colour=ivory$/);
+    await sidebar(page)
+      .getByRole('checkbox', { name: /^Cotton/ })
+      .click();
+    await expect(page).toHaveURL(/colour=ivory&fabric=cotton$/);
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\?colour=ivory$/);
+    await expect(sidebar(page).getByRole('checkbox', { name: /^Cotton/ })).not.toBeChecked();
+    await expect(sidebar(page).getByRole('checkbox', { name: /^Ivory/ })).toBeChecked();
+    await page.goBack();
+    await expect(page).toHaveURL(/\/shop\/kurti$/);
+    await expect(heading(page)).toContainText('— 18 items');
+    await page.goForward();
+    await expect(page).toHaveURL(/\?colour=ivory$/);
+    await expect(heading(page)).toContainText('— 8 items');
+  });
+
+  test('keyboard: filters toggle with Space, focus survives the URL update, sort is operable', async ({
+    page,
+  }) => {
+    await openKurti(page);
+    const ivory = sidebar(page).getByRole('checkbox', { name: /^Ivory/ });
+    await ivory.focus();
+    await page.keyboard.press('Space');
+    await expect(page).toHaveURL(/colour=ivory/);
+    await expect(heading(page)).toContainText('— 8 items');
+    await expect(ivory).toBeFocused();
+
+    // Tab reaches the next control.
+    await page.keyboard.press('Tab');
+    await expect(sidebar(page).getByRole('checkbox', { name: /^White/ })).toBeFocused();
+
+    // Collapsed group opens from the keyboard.
+    const fit = sidebar(page).getByRole('button', { name: /^Fit/ });
+    await expect(fit).toHaveAttribute('aria-expanded', 'false');
+    await fit.focus();
+    await page.keyboard.press('Enter');
+    await expect(fit).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Space');
+    await expect(page).toHaveURL(/fit=/);
+
+    const sort = page.getByRole('combobox', { name: /Sort by/ });
+    await sort.focus();
+    await page.keyboard.press('Enter');
+    await page.getByRole('option', { name: 'Price: Low to High' }).press('Enter');
+    await expect(page).toHaveURL(/sort=price-asc/);
+    await expect(sort).toBeFocused();
+    await expect(sort).toContainText('Price: Low to High');
+  });
+
+  test('price slider commits on release', async ({ page }) => {
+    await openKurti(page);
+    const min = sidebar(page).getByRole('slider', { name: 'Minimum price' });
+    await min.focus();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await expect(page).toHaveURL(/price=\d+-$/);
+    await expect(page.getByRole('list', { name: 'Applied filters' })).toContainText('Above');
+  });
+
+  test('load more appends, writes ?page and survives product → back', async ({ page }) => {
+    await page.goto('/shop');
+    await page.waitForLoadState('networkidle');
+    const region = page.getByRole('region', { name: 'All Products products' });
+    const grid = region.locator('ul.grid > li');
+    await expect(grid).toHaveCount(24);
+    await expect(region.getByText('Showing 24 of 48')).toBeVisible();
+
+    await region.getByRole('button', { name: 'Load more' }).click();
+    await expect(grid).toHaveCount(48);
+    await expect(page).toHaveURL(/\/shop\?page=2$/);
+    await expect(region.getByText('You’ve seen all 48 pieces')).toBeFocused();
+    await expect(region.getByRole('button', { name: 'Load more' })).toHaveCount(0);
+
+    // Refresh keeps every loaded product.
+    await page.reload();
+    await expect(grid).toHaveCount(48);
+
+    // Product → back restores pages and scroll position.
+    const target = grid.nth(40);
+    await target.scrollIntoViewIfNeeded();
+    const scrollY = await page.evaluate(() => window.scrollY);
+    await target.getByRole('link').first().click();
+    await expect(page).toHaveURL(/\/products\//);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/shop\?page=2$/);
+    await expect(grid).toHaveCount(48);
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY), { timeout: 5000 })
+      .toBeGreaterThan(scrollY - 200);
+  });
+
+  test('metadata: canonical without params, noindex with 2+ filter groups', async ({ page }) => {
+    await openKurti(page, '?colour=ivory&sort=price-asc');
+    await expect(page).toHaveTitle(/^Kurti — Indo-western kurti for women/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/shop\/kurti$/);
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+
+    await openKurti(page, '?colour=ivory&size=m');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  });
+
+  test('has no axe violations', async ({ page }) => {
+    await openKurti(page, '?colour=ivory');
+    const { violations } = await new AxeBuilder({ page }).include('main').analyze();
+    expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
+  });
+});

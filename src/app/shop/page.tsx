@@ -1,18 +1,19 @@
-import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
 
-import { getCollection } from '@/lib/data';
+import { ListingPage } from '@/components/listing/listing-page';
+import { ListingSkeleton } from '@/components/listing/listing-skeleton';
 
-export const metadata: Metadata = { title: 'All Products' };
+import { listingMetadata } from './listing-metadata';
 
-export default async function ShopPage() {
-  const result = await getCollection('all');
-  if (!result) notFound();
+export async function generateMetadata({ searchParams }: PageProps<'/shop'>) {
+  return listingMetadata('all', searchParams);
+}
 
+/** All Products: the "all" collection (Category filter included). */
+export default function ShopPage({ searchParams }: PageProps<'/shop'>) {
   return (
-    <div className="container-site section-y">
-      <h1 className="text-h1">All Products</h1>
-      <p className="mt-4 text-body text-brown-soft">{result.collection.productCount} products</p>
-    </div>
+    <Suspense fallback={<ListingSkeleton />}>
+      <ListingPage handle="all" searchParams={searchParams} />
+    </Suspense>
   );
 }

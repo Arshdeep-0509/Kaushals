@@ -99,6 +99,18 @@
       opacity: 0.45;
     }
   }
+
+  /* Indeterminate 2px progress line (listing results while filters apply). Transform only. */
+  --animate-progress: progress-sweep 1.2s var(--ease-luxe) infinite;
+
+  @keyframes progress-sweep {
+    from {
+      translate: -100% 0;
+    }
+    to {
+      translate: 250% 0;
+    }
+  }
 }
 
 /* shadcn/ui semantic tokens, mapped onto the brand palette. No dark mode. */
@@ -361,6 +373,12 @@
   &::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* Thin gold scrollbar for scrollable panels (desktop filter sidebar). */
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
 }
 
 /* ------------------------------------------------------------------ Motion */

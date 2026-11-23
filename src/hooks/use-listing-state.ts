@@ -23,9 +23,10 @@ import {
  *
  * Pass the state the server parsed (`result.state` from getCollection): zod parsing stays
  * on the server, and the server's view already drops filters that do not apply. Updates
- * write a canonical URL with router.replace (no history entry, no scroll jump) inside a
- * transition; the returned `state` is optimistic, so controls react instantly while the
- * server renders the new results. Filter and sort changes reset to page 1.
+ * write a canonical URL inside a transition, without scrolling; the returned `state` is
+ * optimistic, so controls react instantly while the server renders the new results.
+ * Filter and sort changes reset to page 1 and push a history entry, so back/forward replay
+ * filter states; page changes ("load more") replace the current entry.
  *
  * Query keys the listing does not own (e.g. `q` on /search) are preserved.
  * Render the calling component inside <Suspense>: useSearchParams needs a boundary.
@@ -50,11 +51,11 @@ export function useListingState(serverState: ListingState) {
   );
 
   const update = useCallback(
-    (change: (current: ListingState) => ListingState) => {
+    (change: (current: ListingState) => ListingState, history: 'push' | 'replace' = 'push') => {
       const next = change(state);
       startTransition(() => {
         setOptimisticState(next);
-        router.replace(hrefFor(next), { scroll: false });
+        router[history](hrefFor(next), { scroll: false });
       });
     },
     [state, hrefFor, router, setOptimisticState],
@@ -70,7 +71,7 @@ export function useListingState(serverState: ListingState) {
       toggle: (group: FilterGroupId, value: string) => update((s) => toggleValue(s, group, value)),
       setRange: (range: PriceRange | null) => update((s) => setRange(s, range)),
       setSort: (sort: SortKey) => update((s) => setSort(s, sort)),
-      setPage: (page: number) => update((s) => setPage(s, page)),
+      setPage: (page: number) => update((s) => setPage(s, page), 'replace'),
       setSub: (sub: string | null) => update((s) => setSub(s, sub)),
       clearGroup: (group: FilterGroupId) => update((s) => clearGroup(s, group)),
       clearAll: () => update(clearAll),

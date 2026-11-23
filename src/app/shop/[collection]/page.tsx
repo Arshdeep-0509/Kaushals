@@ -1,8 +1,10 @@
 import { Suspense } from 'react';
-import { notFound } from 'next/navigation';
 
-import { Skeleton } from '@/components/ui/skeleton';
-import { getCollection, getCollections } from '@/lib/data';
+import { ListingPage } from '@/components/listing/listing-page';
+import { ListingSkeleton } from '@/components/listing/listing-skeleton';
+import { getCollections } from '@/lib/data';
+
+import { listingMetadata } from '../listing-metadata';
 
 export async function generateStaticParams() {
   const collections = await getCollections();
@@ -11,25 +13,23 @@ export async function generateStaticParams() {
     .map((c) => ({ collection: c.handle }));
 }
 
-async function CollectionStub({ params }: Pick<PageProps<'/shop/[collection]'>, 'params'>) {
-  const { collection: handle } = await params;
-  const result = await getCollection(handle);
-  if (!result) notFound();
-
-  return (
-    <>
-      <h1 className="text-h1">{result.collection.title}</h1>
-      <p className="mt-4 text-body text-brown-soft">{result.collection.productCount} products</p>
-    </>
-  );
+export async function generateMetadata({ params, searchParams }: PageProps<'/shop/[collection]'>) {
+  const { collection } = await params;
+  return listingMetadata(collection, searchParams);
 }
 
-export default function CollectionPage({ params }: PageProps<'/shop/[collection]'>) {
+async function CollectionListing({
+  params,
+  searchParams,
+}: Pick<PageProps<'/shop/[collection]'>, 'params' | 'searchParams'>) {
+  const { collection } = await params;
+  return <ListingPage handle={collection} searchParams={searchParams} />;
+}
+
+export default function CollectionPage({ params, searchParams }: PageProps<'/shop/[collection]'>) {
   return (
-    <div className="container-site section-y">
-      <Suspense fallback={<Skeleton className="h-11 w-56" />}>
-        <CollectionStub params={params} />
-      </Suspense>
-    </div>
+    <Suspense fallback={<ListingSkeleton />}>
+      <CollectionListing params={params} searchParams={searchParams} />
+    </Suspense>
   );
 }

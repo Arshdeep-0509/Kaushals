@@ -1,0 +1,198 @@
+'use client';
+
+import * as React from 'react';
+import { useRouter } from 'next/navigation';
+
+import { loadMoreProducts } from '@/app/actions/listing';
+import { ProductCard } from '@/components/common/product-card';
+import { Stagger, StaggerItem } from '@/components/motion/stagger';
+import { Button } from '@/components/ui/button';
+import type { FilterGroup } from '@/lib/listing/filters';
+import { PAGE_SIZE } from '@/lib/listing/pagination';
+import { serializeListingState, setPage } from '@/lib/listing/state';
+import type { PageInfo, ProductCardData } from '@/lib/types';
+import { cn } from '@/lib/utils';
+
+import { AppliedChips } from './applied-chips';
+import { useListing } from './listing-provider';
+
+type ListingResultsProps = {
+  handle: string;
+  products: ProductCardData[];
+  total: number;
+  pageInfo: PageInfo;
+  filterGroups: FilterGroup[];
+  /** Collection name for the region label, e.g. "Kurti". */
+  title: string;
+};
+
+/** Pages appended client-side, valid only for the server `products` they extend. */
+type Appended = { base: ProductCardData[]; products: ProductCardData[]; pageInfo: PageInfo };
+
+const CARD_SIZES =
+  '(min-width: 1440px) 18vw, (min-width: 1024px) 22vw, (min-width: 768px) 33vw, 50vw';
+
+/**
+ * Results column: pending line, applied chips, grid and "Load more".
+ *
+ * Cards stagger in on the first render only; after a filter change the grid fades (150ms)
+ * while the server renders, then swaps. "Load more" appends the next page via a server
+ * action, then replaces the URL with ?page=N so refresh, back and shared links keep the
+ * same products (the server renders pages 1..N for that URL).
+ */
+export function ListingResults({
+  handle,
+  products,
+  total,
+  pageInfo,
+  filterGroups,
+  title,
+}: ListingResultsProps) {
+  const listing = useListing();
+  const router = useRouter();
+  const [appended, setAppended] = React.useState<Appended | null>(null);
+  const [loading, startLoading] = React.useTransition();
+  const regionRef = React.useRef<HTMLElement>(null);
+  const endRef = React.useRef<HTMLParagraphElement>(null);
+
+  // Cards on the first paint stagger in. The first new server result (a filter or sort
+  // change) switches the stagger off for good: later changes fade instead.
+  const [firstProducts] = React.useState(products);
+  const [staggered, setStaggered] = React.useState(() => new Set(products.map((p) => p.handle)));
+  if (products !== firstProducts && staggered.size > 0) setStaggered(new Set());
+
+  // When the last page arrives the button unmounts: move focus to the end message.
+  const focusEnd = React.useRef(false);
+
+  // A new server render (filters, sort, ?page) supersedes anything appended locally.
+  const current = appended?.base === products ? appended : null;
+  const shown = current ? [...products, ...current.products] : products;
+  const info = current?.pageInfo ?? pageInfo;
+  const hasMore = info.hasNextPage && shown.length < total;
+
+  const loadMore = () => {
+    if (loading || !info.endCursor) return;
+    const cursor = info.endCursor;
+    const query = serializeListingState({ ...listing.state, page: 1 });
+    startLoading(async () => {
+      const next = await loadMoreProducts(handle, query, cursor);
+      startLoading(() => {
+        setAppended({
+          base: products,
+          products: [...(current?.products ?? []), ...next.products],
+          pageInfo: next.pageInfo,
+        });
+        const page = Math.ceil((shown.length + next.products.length) / PAGE_SIZE);
+        router.replace(listing.hrefFor(setPage(listing.state, page)), { scroll: false });
+        focusEnd.current = !next.pageInfo.hasNextPage;
+      });
+    });
+  };
+
+  React.useEffect(() => {
+    if (!hasMore && focusEnd.current) {
+      focusEnd.current = false;
+      endRef.current?.focus();
+    }
+  }, [hasMore]);
+
+  return (
+    <section
+      ref={regionRef}
+      tabIndex={-1}
+      aria-label={`${title} products`}
+      aria-busy={listing.isPending}
+      className="relative min-w-0 flex-1 outline-none"
+    >
+      <div aria-hidden className="absolute inset-x-0 -top-3 h-0.5 overflow-hidden">
+        {listing.isPending ? (
+          <div className="h-full w-2/5 animate-progress bg-gold motion-reduce:w-full motion-reduce:animate-none" />
+        ) : null}
+      </div>
+
+      <AppliedChips groups={filterGroups} fallbackFocus={regionRef} />
+
+      <div
+        className={cn(
+          'transition-opacity duration-150 ease-luxe',
+          listing.isPending && 'opacity-40',
+        )}
+      >
+        {shown.length === 0 ? (
+          <EmptyResults
+            onClear={() => {
+              listing.clearAll();
+              regionRef.current?.focus();
+            }}
+          />
+        ) : (
+          <Stagger
+            as="ul"
+            count={staggered.size}
+            className="grid grid-cols-2 gap-x-2.5 gap-y-6 md:grid-cols-3 md:gap-x-4 md:gap-y-8 lg:gap-x-6 lg:gap-y-10 2xl:grid-cols-4"
+          >
+            {shown.map((product, index) => {
+              const card = (
+                <ProductCard
+                  product={product}
+                  variant="responsive"
+                  priority={index < 3}
+                  sizes={CARD_SIZES}
+                />
+              );
+              return staggered.has(product.handle) ? (
+                <StaggerItem key={product.handle} as="li" className="min-w-0">
+                  {card}
+                </StaggerItem>
+              ) : (
+                <li key={product.handle} className="min-w-0">
+                  {card}
+                </li>
+              );
+            })}
+          </Stagger>
+        )}
+      </div>
+
+      {shown.length > 0 ? (
+        <div className="flex flex-col items-center gap-3.5 pt-14">
+          <p className="text-[13px] text-brown-soft" aria-live="polite">
+            Showing {shown.length} of {total}
+          </p>
+          <div aria-hidden className="h-0.5 w-[220px] bg-gold-soft">
+            <div
+              className="h-full origin-left bg-brown transition-[scale] duration-(--duration-base) ease-luxe"
+              style={{ scale: `${Math.min(1, shown.length / Math.max(1, total))} 1` }}
+            />
+          </div>
+          {hasMore ? (
+            <Button
+              variant="outline"
+              onClick={loadMore}
+              aria-disabled={loading || undefined}
+              className="mt-1 h-[52px] px-11"
+            >
+              {loading ? 'Loading…' : 'Load more'}
+            </Button>
+          ) : (
+            <p ref={endRef} tabIndex={-1} className="text-[13px] text-brown outline-offset-4">
+              You’ve seen all {total} {total === 1 ? 'piece' : 'pieces'}
+            </p>
+          )}
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+function EmptyResults({ onClear }: { onClear: () => void }) {
+  return (
+    <div className="flex flex-col items-center gap-4 border border-gold-soft bg-white px-6 py-16 text-center">
+      <h2 className="text-h3">No pieces match these filters</h2>
+      <p className="text-body text-brown-soft">Try removing a filter or two.</p>
+      <Button variant="outline" onClick={onClear}>
+        Clear all filters
+      </Button>
+    </div>
+  );
+}

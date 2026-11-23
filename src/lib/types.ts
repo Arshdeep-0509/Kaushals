@@ -112,7 +112,7 @@ export type Collection = {
   /** Card image (home categories, occasions). */
   image: Image;
   /** Wide banner at the top of the listing page. */
-  banner: Image;
+  banner: Image | null;
   /** Parent collection handle for breadcrumbs; null for the root ("all"). */
   parent: string | null;
   productCount: number;
