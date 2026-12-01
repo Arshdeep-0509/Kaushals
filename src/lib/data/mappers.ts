@@ -3,6 +3,9 @@ import type { Money, Product, ProductCardData, SizeAvailability, Variant } from 
 
 export { discountPercent };
 
+/** Images a card carries: [0] primary, [1] hover; listing cards slide through all of them. */
+const MAX_CARD_IMAGES = 6;
+
 /** The variant whose price the card shows: cheapest available, else cheapest overall. */
 function displayVariant(variants: Variant[]): Variant | undefined {
   const byPrice = [...variants].sort((a, b) => a.price.amount - b.price.amount);
@@ -32,7 +35,7 @@ export function toCardData(product: Product): ProductCardData {
     compareAtPrice,
     discountPercent: discountPercent(price, compareAtPrice),
     badge: product.badge ?? null,
-    images: product.images.slice(0, 2),
+    images: product.images.slice(0, MAX_CARD_IMAGES),
     swatches: product.swatches,
     sizes: sizeAvailability(product),
   };

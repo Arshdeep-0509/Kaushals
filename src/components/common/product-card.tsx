@@ -13,6 +13,7 @@ import { ROUTES } from '@/lib/constants';
 import type { ProductCardData } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
+import { CardImageSlider } from './card-image-slider';
 import { ColorDots } from './color-dots';
 import { ImagePlaceholder } from './image-placeholder';
 import { PriceTag } from './price-tag';
@@ -33,6 +34,11 @@ type ProductCardProps = {
   showQuickAdd?: boolean;
   href?: string;
   onQuickAdd?: QuickAddHandler;
+  /**
+   * Listing pages: on hover, arrows slide through every product image instead of the
+   * second-image swap. Hover-capable devices only.
+   */
+  imageSlider?: boolean;
   /** next/image sizes for the card image. */
   sizes?: string;
   className?: string;
@@ -65,6 +71,7 @@ export function ProductCard({
   showQuickAdd = true,
   href,
   onQuickAdd,
+  imageSlider = false,
   sizes = DEFAULT_SIZES,
   className,
 }: ProductCardProps) {
@@ -122,7 +129,14 @@ export function ProductCard({
           className={imageZoom}
         />
 
-        {canHover && secondary ? (
+        {canHover && imageSlider && product.images.length > 1 ? (
+          <CardImageSlider
+            images={product.images}
+            sizes={sizes}
+            describedBy={nameId}
+            imageClassName={imageZoom}
+          />
+        ) : canHover && secondary ? (
           <div
             aria-hidden
             className="absolute inset-0 opacity-0 transition-opacity duration-(--duration-base) ease-luxe group-hover/card:opacity-100"

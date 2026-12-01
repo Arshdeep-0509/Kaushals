@@ -197,6 +197,44 @@ test.describe('listing · desktop', () => {
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
   });
 
+  test('hovering a card shows the back photo, and arrows slide through the rest', async ({
+    page,
+  }) => {
+    await openKurti(page);
+    const card = cards(page).first();
+    const next = card.getByRole('button', { name: 'Next image' });
+    /** Label of the slide that is not aria-hidden (the one showing). */
+    const showing = () =>
+      card.locator('div.shrink-0:not([aria-hidden]) [role="img"]').getAttribute('aria-label');
+
+    await expect(next).toHaveCSS('opacity', '0');
+    await card.hover();
+    await expect(next).toHaveCSS('opacity', '1');
+    // Hover alone swaps to the back photo.
+    await expect.poll(showing).toBe('Back · 3:4');
+    // No quick-add bar on listing cards.
+    await expect(card.getByText('Quick add · select size')).toHaveCount(0);
+    await expect(card.getByRole('button', { name: /^Add size/ })).toHaveCount(0);
+
+    await next.click();
+    await expect(card.getByText('Image 3 of 4')).toBeAttached();
+    await expect.poll(showing).toBe('Detail · 3:4');
+    const previous = card.getByRole('button', { name: 'Previous image' });
+    await previous.click();
+    await previous.click();
+    await previous.click();
+    await expect(card.getByText('Image 4 of 4')).toBeAttached(); // wraps around
+
+    // Leaving the card returns to the front photo.
+    await page.mouse.move(0, 0);
+    await expect.poll(showing).toBe('Front · 3:4');
+    await expect(card.getByText(/Image d of 4/)).toHaveCount(0);
+
+    // Other cards (home page) keep the second-image swap, no slider.
+    await page.goto('/');
+    await expect(page.getByRole('button', { name: 'Next image' })).toHaveCount(0);
+  });
+
   test('has no axe violations', async ({ page }) => {
     await openKurti(page, '?colour=ivory');
     const { violations } = await new AxeBuilder({ page }).include('main').analyze();

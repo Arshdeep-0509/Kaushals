@@ -94,7 +94,7 @@ export type ProductCardData = Pick<Product, 'handle' | 'title' | 'productType' |
   /** Whole percent off, e.g. 20. Null when not on sale. */
   discountPercent: number | null;
   badge: ProductBadge | null;
-  /** First two images: primary and hover. */
+  /** Gallery order, up to 6: [0] primary, [1] hover; listing cards slide through all of them. */
   images: Image[];
   /** Size options in display order; available if any colourway is in stock. For quick add. */
   sizes: SizeAvailability[];

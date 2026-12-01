@@ -136,6 +136,8 @@ export function ListingResults({
                 <ProductCard
                   product={product}
                   variant="responsive"
+                  imageSlider
+                  showQuickAdd={false}
                   priority={index < 3}
                   sizes={CARD_SIZES}
                 />
