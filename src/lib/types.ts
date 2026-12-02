@@ -3,7 +3,9 @@
  * and the future Storefront API mapper produce identical shapes.
  */
 
+import type { FilterGroupId } from '@/lib/listing/facets';
 import type { FilterGroup } from '@/lib/listing/filters';
+import type { SortKey } from '@/lib/listing/sort';
 import type { ActiveFilterChip, ListingState } from '@/lib/listing/state';
 
 export type { ActiveFilterChip, FilterGroup, ListingState };
@@ -116,6 +118,29 @@ export type Collection = {
   /** Parent collection handle for breadcrumbs; null for the root ("all"). */
   parent: string | null;
   productCount: number;
+  /**
+   * category: a product type (Kurti, Lehenga, Saree); curated: New Arrivals, Bestsellers,
+   * Sale; occasion: Everyday, Festive…; sub: a sub-collection chip (Kurti sets, Co-ords);
+   * root: All Products. Shopify: a `custom.kind` collection metafield.
+   */
+  kind: CollectionKind;
+  /** How the listing page behaves for this collection. Shopify: collection metafields. */
+  listing: CollectionListing;
+};
+
+export type CollectionKind = 'root' | 'category' | 'curated' | 'occasion' | 'sub';
+
+export type CollectionListing = {
+  /** Sort used when the URL has none; never written to the URL. Default "recommended". */
+  defaultSort?: SortKey;
+  /** Filter group shown first (e.g. Discount on Sale). */
+  leadFilter?: FilterGroupId;
+  /** Filter groups that make no sense here (e.g. Occasion on an occasion collection). */
+  hiddenFilters?: FilterGroupId[];
+  /** Small label above the H1, e.g. "Shop by occasion". */
+  eyebrow?: string;
+  /** Badge every in-stock card shows here (New Arrivals: "New"). */
+  badge?: ProductBadge;
 };
 
 /** Pagination options alongside the listing state. */
@@ -141,6 +166,13 @@ export type CollectionResult = {
   /** The state actually applied: filters that do not apply to this collection are dropped. */
   state: ListingState;
   pageInfo: PageInfo;
+  /** Highest discount in the whole collection (before filters), for "Up to XX% off". */
+  maxDiscountPercent: number | null;
+  /**
+   * Zero results with filters applied: the single selected value whose removal brings back
+   * the most products, and how many. Null otherwise.
+   */
+  suggestion: { chip: ActiveFilterChip; total: number } | null;
 };
 
 /** Sub-category chips for a collection page. */

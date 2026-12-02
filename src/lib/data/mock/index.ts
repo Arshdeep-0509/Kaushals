@@ -1,5 +1,6 @@
 import {
   applyFilters,
+  bestRemoval,
   buildFilterGroups,
   effectiveState,
   type FilterContext,
@@ -76,7 +77,12 @@ export const mockProvider: DataProvider = {
       (item) => collection.match(item.source) && (!sub || sub.match(item.source)),
     );
 
-    const context: FilterContext = { includeCategory: handle === 'all' };
+    const { listing } = collection;
+    const context: FilterContext = {
+      includeCategory: handle === 'all',
+      leadGroup: listing.leadFilter,
+      hiddenGroups: listing.hiddenFilters,
+    };
     const applied = { ...effectiveState(base, state, context), sub: sub?.handle ?? null };
     const filterGroups = buildFilterGroups(base, applied, context);
     const matching = sortItems(applyFilters(base, applied), applied.sort);
@@ -88,12 +94,19 @@ export const mockProvider: DataProvider = {
 
     return {
       collection: publicCollection(collection),
-      products: page.items.map((item) => item.card),
+      products: page.items.map((item) =>
+        // A collection badge (New Arrivals: "New") replaces Sale/New, never "Sold out".
+        listing.badge && item.card.badge !== 'Sold out'
+          ? { ...item.card, badge: listing.badge }
+          : item.card,
+      ),
       total: matching.length,
       filterGroups,
       appliedChips: activeFilterChips(applied, filterGroups),
       state: applied,
       pageInfo: page.pageInfo,
+      maxDiscountPercent: Math.max(0, ...base.map((i) => i.card.discountPercent ?? 0)) || null,
+      suggestion: matching.length === 0 ? bestRemoval(base, applied, filterGroups) : null,
     };
   },
 

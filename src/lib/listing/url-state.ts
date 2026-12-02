@@ -7,7 +7,7 @@ import {
   parsePriceParam,
   type MultiFacetId,
 } from './facets';
-import { SORT_KEYS, DEFAULT_SORT } from './sort';
+import { SORT_KEYS, DEFAULT_SORT, type SortKey } from './sort';
 import { MAX_PAGE, createListingState, uniqueSorted, type ListingState } from './state';
 
 /*
@@ -93,7 +93,7 @@ const schema = z.object({
     .enum(['1', 'true'])
     .transform(() => true)
     .catch(false),
-  sort: z.enum(SORT_KEYS).catch(DEFAULT_SORT),
+  sort: z.enum(SORT_KEYS).nullable().catch(null),
   page: z
     .string()
     .regex(/^[1-9]\d{0,2}$/)
@@ -103,10 +103,17 @@ const schema = z.object({
   sub: z.string().max(64).regex(SLUG).nullable().catch(null),
 });
 
-export function parseListingParams(params: RawParams): ListingState {
+/**
+ * Untrusted query -> ListingState. `defaultSort` is the collection's default, used when the
+ * URL has no (valid) sort; it must match what serializeListingState left out.
+ */
+export function parseListingParams(
+  params: RawParams,
+  { defaultSort = DEFAULT_SORT }: { defaultSort?: SortKey } = {},
+): ListingState {
   const flat = flatten(params);
   const filters = filtersSchema.parse(flat);
-  const parsed = schema.parse({ price: null, discount: null, sub: null, ...flat });
+  const parsed = schema.parse({ price: null, discount: null, sub: null, sort: null, ...flat });
 
   return createListingState({
     filters: Object.fromEntries(
@@ -115,7 +122,7 @@ export function parseListingParams(params: RawParams): ListingState {
     price: parsed.price,
     discount: parsed.discount,
     inStock: parsed.instock,
-    sort: parsed.sort,
+    sort: parsed.sort ?? defaultSort,
     page: parsed.page,
     sub: parsed.sub,
   });

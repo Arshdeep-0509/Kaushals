@@ -12,7 +12,13 @@ import {
   type MultiFacetId,
   type PriceRange,
 } from './facets';
-import { selectedValues, type ListingState } from './state';
+import {
+  activeFilterChips,
+  selectedValues,
+  toggleValue,
+  type ActiveFilterChip,
+  type ListingState,
+} from './state';
 
 /*
  * Faceted filtering for listing pages, Myntra style: the count next to each option is the
@@ -69,6 +75,10 @@ export type ListingItem = {
 export type FilterContext = {
   /** Show the Category group (only /shop and search). */
   includeCategory: boolean;
+  /** Shown first (e.g. Discount on Sale). */
+  leadGroup?: FilterGroupId;
+  /** Never shown (e.g. Occasion on an occasion collection). */
+  hiddenGroups?: readonly FilterGroupId[];
 };
 
 export const VISIBLE_OPTIONS = 6;
@@ -110,6 +120,11 @@ export function facetValues(item: ListingItem, id: MultiFacetId, inStock = false
       return splitList(product.meta.neckType);
     case 'workType':
       return splitList(product.meta.workType);
+    case 'sareeLength':
+      return product.productType === 'Saree' ? splitList(product.meta.sareeLength) : [];
+    case 'blouse':
+      if (product.productType !== 'Saree' || !product.meta.blouseIncluded) return [];
+      return [product.meta.blouseIncluded.startsWith('Yes') ? 'with-blouse' : 'without-blouse'];
   }
 }
 
@@ -157,6 +172,7 @@ function typesIn(items: readonly ListingItem[]): Set<ProductType> {
 }
 
 function applies(facet: FacetDefinition, types: Set<ProductType>, context: FilterContext) {
+  if (context.hiddenGroups?.includes(facet.id)) return false;
   if (facet.id === 'category') return context.includeCategory;
   return !facet.appliesTo || facet.appliesTo.some((t) => types.has(t));
 }
@@ -177,7 +193,9 @@ export function applicableFacets(
       ? items.filter((i) => matchesGroup(i, state, 'category'))
       : items;
   const types = typesIn(scoped);
-  return FACETS.filter((facet) => applies(facet, types, context));
+  const facets = FACETS.filter((facet) => applies(facet, types, context));
+  const lead = facets.find((f) => f.id === context.leadGroup);
+  return lead ? [lead, ...facets.filter((f) => f !== lead)] : facets;
 }
 
 /** Drops selections for groups that do not apply, so they neither filter nor show as chips. */
@@ -318,4 +336,24 @@ export function buildFilterGroups(
       },
     ];
   });
+}
+
+/* -------------------------------------------------------------- no matches */
+
+/**
+ * For an empty result: try removing each selected value on its own and return the one that
+ * brings back the most products (first in group order on a tie). Null when nothing is
+ * selected or no single removal helps.
+ */
+export function bestRemoval(
+  items: readonly ListingItem[],
+  state: ListingState,
+  groups: FilterGroup[],
+): { chip: ActiveFilterChip; total: number } | null {
+  let best: { chip: ActiveFilterChip; total: number } | null = null;
+  for (const chip of activeFilterChips(state, groups)) {
+    const total = applyFilters(items, toggleValue(state, chip.group, chip.value)).length;
+    if (total > 0 && (!best || total > best.total)) best = { chip, total };
+  }
+  return best;
 }

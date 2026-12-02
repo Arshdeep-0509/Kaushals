@@ -20,6 +20,10 @@ src/
     styleguide/             Internal, noindex. Tokens + primitives showcase (primitives.tsx is its client half).
     shop/page.tsx           All Products (the "all" collection).
     shop/[collection]/      Any collection: kurti, lehenga, saree, new-arrivals, bestsellers, sale, occasions.
+                            loading.tsx (ListingSkeleton) and error.tsx (retry / back to all
+                            products) here and in shop/. Per-collection behaviour lives in data:
+                            `Collection.kind` and `Collection.listing` (default sort, lead and
+                            hidden filter groups, eyebrow, card badge).
     shop/listing-metadata.ts  Shared generateMetadata: canonical without params, noindex at 2+ groups.
     products/[handle]/      Product detail.
     search/                 Search results (?q=).
@@ -61,6 +65,12 @@ src/
                             filter-sheet-parts, use-filter-sheet (open + staged + apply).
                             Sheets stage changes and apply them with router.replace over the
                             history entry they pushed, so Apply adds one entry and back closes.
+                            States: listing-empty (NoMatches with the best single removal from
+                            the server; CollectionEmpty with a newsletter form), expandable-text
+                            (mobile "Read more" for the description and SEO block), back-to-top.
+                            A collection's default sort is passed to parseListingParams and
+                            serializeListingState so it never appears in the URL; server actions
+                            exchange queries with the global default, so both sides agree.
     cart/                   cart-store.ts: temporary client cart (context + useReducer, localStorage).
                             API to keep when Shopify replaces it: lines, count, subtotal, addLine,
                             updateQty, removeLine. useCartCount() for hydration-safe badges.

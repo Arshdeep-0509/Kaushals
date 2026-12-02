@@ -4,7 +4,7 @@ import { useCallback, useMemo, useOptimistic, useTransition } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 import type { FilterGroupId, PriceRange } from '@/lib/listing/facets';
-import type { SortKey } from '@/lib/listing/sort';
+import { DEFAULT_SORT, type SortKey } from '@/lib/listing/sort';
 import {
   LISTING_PARAMS,
   clearAll,
@@ -28,10 +28,11 @@ import {
  * Filter and sort changes reset to page 1 and push a history entry, so back/forward replay
  * filter states; page changes ("load more") replace the current entry.
  *
- * Query keys the listing does not own (e.g. `q` on /search) are preserved.
+ * Query keys the listing does not own (e.g. `q` on /search) are preserved. `defaultSort` is
+ * the collection's own default (New Arrivals: "new"), left out of URLs like any default.
  * Render the calling component inside <Suspense>: useSearchParams needs a boundary.
  */
-export function useListingState(serverState: ListingState) {
+export function useListingState(serverState: ListingState, defaultSort: SortKey = DEFAULT_SORT) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -44,10 +45,12 @@ export function useListingState(serverState: ListingState) {
       for (const [key, value] of searchParams.entries()) {
         if (!LISTING_PARAMS.includes(key)) kept.append(key, value);
       }
-      const query = [kept.toString(), serializeListingState(next)].filter(Boolean).join('&');
+      const query = [kept.toString(), serializeListingState(next, defaultSort)]
+        .filter(Boolean)
+        .join('&');
       return query ? `${pathname}?${query}` : pathname;
     },
-    [pathname, searchParams],
+    [pathname, searchParams, defaultSort],
   );
 
   const update = useCallback(

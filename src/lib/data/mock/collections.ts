@@ -8,7 +8,8 @@ import {
   type MockProduct,
 } from './products';
 
-type CollectionSeed = Omit<Collection, 'productCount' | 'image' | 'banner'> & {
+type CollectionSeed = Omit<Collection, 'productCount' | 'image' | 'banner' | 'listing'> & {
+  listing?: Collection['listing'];
   imageLabel: string;
   /** Which products belong to the collection. Shopify uses smart-collection rules. */
   match: (product: MockProduct) => boolean;
@@ -26,6 +27,7 @@ const seeds: CollectionSeed[] = [
     title: 'All Products',
     description: '[Collection description — all kurtis, lehengas and sarees.]',
     parent: null,
+    kind: 'root',
     imageLabel: 'All Products · 4:5',
     match: () => true,
   },
@@ -34,6 +36,7 @@ const seeds: CollectionSeed[] = [
     title: 'Kurti',
     description: '[Collection description for kurtis.]',
     parent: 'all',
+    kind: 'category',
     imageLabel: 'Kurti · 4:5',
     match: (p) => p.productType === 'Kurti',
   },
@@ -42,6 +45,7 @@ const seeds: CollectionSeed[] = [
     title: 'Lehenga',
     description: '[Collection description for lehengas.]',
     parent: 'all',
+    kind: 'category',
     imageLabel: 'Lehenga · 4:5',
     match: (p) => p.productType === 'Lehenga',
   },
@@ -50,6 +54,7 @@ const seeds: CollectionSeed[] = [
     title: 'Saree',
     description: '[Collection description for sarees.]',
     parent: 'all',
+    kind: 'category',
     imageLabel: 'Saree · 4:5',
     match: (p) => p.productType === 'Saree',
   },
@@ -58,6 +63,8 @@ const seeds: CollectionSeed[] = [
     title: 'New Arrivals',
     description: '[Collection description for new arrivals.]',
     parent: 'all',
+    kind: 'curated',
+    listing: { defaultSort: 'new', badge: 'New' },
     imageLabel: 'New Arrivals · 4:5',
     match: (p) => p.createdAt >= NEW_SINCE,
   },
@@ -66,6 +73,8 @@ const seeds: CollectionSeed[] = [
     title: 'Bestsellers',
     description: '[Collection description for bestsellers.]',
     parent: 'all',
+    kind: 'curated',
+    listing: { defaultSort: 'bestselling' },
     imageLabel: 'Bestsellers · 4:5',
     match: (p) => p.salesRank <= BESTSELLER_RANK,
   },
@@ -74,6 +83,8 @@ const seeds: CollectionSeed[] = [
     title: 'Sale',
     description: '[Collection description for the sale.]',
     parent: 'all',
+    kind: 'curated',
+    listing: { defaultSort: 'discount', leadFilter: 'discount' },
     imageLabel: 'Sale · 4:5',
     match: (p) => p.variants.some((v) => v.compareAtPrice !== null),
   },
@@ -82,6 +93,8 @@ const seeds: CollectionSeed[] = [
     title: 'Everyday',
     description: '[Occasion description — everyday.]',
     parent: 'all',
+    kind: 'occasion',
+    listing: { eyebrow: 'Shop by occasion', hiddenFilters: ['occasion'] },
     imageLabel: 'Occasion · Everyday · 4:5',
     match: hasOccasion('Everyday'),
   },
@@ -90,6 +103,8 @@ const seeds: CollectionSeed[] = [
     title: 'Festive',
     description: '[Occasion description — festive.]',
     parent: 'all',
+    kind: 'occasion',
+    listing: { eyebrow: 'Shop by occasion', hiddenFilters: ['occasion'] },
     imageLabel: 'Occasion · Festive · 4:5',
     match: hasOccasion('Festive'),
   },
@@ -98,6 +113,8 @@ const seeds: CollectionSeed[] = [
     title: 'Wedding',
     description: '[Occasion description — wedding.]',
     parent: 'all',
+    kind: 'occasion',
+    listing: { eyebrow: 'Shop by occasion', hiddenFilters: ['occasion'] },
     imageLabel: 'Occasion · Wedding · 4:5',
     match: hasOccasion('Wedding'),
   },
@@ -106,6 +123,8 @@ const seeds: CollectionSeed[] = [
     title: 'Work',
     description: '[Occasion description — work.]',
     parent: 'all',
+    kind: 'occasion',
+    listing: { eyebrow: 'Shop by occasion', hiddenFilters: ['occasion'] },
     imageLabel: 'Occasion · Work · 4:5',
     match: hasOccasion('Work'),
   },
@@ -114,6 +133,7 @@ const seeds: CollectionSeed[] = [
     title: 'Kurti Sets',
     description: '[Collection description for kurti sets.]',
     parent: 'kurti',
+    kind: 'sub',
     imageLabel: 'Kurti Sets · 4:5',
     match: hasTag('kurti-set'),
   },
@@ -122,6 +142,7 @@ const seeds: CollectionSeed[] = [
     title: 'Co-ords',
     description: '[Collection description for co-ords.]',
     parent: 'kurti',
+    kind: 'sub',
     imageLabel: 'Co-ords · 4:5',
     match: hasTag('co-ord'),
   },
@@ -131,6 +152,7 @@ export type MockCollection = Collection & { match: CollectionSeed['match'] };
 
 export const mockCollections: MockCollection[] = seeds.map(({ imageLabel, ...seed }) => ({
   ...seed,
+  listing: seed.listing ?? {},
   image: { url: null, alt: seed.title, width: 1200, height: 1500, label: imageLabel },
   banner: {
     url: null,

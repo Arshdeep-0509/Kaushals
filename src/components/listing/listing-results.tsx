@@ -2,18 +2,21 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
+import { LoaderCircle } from 'lucide-react';
 
 import { loadMoreProducts } from '@/app/actions/listing';
 import { ProductCard } from '@/components/common/product-card';
+import { SkeletonCard } from '@/components/common/skeleton-card';
 import { Stagger, StaggerItem } from '@/components/motion/stagger';
 import { Button } from '@/components/ui/button';
 import type { FilterGroup } from '@/lib/listing/filters';
 import { PAGE_SIZE } from '@/lib/listing/pagination';
-import { serializeListingState, setPage } from '@/lib/listing/state';
-import type { PageInfo, ProductCardData } from '@/lib/types';
+import { activeFilterCount, serializeListingState, setPage } from '@/lib/listing/state';
+import type { CollectionResult, PageInfo, ProductCardData } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
 import { AppliedChips } from './applied-chips';
+import { CollectionEmpty, NoMatches } from './listing-empty';
 import { useListing } from './listing-provider';
 
 type ListingResultsProps = {
@@ -24,10 +27,19 @@ type ListingResultsProps = {
   filterGroups: FilterGroup[];
   /** Collection name for the region label, e.g. "Kurti". */
   title: string;
+  /** No matches: the single removal that brings back the most pieces. */
+  suggestion: CollectionResult['suggestion'];
 };
 
 /** Pages appended client-side, valid only for the server `products` they extend. */
 type Appended = { base: ProductCardData[]; products: ProductCardData[]; pageInfo: PageInfo };
+
+/** Stand-ins appended while "Load more" fetches: 4, or 3 where the grid has 3 columns. */
+const LOADING_CARDS = ['', '', '', 'md:hidden 2xl:block'];
+
+const GRID =
+  // Mobile: 12px gutters (the container's 20px less 8px).
+  '-mx-2 grid grid-cols-2 gap-x-2.5 gap-y-6 md:mx-0 md:grid-cols-3 md:gap-x-4 md:gap-y-8 lg:gap-x-6 lg:gap-y-10 2xl:grid-cols-4';
 
 const CARD_SIZES =
   '(min-width: 1440px) 18vw, (min-width: 1024px) 22vw, (min-width: 768px) 33vw, 50vw';
@@ -35,8 +47,9 @@ const CARD_SIZES =
 /**
  * Results column: pending line, applied chips, grid and "Load more".
  *
- * Cards stagger in on the first render only; after a filter change the grid fades (150ms)
- * while the server renders, then swaps. "Load more" appends the next page via a server
+ * Cards stagger in on the first render only; after a filter change the grid dims to 60%
+ * (150ms) under the gold progress line while the server renders, then swaps (no skeletons).
+ * While "Load more" fetches, skeleton cards hold the next row. "Load more" appends the next page via a server
  * action, then replaces the URL with ?page=N so refresh, back and shared links keep the
  * same products (the server renders pages 1..N for that URL).
  */
@@ -47,6 +60,7 @@ export function ListingResults({
   pageInfo,
   filterGroups,
   title,
+  suggestion,
 }: ListingResultsProps) {
   const listing = useListing();
   const router = useRouter();
@@ -115,23 +129,27 @@ export function ListingResults({
       <div
         className={cn(
           'transition-opacity duration-150 ease-luxe',
-          listing.isPending && 'opacity-40',
+          listing.isPending && 'opacity-60',
         )}
       >
         {shown.length === 0 ? (
-          <EmptyResults
-            onClear={() => {
-              listing.clearAll();
-              regionRef.current?.focus();
-            }}
-          />
+          activeFilterCount(listing.state) > 0 ? (
+            <NoMatches
+              suggestion={suggestion}
+              onRemove={(chip) => {
+                listing.toggle(chip.group, chip.value);
+                regionRef.current?.focus();
+              }}
+              onClearAll={() => {
+                listing.clearAll();
+                regionRef.current?.focus();
+              }}
+            />
+          ) : (
+            <CollectionEmpty />
+          )
         ) : (
-          <Stagger
-            as="ul"
-            count={staggered.size}
-            // Mobile: 12px gutters (the container's 20px less 8px).
-            className="-mx-2 grid grid-cols-2 gap-x-2.5 gap-y-6 md:mx-0 md:grid-cols-3 md:gap-x-4 md:gap-y-8 lg:gap-x-6 lg:gap-y-10 2xl:grid-cols-4"
-          >
+          <Stagger as="ul" count={staggered.size} className={GRID}>
             {shown.map((product, index) => {
               const card = (
                 <ProductCard
@@ -153,6 +171,13 @@ export function ListingResults({
                 </li>
               );
             })}
+            {loading
+              ? LOADING_CARDS.map((visibility, index) => (
+                  <li key={`loading-${index}`} className={cn('min-w-0', visibility)}>
+                    <SkeletonCard />
+                  </li>
+                ))
+              : null}
           </Stagger>
         )}
       </div>
@@ -175,7 +200,18 @@ export function ListingResults({
               aria-disabled={loading || undefined}
               className="mt-1 h-[50px] w-full px-11 md:h-[52px] md:w-auto"
             >
-              {loading ? 'Loading…' : 'Load more'}
+              {loading ? (
+                <>
+                  <LoaderCircle
+                    className="size-[18px] motion-safe:animate-spin"
+                    strokeWidth={1.4}
+                    aria-hidden
+                  />
+                  Loading…
+                </>
+              ) : (
+                'Load more'
+              )}
             </Button>
           ) : (
             <p ref={endRef} tabIndex={-1} className="text-[13px] text-brown outline-offset-4">
@@ -185,17 +221,5 @@ export function ListingResults({
         </div>
       ) : null}
     </section>
-  );
-}
-
-function EmptyResults({ onClear }: { onClear: () => void }) {
-  return (
-    <div className="flex flex-col items-center gap-4 border border-gold-soft bg-white px-6 py-16 text-center">
-      <h2 className="text-h3">No pieces match these filters</h2>
-      <p className="text-body text-brown-soft">Try removing a filter or two.</p>
-      <Button variant="outline" onClick={onClear}>
-        Clear all filters
-      </Button>
-    </div>
   );
 }

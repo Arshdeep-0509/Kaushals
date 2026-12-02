@@ -86,8 +86,15 @@ export const DEFAULT_LISTING_STATE: ListingState = createListingState();
 
 export const uniqueSorted = (values: Iterable<string>) => [...new Set(values)].sort();
 
-/** Canonical query string without the leading "?". Empty string for the default state. */
-export function serializeListingState(state: ListingState): string {
+/**
+ * Canonical query string without the leading "?". Empty string for the default state.
+ * `defaultSort` is the collection's own default (e.g. "new" on New Arrivals): it is left
+ * out of the URL like any other default.
+ */
+export function serializeListingState(
+  state: ListingState,
+  defaultSort: SortKey = DEFAULT_SORT,
+): string {
   const entries: [string, string][] = [];
 
   for (const id of MULTI_FACET_IDS) {
@@ -97,7 +104,7 @@ export function serializeListingState(state: ListingState): string {
   if (state.price) entries.push(['price', formatPriceParam(state.price)]);
   if (state.discount !== null) entries.push(['discount', String(state.discount)]);
   if (state.inStock) entries.push(['instock', '1']);
-  if (state.sort !== DEFAULT_SORT) entries.push(['sort', state.sort]);
+  if (state.sort !== defaultSort) entries.push(['sort', state.sort]);
   if (state.page > 1) entries.push(['page', String(state.page)]);
   if (state.sub) entries.push(['sub', state.sub]);
 

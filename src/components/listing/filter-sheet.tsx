@@ -17,8 +17,8 @@ import type { FilterSheetController } from './use-filter-sheet';
  */
 export function FilterSheet({ sheet }: { sheet: FilterSheetController }) {
   const { staged } = sheet;
-  const defaultTab = staged.groups.some((g) => g.id === 'colour')
-    ? 'colour'
+  const defaultTab = staged.groups.some((g) => g.id === sheet.initialGroup)
+    ? sheet.initialGroup
     : (staged.groups[0]?.id ?? '');
   const [tab, setTab] = React.useState(defaultTab);
   // Reset to the default tab on every open.

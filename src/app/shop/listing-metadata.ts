@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 import { ROUTES } from '@/lib/constants';
-import { getCollection } from '@/lib/data';
+import { getCollection, getCollections } from '@/lib/data';
 import { parseListingParams, type RawParams } from '@/lib/listing/url-state';
 
 /**
@@ -13,7 +13,10 @@ export async function listingMetadata(
   handle: string,
   searchParams: Promise<RawParams>,
 ): Promise<Metadata> {
-  const state = parseListingParams(await searchParams);
+  const meta = (await getCollections()).find((c) => c.handle === handle);
+  const state = parseListingParams(await searchParams, {
+    defaultSort: meta?.listing.defaultSort,
+  });
   const result = await getCollection(handle, state);
   if (!result) return {};
 

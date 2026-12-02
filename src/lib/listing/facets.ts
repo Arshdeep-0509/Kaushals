@@ -21,6 +21,8 @@ export const MULTI_FACET_IDS = [
   'fit',
   'neck',
   'workType',
+  'sareeLength',
+  'blouse',
 ] as const;
 
 export type MultiFacetId = (typeof MULTI_FACET_IDS)[number];
@@ -67,6 +69,8 @@ export const SLEEVES = ['Sleeveless', 'Short sleeve', '3/4 sleeve', 'Full sleeve
 export const FITS = ['Regular', 'Relaxed', 'Straight', 'A-line', 'Anarkali'] as const;
 export const NECKS = ['Round', 'V-neck', 'Mandarin', 'Boat', 'Sweetheart'] as const;
 export const WORK_TYPES = ['Embroidery', 'Zari', 'Print', 'Mirror work', 'Plain'] as const;
+export const SAREE_LENGTHS = ['5.5 m', '6.3 m'] as const;
+export const BLOUSE_OPTIONS = ['With blouse', 'Without blouse'] as const;
 
 export type Fabric = (typeof FABRICS)[number];
 export type Occasion = (typeof OCCASIONS)[number];
@@ -74,6 +78,7 @@ export type Sleeve = (typeof SLEEVES)[number];
 export type Fit = (typeof FITS)[number];
 export type Neck = (typeof NECKS)[number];
 export type WorkType = (typeof WORK_TYPES)[number];
+export type SareeLength = (typeof SAREE_LENGTHS)[number];
 
 export type PriceRange = {
   /** Inclusive lower bound in rupees; null = no lower bound. */
@@ -202,6 +207,22 @@ export const FACETS: FacetDefinition[] = [
     type: 'checkbox',
     param: 'work',
     values: fromLabels(WORK_TYPES),
+  },
+  {
+    id: 'sareeLength',
+    label: 'Saree length',
+    type: 'checkbox',
+    param: 'length',
+    appliesTo: ['Saree'],
+    values: fromLabels(SAREE_LENGTHS),
+  },
+  {
+    id: 'blouse',
+    label: 'Blouse included',
+    type: 'checkbox',
+    param: 'blouse',
+    appliesTo: ['Saree'],
+    values: fromLabels(BLOUSE_OPTIONS),
   },
   {
     id: 'availability',

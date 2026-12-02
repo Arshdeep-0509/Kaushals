@@ -19,7 +19,9 @@ import type { FilterSheetController } from './use-filter-sheet';
  */
 export function FilterDrawer({ sheet }: { sheet: FilterSheetController }) {
   const { staged } = sheet;
-  const firstOpen = staged.groups.some((g) => g.id === 'colour') ? 'colour' : staged.groups[0]?.id;
+  const firstOpen = staged.groups.some((g) => g.id === sheet.initialGroup)
+    ? sheet.initialGroup
+    : staged.groups[0]?.id;
   const items = `${staged.total} ${staged.total === 1 ? 'item' : 'items'}`;
 
   return (

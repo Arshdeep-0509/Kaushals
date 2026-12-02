@@ -80,7 +80,7 @@ const DEFAULT_META: Record<ProductType, ProductMeta> = {
     care: 'Dry clean only',
   },
   Saree: {
-    sareeLength: '5.5 m + 0.8 m blouse piece',
+    sareeLength: '5.5 m',
     blouseIncluded: 'Yes (unstitched)',
     care: 'Dry clean only',
   },
@@ -137,6 +137,11 @@ function buildProduct(seed: ProductSeed, index: number): MockProduct {
     ...(seed.sleeve && { sleeve: seed.sleeve }),
     ...(seed.fit && { fit: seed.fit }),
     ...(seed.neck && { neckType: seed.neck }),
+    // Vary the saree specs so the Saree length and Blouse included filters have a choice.
+    ...(seed.type === 'Saree' && {
+      sareeLength: index % 3 === 0 ? '6.3 m' : '5.5 m',
+      blouseIncluded: index % 4 === 1 ? 'No' : 'Yes (unstitched)',
+    }),
   };
 
   return {

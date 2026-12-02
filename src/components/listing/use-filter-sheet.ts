@@ -4,6 +4,7 @@ import { useCallback, useState, type RefObject } from 'react';
 
 import { useSheetHistory } from '@/hooks/use-sheet-history';
 import { useStagedFilters } from '@/hooks/use-staged-filters';
+import type { FilterGroupId } from '@/lib/listing/facets';
 import type { FilterGroup } from '@/lib/listing/filters';
 
 import { useListing } from './listing-provider';
@@ -13,6 +14,8 @@ export type FilterSheetSource = {
   /** Server total and groups for the applied (URL) state. */
   total: number;
   groups: FilterGroup[];
+  /** Group open (drawer) or selected (sheet) first: Colour, or e.g. Discount on Sale. */
+  initialGroup?: FilterGroupId;
 };
 
 /**
@@ -21,7 +24,7 @@ export type FilterSheetSource = {
  * other way (X, Esc, overlay, back button) discards them.
  */
 export function useFilterSheet(
-  { handle, total, groups }: FilterSheetSource,
+  { handle, total, groups, initialGroup = 'colour' }: FilterSheetSource,
   /** The button that opens the sheet; focus returns to it on close. */
   triggerRef: RefObject<HTMLButtonElement | null>,
 ) {
@@ -48,6 +51,7 @@ export function useFilterSheet(
 
   return {
     open,
+    initialGroup,
     /** For SheetContent: send focus back to the opener, even after the URL changed. */
     onCloseAutoFocus: (event: Event) => {
       event.preventDefault();

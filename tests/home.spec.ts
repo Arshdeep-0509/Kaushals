@@ -99,17 +99,19 @@ test.describe('home', () => {
   test('desktop: quick add shows the "Added to bag" toast', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'desktop', 'desktop only');
     await page.goto('/');
-    // Under load the page can still be shifting; hover only once it has settled.
+    // Under load the page can still be shifting (fonts, streamed sections); let it settle.
     await page.waitForLoadState('networkidle');
+    await page.evaluate(() => document.fonts.ready);
     const card = page.getByRole('list', { name: 'New Arrivals' }).getByRole('article').first();
-    // Centre the card: at the viewport edge the sticky header can cover the quick-add bar.
-    await card.evaluate((el) => el.scrollIntoView({ block: 'center' }));
     const add = card.getByRole('button', { name: /^Add size .+ to bag$/ }).first();
     await expect(async () => {
+      // Centre the card on every attempt: if a late shift pushes it to the viewport edge,
+      // Playwright scrolls the button under the sticky header and the hover is lost.
+      await card.evaluate((el) => el.scrollIntoView({ block: 'center' }));
       await card.hover();
       await expect(add).toBeVisible({ timeout: 1_000 });
       await add.click({ timeout: 2_000 });
-    }).toPass({ timeout: 20_000 });
+    }).toPass({ timeout: 30_000 });
     await expect(page.getByText('Added to bag')).toBeVisible();
   });
 

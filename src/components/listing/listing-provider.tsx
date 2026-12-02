@@ -3,6 +3,7 @@
 import * as React from 'react';
 
 import { useListingState } from '@/hooks/use-listing-state';
+import type { SortKey } from '@/lib/listing/sort';
 import type { ListingState } from '@/lib/listing/state';
 
 type ListingContextValue = ReturnType<typeof useListingState>;
@@ -16,12 +17,15 @@ const ListingContext = React.createContext<ListingContextValue | null>(null);
  */
 export function ListingProvider({
   state,
+  defaultSort,
   children,
 }: {
   state: ListingState;
+  /** The collection's default sort (never written to the URL). */
+  defaultSort?: SortKey;
   children: React.ReactNode;
 }) {
-  const value = useListingState(state);
+  const value = useListingState(state, defaultSort);
   return <ListingContext value={value}>{children}</ListingContext>;
 }
 

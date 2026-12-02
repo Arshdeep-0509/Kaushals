@@ -136,6 +136,8 @@ describe('filter groups', () => {
       'fit',
       'neck',
       'workType',
+      'sareeLength',
+      'blouse',
       'availability',
     ]);
     expect(ids(await collection('kurti'))).not.toContain('category');
@@ -339,5 +341,83 @@ describe('pagination', () => {
     expect(decodeCursor(btoa('offset:-3'))).toBeNull();
     expect(decodeCursor(encodeCursor(7))).toBe(7);
     expect(paginate([1, 2, 3], { after: 'garbage', first: 2 }).items).toEqual([1, 2]);
+  });
+});
+
+describe('collection variants', () => {
+  const ids = (r: CollectionResult) => r.filterGroups.map((g) => g.id);
+  const defaultSortOf = (handle: string) =>
+    mockCollections.find((c) => c.handle === handle)?.listing.defaultSort ?? 'recommended';
+
+  it('use their own default sort, which never reaches the URL', () => {
+    expect(defaultSortOf('new-arrivals')).toBe('new');
+    expect(defaultSortOf('sale')).toBe('discount');
+    expect(defaultSortOf('bestsellers')).toBe('bestselling');
+    expect(defaultSortOf('kurti')).toBe('recommended');
+
+    const state = parseListingParams(new URLSearchParams(''), { defaultSort: 'new' });
+    expect(state.sort).toBe('new');
+    expect(serializeListingState(state, 'new')).toBe('');
+    // Picking the global default on New Arrivals must be written, or it would be lost.
+    expect(serializeListingState({ ...state, sort: 'recommended' }, 'new')).toBe(
+      'sort=recommended',
+    );
+    const back = parseListingParams(new URLSearchParams('sort=recommended'), {
+      defaultSort: 'new',
+    });
+    expect(back.sort).toBe('recommended');
+  });
+
+  it('Sale leads with Discount and knows its deepest discount', async () => {
+    const sale = await collection('sale');
+    expect(ids(sale)[0]).toBe('discount');
+    const deepest = Math.max(...(await all('sale')).map((p) => p.discountPercent ?? 0));
+    expect(sale.maxDiscountPercent).toBe(deepest);
+    expect(deepest).toBeGreaterThan(0);
+  });
+
+  it('occasion collections hide the Occasion group', async () => {
+    expect(ids(await collection('festive'))).not.toContain('occasion');
+    expect(ids(await collection('kurti'))).toContain('occasion');
+  });
+
+  it('New Arrivals badges every in-stock card "New"', async () => {
+    const cards = await all('new-arrivals');
+    expect(cards.length).toBeGreaterThan(0);
+    for (const card of cards) expect(['New', 'Sold out']).toContain(card.badge);
+  });
+
+  it('sarees get Saree length and Blouse included; kurtis do not', async () => {
+    const saree = await collection('saree');
+    expect(ids(saree)).toEqual(expect.arrayContaining(['sareeLength', 'blouse']));
+    expect(Object.keys(counts(group(saree, 'sareeLength')))).toEqual(['5-5-m', '6-3-m']);
+    expect(ids(await collection('kurti'))).not.toContain('sareeLength');
+  });
+});
+
+describe('no matches', () => {
+  it('suggests the single removal that brings back the most pieces', async () => {
+    const result = await collection('kurti', 'colour=black&fabric=cotton&size=xxl');
+    expect(result.total).toBe(0);
+    expect(result.suggestion).not.toBeNull();
+    const { chip, total } = result.suggestion!;
+    // Check the claim against every alternative.
+    for (const other of result.appliedChips) {
+      const rest = result.appliedChips.filter((c) => c !== other);
+      const q = rest
+        .map((c) => `${c.group === 'workType' ? 'work' : c.group}=${c.value}`)
+        .join('&');
+      expect((await collection('kurti', q)).total).toBeLessThanOrEqual(total);
+    }
+    const without = result.appliedChips.filter(
+      (c) => c.group !== chip.group || c.value !== chip.value,
+    );
+    const q = without.map((c) => `${c.group}=${c.value}`).join('&');
+    expect((await collection('kurti', q)).total).toBe(total);
+  });
+
+  it('has no suggestion when there are results or no filters', async () => {
+    expect((await collection('kurti')).suggestion).toBeNull();
+    expect((await collection('kurti', 'colour=ivory')).suggestion).toBeNull();
   });
 });

@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 import { useListing } from './listing-provider';
 
 /** Visible chip text. Sizes read "Size: M" so a lone letter is not ambiguous. */
-const chipText = (chip: ActiveFilterChip) =>
+export const chipText = (chip: ActiveFilterChip) =>
   chip.group === 'size' ? `Size: ${chip.label}` : chip.label;
 
 type AppliedChipsProps = {

@@ -10,8 +10,11 @@ import { cn } from '@/lib/utils';
 type NewsletterFormProps = {
   id: string;
   label: string;
-  /** underline: desktop footer. boxed: mobile footer (bordered field + ivory square button). */
-  variant: 'underline' | 'boxed';
+  /**
+   * underline: desktop footer. boxed: mobile footer (bordered field + ivory square button).
+   * light: on ivory pages (white field, brown square button), e.g. an empty collection.
+   */
+  variant: 'underline' | 'boxed' | 'light';
   labelClassName?: string;
 };
 
@@ -52,7 +55,9 @@ export function NewsletterForm({ id, label, variant, labelClassName }: Newslette
       <div
         className={cn(
           'flex',
-          variant === 'underline' ? 'border-b border-ivory/60' : 'border border-ivory/60',
+          variant === 'underline' && 'border-b border-ivory/60',
+          variant === 'boxed' && 'border border-ivory/60',
+          variant === 'light' && 'border border-line bg-white',
         )}
       >
         <input
@@ -66,7 +71,10 @@ export function NewsletterForm({ id, label, variant, labelClassName }: Newslette
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
           className={cn(
-            'min-w-0 flex-1 border-0 bg-transparent text-ivory placeholder:text-ivory/70 focus-visible:outline-gold',
+            'min-w-0 flex-1 border-0 bg-transparent focus-visible:outline-gold',
+            variant === 'light'
+              ? 'text-brown placeholder:text-placeholder-ink'
+              : 'text-ivory placeholder:text-ivory/70',
             variant === 'underline' ? 'py-3 text-base md:text-sm' : 'h-[50px] px-3.5 text-base',
           )}
         />
@@ -76,16 +84,20 @@ export function NewsletterForm({ id, label, variant, labelClassName }: Newslette
           disabled={pending}
           className={cn(
             'grid shrink-0 cursor-pointer place-items-center focus-visible:outline-gold',
-            variant === 'underline'
-              ? 'size-11 text-ivory hover:text-gold'
-              : 'h-[50px] w-13 bg-ivory text-brown hover:bg-white',
+            variant === 'underline' && 'size-11 text-ivory hover:text-gold',
+            variant === 'boxed' && 'h-[50px] w-13 bg-ivory text-brown hover:bg-white',
+            variant === 'light' && 'h-[50px] w-13 bg-brown text-ivory hover:bg-ink',
           )}
         >
           <ArrowRight className="size-5" strokeWidth={1.4} aria-hidden />
         </button>
       </div>
       {error ? (
-        <p id={errorId} className="text-small text-gold-soft" role="alert">
+        <p
+          id={errorId}
+          className={cn('text-small', variant === 'light' ? 'text-sale' : 'text-gold-soft')}
+          role="alert"
+        >
           {error}
         </p>
       ) : null}
