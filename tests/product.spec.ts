@@ -185,6 +185,6 @@ test.describe('product page', () => {
 
   test('unknown handle is a 404 page', async ({ page }) => {
     await page.goto('/products/does-not-exist');
-    await expect(page.getByText('This page has slipped away')).toBeVisible();
+    await expect(page.getByText('This piece is no longer available')).toBeVisible();
   });
 });

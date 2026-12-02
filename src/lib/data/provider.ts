@@ -29,6 +29,8 @@ export type DataProvider = {
   getProduct(handle: string): Promise<ProductDetail | null>;
   getProductHandles(): Promise<string[]>;
   getSizeChart(productType: ProductType): Promise<SizeChart | null>;
+  /** Cards for the given handles, in that order; unknown handles are skipped. */
+  getCardsByHandles(handles: string[]): Promise<ProductCardData[]>;
   searchProducts(query: string): Promise<ProductCardData[]>;
 };
 

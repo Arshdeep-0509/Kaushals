@@ -103,6 +103,17 @@ export async function getSizeChart(productType: ProductType): Promise<SizeChart 
   return provider().getSizeChart(productType);
 }
 
+/**
+ * Product cards for a list of handles (recommendations, recently viewed), in the order
+ * given; unknown handles are skipped. Shopify: nodes(ids:) or a products(query:) search.
+ */
+export async function getCardsByHandles(handles: string[]): Promise<ProductCardData[]> {
+  'use cache';
+  cacheLife('hours');
+  cacheTag(CACHE_TAGS.products);
+  return provider().getCardsByHandles(handles);
+}
+
 /** Handles to prerender with generateStaticParams. */
 export async function getProductHandles(): Promise<string[]> {
   'use cache';

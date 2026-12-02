@@ -16,6 +16,7 @@ import { cn, discountPercent, formatINR } from '@/lib/utils';
 
 import { DeliveryCheck } from './delivery-check';
 import { NotifyMe } from './notify-me';
+import { ProductAccordions, ProductFacts } from './product-details';
 import { ColourPicker, SizePicker, type SizeOption } from './option-pickers';
 import { useProduct } from './product-provider';
 import { SizeGuide } from './size-guide';
@@ -32,7 +33,14 @@ const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)'
  * radios, Add to bag + wishlist (or Notify me for a sold-out size), delivery check.
  * Below md a sticky buy bar takes over once the in-panel button scrolls away.
  */
-export function BuyPanel({ sizeChart }: { sizeChart: SizeChart | null }) {
+export function BuyPanel({
+  sizeChart,
+  descriptionHtml,
+}: {
+  sizeChart: SizeChart | null;
+  /** Sanitised on the server. */
+  descriptionHtml: string;
+}) {
   const { product, colour, size, variant, priceVariant, images, setColour, setSize } = useProduct();
   const cart = useCart();
   const ui = useUI();
@@ -235,7 +243,13 @@ export function BuyPanel({ sizeChart }: { sizeChart: SizeChart | null }) {
       {/* 6 · Delivery */}
       <DeliveryCheck />
 
-      {/* 7 · Facts and details accordions land here. */}
+      {/* 7 · Facts and details */}
+      <ProductFacts product={product} variant={variant} />
+      <ProductAccordions
+        product={product}
+        descriptionHtml={descriptionHtml}
+        onSizeGuide={sizeChart ? () => setGuideOpen(true) : undefined}
+      />
 
       {sizeChart ? (
         <SizeGuide chart={sizeChart} open={guideOpen} onOpenChange={setGuideOpen} />

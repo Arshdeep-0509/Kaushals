@@ -36,7 +36,8 @@ src/
     actions/                Server actions ('use server') for client components: search.ts (live
                             search), newsletter.ts (signup stub), listing.ts (loadMoreProducts,
                             countProducts for the staged count in filter sheets), back-in-stock.ts
-                            (requestBackInStock stub, zod-validated).
+                            (requestBackInStock stub, zod-validated), products.ts
+                            (getCardsForHandles for recently viewed; validates handles).
                             They call lib/data; clients never do.
   components/
     ui/                     shadcn primitives, restyled to the brand. Keep shadcn file names.
@@ -67,6 +68,12 @@ src/
                             (SizeGuideTable + UnitToggle exported; dialog md+, sheet mobile;
                             chart from getSizeChart), notify-me, delivery-check (placeholder).
                             Size is never preselected: only ?size= picks one.
+                            product-details (facts <dl> from meta + Description / Fabric & care /
+                            Size & fit / Shipping accordions; description sanitised on the server),
+                            product-recommendations (Complete the Look, You May Also Like; server,
+                            getCardsByHandles; hidden when empty), recently-viewed (client rail),
+                            recommendation-heading. Route files: loading.tsx, not-found.tsx
+                            (bestsellers). JSON-LD: lib/product-json-ld.ts (schema-dts typed).
                             Mock photos: 5 per colour (Front, Back, Detail, Side, Model),
                             `Image.colour` tags them; variant.image is its colour's Front.
     listing/                Listing pages. listing-page.tsx (server body for /shop and /shop/[collection]),
@@ -121,6 +128,8 @@ src/
     utils.ts                cn() (tailwind-merge aware of our tokens), formatINR(), discountPercent().
     recently-viewed.ts      localStorage "kaushals:recently-viewed" (max 12, newest first).
     last-listing.ts         sessionStorage key for the last listing URL (product back button).
+    sanitize-html.ts        Allow-list sanitiser for product descriptions (p, ul, ol, li, strong, em, br).
+    product-json-ld.ts      schema.org Product with one Offer per variant.
     design-tokens.ts        JS mirror of the CSS tokens, plus product swatch colours.
   styles/                   Reserved. Global CSS stays in app/globals.css.
 ```

@@ -20,6 +20,7 @@ export async function generateMetadata({
 
   const title = product.seo.title || `${product.title} · ${product.productType}`;
   const image = product.images[0];
+  const prices = product.variants.map((v) => v.price.amount);
   return {
     title,
     description: product.seo.description,
@@ -31,6 +32,12 @@ export async function generateMetadata({
       ...(image?.url && {
         images: [{ url: image.url, width: image.width, height: image.height, alt: image.alt }],
       }),
+    },
+    // Open Graph product type and price. Next's typed openGraph has no "product" type.
+    other: {
+      'og:type': 'product',
+      'product:price:amount': Math.min(...prices).toFixed(2),
+      'product:price:currency': 'INR',
     },
   };
 }

@@ -39,7 +39,21 @@ const items: (ListingItem & { source: MockProduct })[] = mockProducts.map((sourc
 
 const byHandle = new Map(mockCollections.map((c) => [c.handle, c]));
 
+const itemsByHandle = new Map(items.map((item) => [item.source.handle, item]));
+
 const RELATED_COUNT = 8;
+
+const occasionsOf = (p: MockProduct) => (p.meta.occasion ?? '').split(', ').filter(Boolean);
+
+/** Shared colours + shared occasions between two products. */
+function overlap(a: MockProduct, b: MockProduct): number {
+  const colours = new Set(a.swatches.map((s) => s.name));
+  const occasions = new Set(occasionsOf(a));
+  return (
+    b.swatches.filter((s) => colours.has(s.name)).length +
+    occasionsOf(b).filter((o) => occasions.has(o)).length
+  );
+}
 const COMPLEMENTARY_COUNT = 4;
 
 function childrenOf(handle: string): MockCollection[] {
@@ -145,10 +159,13 @@ export const mockProvider: DataProvider = {
         ...(category ? [{ label: category.title, href: ROUTES.collection(category.handle) }] : []),
         { label: product.title, href: ROUTES.product(product.handle) },
       ],
+      // Same type; most shared colours + occasions first, best sellers breaking ties.
       related: byRank
         .filter((p) => p.productType === source.productType && p.handle !== handle)
+        .map((p) => ({ p, score: overlap(source, p) }))
+        .sort((a, b) => b.score - a.score)
         .slice(0, RELATED_COUNT)
-        .map((p) => p.handle),
+        .map(({ p }) => p.handle),
       complementary: byRank
         .filter(
           (p) =>
@@ -158,6 +175,13 @@ export const mockProvider: DataProvider = {
         .slice(0, COMPLEMENTARY_COUNT)
         .map((p) => p.handle),
     };
+  },
+
+  async getCardsByHandles(handles) {
+    return handles.flatMap((handle) => {
+      const item = itemsByHandle.get(handle);
+      return item ? [item.card] : [];
+    });
   },
 
   async getSizeChart(productType) {

@@ -22,7 +22,9 @@ test('404 search field opens the search overlay', async ({ page }) => {
   await expect(page.getByRole('dialog', { name: 'Search' })).toBeVisible();
 });
 
-test('unknown product handle shows the 404 content', async ({ page }) => {
+test('unknown product handle shows the product not-found page', async ({ page }) => {
   await page.goto('/products/does-not-exist');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('This page has slipped away');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'This piece is no longer available',
+  );
 });
