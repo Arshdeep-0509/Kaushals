@@ -33,6 +33,8 @@ function line(
       price: inr(price),
       compareAtPrice: compareAt ? inr(compareAt) : null,
       quantityAvailable: stock,
+      available: true,
+      sizeOptions: [],
     },
   };
 }

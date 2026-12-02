@@ -64,11 +64,22 @@ export async function addToCart(variantId: string, quantity = 1): Promise<CartAc
     : { ok: true, cart: updated };
 }
 
-export async function updateLine(lineId: string, quantity: number): Promise<CartActionResult> {
+/**
+ * Quantity change, or (with merchandiseId) a swap to another variant of the same product,
+ * e.g. a different size: Shopify's cartLinesUpdate takes the same two fields.
+ */
+export async function updateLine(
+  lineId: string,
+  quantity: number,
+  merchandiseId?: string,
+): Promise<CartActionResult> {
   const { stored, cart } = await current();
   const line = cart.lines.find((l) => l.id === lineId);
   if (!line || !Number.isFinite(quantity)) return fail('That item is no longer in your bag.', cart);
   if (quantity <= 0) return removeLine(lineId);
+  if (merchandiseId && merchandiseId !== line.merchandise.variantId) {
+    return swapVariant(stored, cart, line.merchandise.variantId, merchandiseId, quantity);
+  }
 
   const next = clampQuantity(quantity, line.merchandise.quantityAvailable);
   const lines = stored.lines.map((l) =>
@@ -78,6 +89,31 @@ export async function updateLine(lineId: string, quantity: number): Promise<Cart
   return next < Math.round(quantity)
     ? fail(`Only ${next} available in this size.`, updated)
     : { ok: true, cart: updated };
+}
+
+async function swapVariant(
+  stored: StoredCart,
+  cart: Cart,
+  fromId: string,
+  toId: string,
+  quantity: number,
+): Promise<CartActionResult> {
+  const line = cart.lines.find((l) => l.merchandise.variantId === fromId);
+  if (!line?.merchandise.sizeOptions.some((o) => o.variantId === toId)) {
+    return fail('That size is not available for this piece.', cart);
+  }
+  const hit = await lookupVariant(toId);
+  if (!hit || !hit.variant.available) return fail('That size is sold out.', cart);
+
+  // Merge into an existing line for the new variant, else take this line's place.
+  const merged = stored.lines.find((l) => l.variantId === toId);
+  const next = clampQuantity((merged?.quantity ?? 0) + quantity, hit.variant.quantityAvailable);
+  const lines = stored.lines.flatMap((l) => {
+    if (l.variantId === toId) return [];
+    if (l.variantId === fromId) return [{ variantId: toId, quantity: next }];
+    return [l];
+  });
+  return { ok: true, cart: await commit({ ...stored, lines }) };
 }
 
 export async function removeLine(lineId: string): Promise<CartActionResult> {

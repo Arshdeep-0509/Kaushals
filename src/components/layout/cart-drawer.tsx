@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Minus, Plus, ShoppingBag, X } from 'lucide-react';
 
 import { useCart } from '@/components/cart/cart-provider';
+import { FreeShippingProgress } from '@/components/cart/free-shipping';
 import { ImagePlaceholder } from '@/components/common/image-placeholder';
 import { PriceTag } from '@/components/common/price-tag';
 import { Button } from '@/components/ui/button';
@@ -15,9 +16,9 @@ import {
   SheetDescription,
   SheetTitle,
 } from '@/components/ui/sheet';
-import { MAX_LINE_QUANTITY, remainingForFreeShipping } from '@/lib/cart/math';
-import type { Cart, CartLine } from '@/lib/cart/types';
-import { FREE_SHIPPING_THRESHOLD, MEGA_MENU, ROUTES } from '@/lib/constants';
+import { MAX_LINE_QUANTITY } from '@/lib/cart/math';
+import type { CartLine } from '@/lib/cart/types';
+import { MEGA_MENU, ROUTES } from '@/lib/constants';
 import { cn, formatINR } from '@/lib/utils';
 
 import { useUI } from './ui-provider';
@@ -27,44 +28,6 @@ const CATEGORY_LINKS = MEGA_MENU.columns[0]?.links.filter((l) => l.href !== ROUT
 const COLLAPSE_MS = 300;
 /** How long "Removed … Undo" stays. */
 const UNDO_MS = 8000;
-
-function FreeShippingProgress({ cart }: { cart: Cart }) {
-  const remaining = remainingForFreeShipping(cart);
-  const subtotal = cart.cost.subtotal.amount;
-  const progress = Math.min(1, subtotal / FREE_SHIPPING_THRESHOLD);
-
-  return (
-    <div className="flex shrink-0 flex-col gap-2.5 bg-ivory px-7 py-4">
-      <p
-        className={cn('text-[13px]', remaining > 0 ? 'text-brown' : 'text-success')}
-        aria-live="polite"
-      >
-        {remaining > 0 ? (
-          <>
-            You are <strong className="font-medium">{formatINR(remaining)}</strong> away from free
-            shipping
-          </>
-        ) : (
-          <>You’ve unlocked free shipping</>
-        )}
-      </p>
-      <div
-        role="progressbar"
-        aria-label="Progress to free shipping"
-        aria-valuemin={0}
-        aria-valuemax={FREE_SHIPPING_THRESHOLD}
-        aria-valuenow={Math.min(subtotal, FREE_SHIPPING_THRESHOLD)}
-        className="h-[3px] overflow-hidden bg-gold-soft"
-      >
-        {/* Grows with a transform (scale-x), not width, per the motion rules. */}
-        <div
-          className="h-full origin-left bg-gold transition-[scale] duration-(--duration-slow) ease-luxe"
-          style={{ scale: `${progress} 1` }}
-        />
-      </div>
-    </div>
-  );
-}
 
 function CartLineRow({ line, onRemoved }: { line: CartLine; onRemoved: (line: CartLine) => void }) {
   const cart = useCart();
@@ -121,7 +84,9 @@ function CartLineRow({ line, onRemoved }: { line: CartLine; onRemoved: (line: Ca
               {item.colour} · {item.size}
             </p>
             <PriceTag price={item.price} compareAtPrice={item.compareAtPrice} size="sm" />
-            {line.quantity >= item.quantityAvailable ? (
+            {!item.available ? (
+              <p className="text-xs font-medium text-sale">Sold out — remove to continue</p>
+            ) : line.quantity >= item.quantityAvailable ? (
               <p className="text-xs text-sale">Only {item.quantityAvailable} left</p>
             ) : null}
             <div className="mt-auto flex items-center justify-between pt-1">
@@ -171,7 +136,7 @@ function CartLineRow({ line, onRemoved }: { line: CartLine; onRemoved: (line: Ca
 /** md+: right drawer, white, min(440px, 100vw). Mobile uses the /cart page instead. */
 export function CartDrawer() {
   const ui = useUI();
-  const { cart, count, addToCart } = useCart();
+  const { cart, count, addToCart, isUpdating } = useCart();
   const open = ui.isOpen('cart');
   const listRef = React.useRef<HTMLUListElement>(null);
   const undoRef = React.useRef<HTMLButtonElement>(null);
@@ -253,12 +218,14 @@ export function CartDrawer() {
           </div>
         ) : (
           <>
-            <FreeShippingProgress cart={cart} />
+            <FreeShippingProgress cart={cart} variant="drawer" />
             <ul
               ref={listRef}
               tabIndex={-1}
               className="min-h-0 flex-1 overflow-y-auto px-7 py-2 outline-none"
               aria-label="Items in your bag"
+              // Busy until the server has saved every pending change.
+              aria-busy={isUpdating || undefined}
             >
               {lines.map((line) => (
                 <CartLineRow

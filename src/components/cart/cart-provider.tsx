@@ -27,7 +27,7 @@ const COUNT_COOKIE = 'kaushals_cart_count';
 
 type Optimistic =
   | { type: 'add'; variantId: string; quantity: number; preview?: CartLinePreview }
-  | { type: 'update'; lineId: string; quantity: number }
+  | { type: 'update'; lineId: string; quantity: number; variantId?: string }
   | { type: 'remove'; lineId: string };
 
 function applyChange(base: Cart | null, change: Optimistic): Cart {
@@ -49,18 +49,33 @@ function applyChange(base: Cart | null, change: Optimistic): Cart {
       const line = {
         id: `line:${change.variantId}`,
         quantity: clampQuantity(change.quantity, change.preview.quantityAvailable),
-        merchandise: { ...change.preview, variantId: change.variantId },
+        merchandise: {
+          ...change.preview,
+          variantId: change.variantId,
+          available: true,
+          sizeOptions: change.preview.sizeOptions ?? [],
+        },
       };
       return withTotals({ ...cart, lines: [...cart.lines, line] });
     }
     case 'update':
       return withTotals({
         ...cart,
-        lines: cart.lines.map((l) =>
-          l.id === change.lineId
-            ? { ...l, quantity: clampQuantity(change.quantity, l.merchandise.quantityAvailable) }
-            : l,
-        ),
+        lines: cart.lines.map((l) => {
+          if (l.id !== change.lineId) return l;
+          const swap = change.variantId
+            ? l.merchandise.sizeOptions.find((o) => o.variantId === change.variantId)
+            : undefined;
+          // A size swap shows the new size at once; the server confirms stock and price.
+          const merchandise = swap
+            ? { ...l.merchandise, variantId: swap.variantId, size: swap.size }
+            : l.merchandise;
+          return {
+            ...l,
+            merchandise,
+            quantity: clampQuantity(change.quantity, merchandise.quantityAvailable),
+          };
+        }),
       });
     case 'remove':
       return withTotals({ ...cart, lines: cart.lines.filter((l) => l.id !== change.lineId) });
@@ -88,11 +103,18 @@ type CartContextValue = {
     quantity?: number,
     preview?: CartLinePreview,
   ) => Promise<CartActionResult | null>;
-  updateLine: (lineId: string, quantity: number) => Promise<CartActionResult | null>;
+  /** Quantity change, or with variantId a swap to another size of the same piece. */
+  updateLine: (
+    lineId: string,
+    quantity: number,
+    variantId?: string,
+  ) => Promise<CartActionResult | null>;
   removeLine: (lineId: string) => Promise<CartActionResult | null>;
   applyDiscountCode: (code: string) => Promise<CartActionResult | null>;
   removeDiscountCode: (code: string) => Promise<CartActionResult | null>;
   updateNote: (note: string) => Promise<CartActionResult | null>;
+  /** Hands over a cart the server already read (the /cart page), unless one is loaded. */
+  seed: (cart: Cart) => void;
 };
 
 const CartContext = React.createContext<CartContextValue | null>(null);
@@ -116,6 +138,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  // Cart actions run one at a time. Each reads the cart cookie and writes it back, so two in
+  // flight together would both start from the old cart and the last write would drop the
+  // other's change (e.g. a quantity change wiping a just-applied code).
+  const queue = React.useRef<Promise<unknown>>(Promise.resolve());
+
   const run = React.useCallback(
     (change: Optimistic | null, call: () => Promise<CartActionResult>) =>
       new Promise<CartActionResult | null>((resolve) => {
@@ -123,7 +150,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         startTransition(async () => {
           if (change) applyOptimistic(change);
           try {
-            const result = await call();
+            const queued = queue.current.then(call, call);
+            queue.current = queued.catch(() => undefined);
+            const result = await queued;
             startTransition(() => setCart(result.cart));
             if (!result.ok) notify(result.error);
             resolve(result);
@@ -137,6 +166,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     [applyOptimistic],
   );
 
+  // Stable, so effects that call it run once.
+  const seed = React.useCallback((server: Cart) => setCart((loaded) => loaded ?? server), []);
+
   const value = React.useMemo<CartContextValue>(
     () => ({
       cart: optimistic,
@@ -147,14 +179,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         run({ type: 'add', variantId, quantity, preview }, () =>
           addToCartAction(variantId, quantity),
         ),
-      updateLine: (lineId, quantity) =>
-        run({ type: 'update', lineId, quantity }, () => updateLineAction(lineId, quantity)),
+      updateLine: (lineId, quantity, variantId) =>
+        run({ type: 'update', lineId, quantity, variantId }, () =>
+          updateLineAction(lineId, quantity, variantId),
+        ),
       removeLine: (lineId) => run({ type: 'remove', lineId }, () => removeLineAction(lineId)),
       applyDiscountCode: (code) => run(null, () => applyDiscountCodeAction(code)),
       removeDiscountCode: (code) => run(null, () => removeDiscountCodeAction(code)),
       updateNote: (note) => run(null, () => updateNoteAction(note)),
+      seed,
     }),
-    [optimistic, cookieCount, isUpdating, changeId, run],
+    [optimistic, cookieCount, isUpdating, changeId, run, seed],
   );
 
   return <CartContext value={value}>{children}</CartContext>;

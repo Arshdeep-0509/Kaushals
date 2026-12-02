@@ -45,7 +45,13 @@ const variantsById = new Map(
   mockProducts.flatMap((p) =>
     p.variants.map((variant) => [
       variant.id,
-      { variant, product: { handle: p.handle, title: p.title, productType: p.productType } },
+      {
+        variant,
+        product: { handle: p.handle, title: p.title, productType: p.productType },
+        sizes: p.variants
+          .filter((v) => v.colour === variant.colour)
+          .map((v) => ({ size: v.size, variantId: v.id, available: v.available })),
+      },
     ]),
   ),
 );

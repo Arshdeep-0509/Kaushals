@@ -76,6 +76,8 @@ test.describe('home', () => {
   test('tablet: hamburger opens the left drawer', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'tablet', 'tablet only');
     await page.goto('/');
+    // Clicks before hydration are lost; wait for the page to settle under suite load.
+    await page.waitForLoadState('networkidle');
     await expect(page.getByRole('navigation', { name: 'Main' })).toBeHidden();
     await page.getByRole('button', { name: 'Open menu' }).click();
     const drawer = page.getByRole('dialog', { name: 'Menu' });

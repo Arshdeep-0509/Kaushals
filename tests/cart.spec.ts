@@ -38,7 +38,11 @@ test.describe('cart', () => {
     await expect(drawer(page).getByText('₹ 4,485')).toBeVisible();
     await expect(drawer(page).getByText('You’ve unlocked free shipping')).toBeVisible();
 
-    // Persisted on the server side (cookie): survives a reload.
+    // Persisted on the server side (cookie): survives a reload once the saves are done.
+    await expect(drawer(page).getByRole('list', { name: 'Items in your bag' })).not.toHaveAttribute(
+      'aria-busy',
+      'true',
+    );
     await page.reload();
     await page.waitForLoadState('networkidle');
     const bag = page.getByRole('link', { name: 'Bag, 3 items' });

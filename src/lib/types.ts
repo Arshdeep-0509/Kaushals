@@ -97,6 +97,8 @@ export type BreadcrumbLink = { label: string; href: string };
 export type VariantLookup = {
   variant: Variant;
   product: Pick<Product, 'handle' | 'title' | 'productType'>;
+  /** Every size of the same colour (for "change size" in the bag), in option order. */
+  sizes: { size: string; variantId: string; available: boolean }[];
 };
 
 /**

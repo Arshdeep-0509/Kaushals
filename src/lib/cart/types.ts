@@ -16,6 +16,10 @@ export type CartMerchandise = {
   price: Money;
   compareAtPrice: Money | null;
   quantityAvailable: number;
+  /** False when the variant sold out after it was added: the line blocks checkout. */
+  available: boolean;
+  /** Sizes of the same colour, for changing size in the bag. */
+  sizeOptions: { size: string; variantId: string; available: boolean }[];
 };
 
 export type CartLine = {
@@ -57,4 +61,5 @@ export type Cart = {
 export type CartActionResult = { ok: true; cart: Cart } | { ok: false; error: string; cart: Cart };
 
 /** Client-side preview of a line being added, for the optimistic update. */
-export type CartLinePreview = Omit<CartMerchandise, 'variantId'>;
+export type CartLinePreview = Omit<CartMerchandise, 'variantId' | 'available' | 'sizeOptions'> &
+  Partial<Pick<CartMerchandise, 'sizeOptions'>>;

@@ -39,8 +39,10 @@ const storedSchema = z.object({
 
 export type StoredCart = z.infer<typeof storedSchema>;
 
+/** A cart nobody has saved yet. Its id is assigned on the first write (in a server action):
+ * a random id here would run during prerendering, where Next forbids unstable values. */
 const newStored = (): StoredCart => ({
-  id: `mock-${crypto.randomUUID()}`,
+  id: '',
   lines: [],
   codes: [],
   note: '',
@@ -61,8 +63,10 @@ export async function readStoredCart(): Promise<StoredCart> {
 export const lineIdFor = (variantId: string) => `line:${variantId}`;
 
 /**
- * Prices the stored choices from the catalogue. Unknown and sold-out variants drop out;
- * quantities are clamped to stock and 10. Returns the cart and the cleaned stored state.
+ * Prices the stored choices from the catalogue. Unknown variants drop out; quantities are
+ * clamped to stock and 10. A variant that sold out after it was added stays, marked
+ * unavailable (the bag asks the shopper to remove it before checkout).
+ * Returns the cart and the cleaned stored state.
  */
 export async function priceCart(stored: StoredCart): Promise<{ cart: Cart; stored: StoredCart }> {
   const found = await getVariants(stored.lines.map((l) => l.variantId));
@@ -73,8 +77,10 @@ export async function priceCart(stored: StoredCart): Promise<{ cart: Cart; store
   for (const line of stored.lines) {
     const hit = byId.get(line.variantId);
     if (!hit) continue;
-    const quantity = clampQuantity(line.quantity, hit.variant.quantityAvailable);
-    if (quantity === 0) continue;
+    const available = hit.variant.available && hit.variant.quantityAvailable > 0;
+    const quantity = available
+      ? clampQuantity(line.quantity, hit.variant.quantityAvailable)
+      : line.quantity;
     kept.push({ variantId: line.variantId, quantity });
     lines.push({
       id: lineIdFor(line.variantId),
@@ -90,6 +96,8 @@ export async function priceCart(stored: StoredCart): Promise<{ cart: Cart; store
         price: hit.variant.price,
         compareAtPrice: hit.variant.compareAtPrice,
         quantityAvailable: hit.variant.quantityAvailable,
+        available,
+        sizeOptions: hit.sizes,
       },
     });
   }
@@ -118,6 +126,7 @@ export async function priceCart(stored: StoredCart): Promise<{ cart: Cart; store
 /** Saves the choices (30 days) and the readable item count. */
 export async function writeStoredCart(stored: StoredCart, cart: Cart): Promise<void> {
   const jar = await cookies();
+  if (!stored.id) stored = { ...stored, id: `mock-${crypto.randomUUID()}` };
   const options = {
     path: '/',
     sameSite: 'lax' as const,

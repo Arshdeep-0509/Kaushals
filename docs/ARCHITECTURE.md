@@ -27,7 +27,8 @@ src/
     shop/listing-metadata.ts  Shared generateMetadata: canonical without params, noindex at 2+ groups.
     products/[handle]/      Product detail.
     search/                 Search results (?q=).
-    cart/                   Full bag page (the drawer lives in components/layout).
+    cart/                   Bag page (reads the cart cookie in <Suspense>, seeds CartProvider) +
+                            loading.tsx. The drawer lives in components/layout.
     account/                Account home, login/, orders/[id]/.
     pages/contact/          Contact form page.
     pages/[handle]/         Content pages listed in INFO_PAGES (about, craft, careers, shipping, returns,
@@ -99,7 +100,12 @@ src/
                             exchange queries with the global default, so both sides agree.
     cart/                   cart-provider.tsx (client cart: server cart + useOptimistic, rollback
                             and error toast; useCart(), useCartCount() for hydration-safe badges),
-                            cart-badge.tsx (gold count, pops on change). See "Cart" below.
+                            cart-badge.tsx (gold count, pops on change), and the bag page:
+                            cart-page (layouts per breakpoint, mobile top bar + checkout bar,
+                            empty state), cart-line, size-switcher (popover md+ / sheet mobile),
+                            cart-summary (Order Summary, mobile Price details, trust row),
+                            discount-code, order-note (debounced 600ms), free-shipping (drawer,
+                            card, strip), animated-value, cart-skeleton. See "Cart" below.
     account/                Account and order views. Later prompt.
   hooks/
     use-media-query.ts      SSR-safe matchMedia; useIsMobile / useIsTablet / useIsDesktop.
@@ -182,7 +188,14 @@ components from their own file** (`@/components/common/product-card`). A barrel 
 - **Why not read it in the root layout:** cookies there would make every page dynamic.
   `CartProvider` fetches the cart with `getCart()` after hydration, only when the count cookie
   is non-zero, and applies changes optimistically (`useOptimistic`); a failed action rolls
-  back and toasts the error.
+  back and toasts the error. The /cart page reads the cookie itself (inside `<Suspense>`) and
+  hands the cart over with `seed()`.
+- **One action at a time:** the provider queues cart actions. Each reads and rewrites the
+  cookie, so two in flight together would lose one change (last write wins).
+- **Sold out after adding:** such lines stay in the cart with `merchandise.available: false`;
+  the bag shows "Sold out — remove to continue" and disables checkout.
+- **Changing size:** `updateLine(lineId, qty, merchandiseId)`, like Shopify's `cartLinesUpdate`
+  (merges into an existing line of that variant).
 - **Shopify swap** (same action names and return shape, `CartActionResult`):
 
   | Action                                 | Storefront API                               |
@@ -205,6 +218,7 @@ components from their own file** (`@/components/common/product-card`). A barrel 
   The header reads it with CSS (`:root:has([data-header-transparent])`), so the first paint is right
   and nothing shifts; JS only sets `data-solid` after 80px of scroll. Tab bar hides on
   `TAB_BAR_HIDDEN_ROUTES` (/products/_, /cart, /shop/_), which render their own action bars.
+  An empty bag brings it back below md with a `[data-show-tab-bar]` marker.
 - Own mobile header: a page renders `<OwnMobileHeader />` (`components/layout/own-mobile-header`)
   and its own top bar; below md the site header and announcement bar hide with
   `:root:has([data-own-mobile-header])`. Used by the product page.

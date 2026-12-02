@@ -29,17 +29,24 @@ export function isTabBarHidden(pathname: string) {
   );
 }
 
-/** < md: fixed bottom navigation. Hidden on routes with their own sticky action bar. */
+/**
+ * < md: fixed bottom navigation. Hidden on routes with their own sticky action bar; the bag
+ * brings it back when it is empty (that page renders a [data-show-tab-bar] marker).
+ */
 export function MobileTabBar({ pathname }: { pathname: string }) {
   const ui = useUI();
   const count = useCartCount();
+  const hidden = isTabBarHidden(pathname);
 
-  if (isTabBarHidden(pathname)) return null;
+  if (hidden && pathname !== ROUTES.cart) return null;
 
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-(--z-tabbar) grid grid-cols-5 border-t border-gold-soft bg-white px-1 pb-[env(safe-area-inset-bottom)] shadow-bar md:hidden"
+      className={cn(
+        'fixed inset-x-0 bottom-0 z-(--z-tabbar) grid grid-cols-5 border-t border-gold-soft bg-white px-1 pb-[env(safe-area-inset-bottom)] shadow-bar md:hidden',
+        hidden && 'hidden max-md:[:root:has([data-show-tab-bar])_&]:grid',
+      )}
     >
       {TAB_BAR.map((item) => {
         const Icon = ICONS[item.icon];
