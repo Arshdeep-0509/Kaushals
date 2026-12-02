@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { ChevronDown, Heart, Menu, Search, ShoppingBag, User } from 'lucide-react';
 
 import { notify } from '@/components/ui/notify';
-import { useCartCount } from '@/components/cart/cart-store';
+import { CartBadge } from '@/components/cart/cart-badge';
+import { useCartCount } from '@/components/cart/cart-provider';
 import { Wordmark } from '@/components/common/wordmark';
 import { useIsMobile } from '@/hooks/use-media-query';
 import { useScrollDirection } from '@/hooks/use-scroll-direction';
@@ -165,14 +166,7 @@ export function Header({ pathname = null }: HeaderProps) {
               }}
             >
               <ShoppingBag className="size-[22px]" strokeWidth={1.4} aria-hidden />
-              {count > 0 ? (
-                <span
-                  aria-hidden
-                  className="absolute top-1.5 right-1 grid h-4 min-w-4 place-items-center rounded-full bg-gold px-1 text-[10px] leading-none font-medium text-ink"
-                >
-                  {count}
-                </span>
-              ) : null}
+              <CartBadge className="top-1.5 right-1" />
             </Link>
           </div>
         </div>

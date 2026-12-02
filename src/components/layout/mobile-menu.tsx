@@ -13,7 +13,8 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
-import { useCartCount } from '@/components/cart/cart-store';
+import { CartBadge } from '@/components/cart/cart-badge';
+import { useCartCount } from '@/components/cart/cart-provider';
 import { ImagePlaceholder } from '@/components/common/image-placeholder';
 import { Wordmark } from '@/components/common/wordmark';
 import { Stagger, StaggerItem } from '@/components/motion/stagger';
@@ -67,9 +68,10 @@ export function MobileMenu({ open }: { open: boolean }) {
           <Link
             href={ROUTES.cart}
             aria-label={`Bag, ${count} ${count === 1 ? 'item' : 'items'}`}
-            className="grid size-11 place-items-center text-brown"
+            className="relative grid size-11 place-items-center text-brown"
           >
             <ShoppingBag className="size-[22px]" strokeWidth={1.4} aria-hidden />
+            <CartBadge className="top-1.5 right-1" />
           </Link>
         </div>
 

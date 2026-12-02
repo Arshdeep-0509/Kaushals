@@ -37,7 +37,9 @@ src/
                             search), newsletter.ts (signup stub), listing.ts (loadMoreProducts,
                             countProducts for the staged count in filter sheets), back-in-stock.ts
                             (requestBackInStock stub, zod-validated), products.ts
-                            (getCardsForHandles for recently viewed; validates handles).
+                            (getCardsForHandles for recently viewed; validates handles), cart.ts
+                            (getCart, addToCart, updateLine, removeLine, applyDiscountCode,
+                            removeDiscountCode, updateNote).
                             They call lib/data; clients never do.
   components/
     ui/                     shadcn primitives, restyled to the brand. Keep shadcn file names.
@@ -95,9 +97,9 @@ src/
                             A collection's default sort is passed to parseListingParams and
                             serializeListingState so it never appears in the URL; server actions
                             exchange queries with the global default, so both sides agree.
-    cart/                   cart-store.ts: temporary client cart (context + useReducer, localStorage).
-                            API to keep when Shopify replaces it: lines, count, subtotal, addLine,
-                            updateQty, removeLine. useCartCount() for hydration-safe badges.
+    cart/                   cart-provider.tsx (client cart: server cart + useOptimistic, rollback
+                            and error toast; useCart(), useCartCount() for hydration-safe badges),
+                            cart-badge.tsx (gold count, pops on change). See "Cart" below.
     account/                Account and order views. Later prompt.
   hooks/
     use-media-query.ts      SSR-safe matchMedia; useIsMobile / useIsTablet / useIsDesktop.
@@ -127,6 +129,9 @@ src/
     env.ts                  Zod-validated environment. Shopify vars optional while USE_MOCK_DATA=true.
     utils.ts                cn() (tailwind-merge aware of our tokens), formatINR(), discountPercent().
     recently-viewed.ts      localStorage "kaushals:recently-viewed" (max 12, newest first).
+    cart/                   types.ts (Cart, CartLine… mirroring the Shopify Cart), math.ts (pure:
+                            cost, discount rules, clamp, free-shipping remainder; client-safe),
+                            server.ts (server-only cookie repository: read, price, write).
     last-listing.ts         sessionStorage key for the last listing URL (product back button).
     sanitize-html.ts        Allow-list sanitiser for product descriptions (p, ul, ol, li, strong, em, br).
     product-json-ld.ts      schema.org Product with one Offer per variant.
@@ -166,6 +171,32 @@ components from their own file** (`@/components/common/product-card`). A barrel 
   `components/layout/routed.tsx` and renders inside `<Suspense>` with a pathname-free fallback.
 - Client state read by components inside those boundaries must render the server value during
   hydration (`useMounted`, `useCartCount`), because they can hydrate after the state has loaded.
+
+## Cart
+
+- **Mock now.** The httpOnly cookie `kaushals_cart` stores only the shopper's choices:
+  `{ id, lines: [{ variantId, quantity }], codes, note }` (zod-validated on read). Every read
+  reprices from the catalogue (`getVariants`), drops unknown or sold-out variants and clamps
+  quantities to stock and 10, so a tampered cookie can never change a price. The readable
+  `kaushals_cart_count` cookie lets badges show the count before the cart is fetched.
+- **Why not read it in the root layout:** cookies there would make every page dynamic.
+  `CartProvider` fetches the cart with `getCart()` after hydration, only when the count cookie
+  is non-zero, and applies changes optimistically (`useOptimistic`); a failed action rolls
+  back and toasts the error.
+- **Shopify swap** (same action names and return shape, `CartActionResult`):
+
+  | Action                                 | Storefront API                               |
+  | -------------------------------------- | -------------------------------------------- |
+  | getCart                                | `cart(id:)` (cart id from the cookie)        |
+  | addToCart(variantId, qty)              | `cartCreate` first time, then `cartLinesAdd` |
+  | updateLine(lineId, qty)                | `cartLinesUpdate`                            |
+  | removeLine(lineId)                     | `cartLinesRemove`                            |
+  | applyDiscountCode / removeDiscountCode | `cartDiscountCodesUpdate` (full code list)   |
+  | updateNote(note)                       | `cartNoteUpdate`                             |
+
+  Cost maps to `cart.cost` (subtotalAmount, totalAmount) and `discountAllocations`;
+  `checkoutUrl` comes from the API. Mock codes: WELCOME10 (10% off), FESTIVE500 (₹500 off
+  over ₹4,999). `FREE_SHIPPING_THRESHOLD` (constants) drives `remainingForFreeShipping`.
 
 ## Site chrome rules
 

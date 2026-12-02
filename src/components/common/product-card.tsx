@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Heart } from 'lucide-react';
 
 import { notify } from '@/components/ui/notify';
-import { useCart } from '@/components/cart/cart-store';
+import { useCart } from '@/components/cart/cart-provider';
 import { useUI } from '@/components/layout/ui-provider';
 import { useIsMobile, useMediaQuery } from '@/hooks/use-media-query';
 import { ROUTES } from '@/lib/constants';
@@ -86,23 +86,27 @@ export function ProductCard({
   const [primary, secondary] = product.images;
   const allSoldOut = product.sizes.length > 0 && product.sizes.every((s) => !s.available);
 
-  const handleQuickAdd = (size: string) => {
+  const handleQuickAdd = async (size: string) => {
     if (onQuickAdd) {
       onQuickAdd(product, size);
       return;
     }
-    const colour = product.swatches[0]?.name;
-    cart.addLine({
-      handle: product.handle,
+    const option = product.sizes.find((s) => s.size === size);
+    if (!option?.variantId) return;
+    const colour = option.colour ?? product.swatches[0]?.name ?? '';
+    const result = await cart.addToCart(option.variantId, 1, {
+      productHandle: product.handle,
       title: product.title,
       productType: product.productType,
-      variantTitle: [colour, size].filter(Boolean).join(' · '),
-      size,
       colour,
+      size,
       image: primary ?? null,
       price: product.price,
       compareAtPrice: product.compareAtPrice,
+      // Unknown on a card; the server clamps to real stock.
+      quantityAvailable: 10,
     });
+    if (!result?.ok) return; // the cart already explained what went wrong
     notify('Added to bag', {
       description: `${[product.title, colour, size].filter(Boolean).join(' · ')}`,
       action: {

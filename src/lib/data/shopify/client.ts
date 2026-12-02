@@ -22,5 +22,6 @@ export const shopifyProvider: DataProvider = {
   getProductHandles: async () => notConfigured(),
   getSizeChart: async () => notConfigured(),
   getCardsByHandles: async () => notConfigured(),
+  getVariants: async () => notConfigured(),
   searchProducts: async () => notConfigured(),
 };

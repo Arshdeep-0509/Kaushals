@@ -15,6 +15,7 @@ import type {
   ProductDetail,
   ProductType,
   SizeChart,
+  VariantLookup,
 } from '@/lib/types';
 
 import { mockProvider } from './mock';
@@ -112,6 +113,17 @@ export async function getCardsByHandles(handles: string[]): Promise<ProductCardD
   cacheLife('hours');
   cacheTag(CACHE_TAGS.products);
   return provider().getCardsByHandles(handles);
+}
+
+/**
+ * Variants by id for cart pricing (the cart never trusts client prices). Cached like the
+ * catalogue; the cart itself is per-request. Shopify: nodes(ids:) on ProductVariant.
+ */
+export async function getVariants(ids: string[]): Promise<VariantLookup[]> {
+  'use cache';
+  cacheLife('minutes');
+  cacheTag(CACHE_TAGS.products);
+  return provider().getVariants(ids);
 }
 
 /** Handles to prerender with generateStaticParams. */

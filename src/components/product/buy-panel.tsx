@@ -4,7 +4,7 @@ import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { Check, Heart, ShoppingBag, X } from 'lucide-react';
 
-import { useCart } from '@/components/cart/cart-store';
+import { useCart } from '@/components/cart/cart-provider';
 import { useUI } from '@/components/layout/ui-provider';
 import { Button } from '@/components/ui/button';
 import { notify } from '@/components/ui/notify';
@@ -99,24 +99,25 @@ export function BuyPanel({
     });
   };
 
-  const addToBag = () => {
+  const addToBag = async () => {
     if (!size || !variant) {
       askForSize();
       return;
     }
     if (!variant.available) return;
-    cart.addLine({
-      id: variant.id,
-      handle: product.handle,
+    const result = await cart.addToCart(variant.id, 1, {
+      productHandle: product.handle,
       title: product.title,
       productType: product.productType,
-      variantTitle: `${colour} · ${size}`,
-      size,
       colour,
+      size,
       image: variant.image ?? images[0] ?? null,
       price: variant.price,
       compareAtPrice: variant.compareAtPrice,
+      quantityAvailable: variant.quantityAvailable,
     });
+    // Failures (e.g. sold out since the page loaded) are already toasted by the cart.
+    if (!result?.ok) return;
     setAdded(true);
     later(() => setAdded(false), ADDED_MS);
     if (isMobile) {

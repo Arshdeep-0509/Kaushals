@@ -115,6 +115,19 @@
     }
   }
 
+  /* Bag badge after a change: 1 -> 1.2 -> 1. Transform only; use with motion-safe:. */
+  --animate-badge-pop: badge-pop 0.3s var(--ease-luxe);
+
+  @keyframes badge-pop {
+    0%,
+    100% {
+      scale: 1;
+    }
+    50% {
+      scale: 1.2;
+    }
+  }
+
   /* "Please select a size": a short horizontal shake. Transform only; use with motion-safe:. */
   --animate-shake: shake 0.4s var(--ease-luxe);
 

@@ -9,6 +9,7 @@ import type {
   ProductDetail,
   ProductType,
   SizeChart,
+  VariantLookup,
 } from '@/lib/types';
 
 /**
@@ -31,6 +32,8 @@ export type DataProvider = {
   getSizeChart(productType: ProductType): Promise<SizeChart | null>;
   /** Cards for the given handles, in that order; unknown handles are skipped. */
   getCardsByHandles(handles: string[]): Promise<ProductCardData[]>;
+  /** Variants by id with their product's handle, title and type; unknown ids are skipped. */
+  getVariants(ids: string[]): Promise<VariantLookup[]>;
   searchProducts(query: string): Promise<ProductCardData[]>;
 };
 

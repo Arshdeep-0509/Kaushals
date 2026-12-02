@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { LazyMotion } from 'motion/react';
 
-import { CartProvider } from '@/components/cart/cart-store';
+import { CartProvider } from '@/components/cart/cart-provider';
 import { UIProvider } from '@/components/layout/ui-provider';
 import { LazyToaster } from '@/components/ui/lazy-toaster';
 

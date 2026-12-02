@@ -93,6 +93,12 @@ export type Product = {
 
 export type BreadcrumbLink = { label: string; href: string };
 
+/** A variant with the product fields a cart line needs (cart pricing on the server). */
+export type VariantLookup = {
+  variant: Variant;
+  product: Pick<Product, 'handle' | 'title' | 'productType'>;
+};
+
 /**
  * Body-measurement chart for a product type. Numbers are inches (the size guide converts
  * to cm); strings (e.g. "5.5 m") are shown as they are.
@@ -129,6 +135,10 @@ export type ProductCardData = Pick<Product, 'handle' | 'title' | 'productType' |
 export type SizeAvailability = {
   size: string;
   available: boolean;
+  /** Variant to add for this size, preferring the card's colour (quick add). */
+  variantId?: string;
+  /** That variant's colour. */
+  colour?: string;
 };
 
 export type Collection = {

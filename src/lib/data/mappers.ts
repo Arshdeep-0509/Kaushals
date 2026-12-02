@@ -12,13 +12,22 @@ function displayVariant(variants: Variant[]): Variant | undefined {
   return byPrice.find((v) => v.available) ?? byPrice[0];
 }
 
-/** Sizes in option order; a size is available if any colour of it is in stock. */
+/**
+ * Sizes in option order; a size is available if any colour of it is in stock. variantId is
+ * the in-stock variant of that size, preferring the card's first colour (quick add).
+ */
 function sizeAvailability(product: Product): SizeAvailability[] {
   const sizes = product.options.find((o) => o.name === 'Size')?.values ?? [];
-  return sizes.map((size) => ({
-    size,
-    available: product.variants.some((v) => v.size === size && v.available),
-  }));
+  const firstColour = product.swatches[0]?.name;
+  return sizes.map((size) => {
+    const inStock = product.variants.filter((v) => v.size === size && v.available);
+    const pick = inStock.find((v) => v.colour === firstColour) ?? inStock[0];
+    return {
+      size,
+      available: inStock.length > 0,
+      ...(pick && { variantId: pick.id, colour: pick.colour }),
+    };
+  });
 }
 
 /** Reduces a full Product to what a product card renders. Used by every data source. */

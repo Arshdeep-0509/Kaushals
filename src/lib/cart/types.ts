@@ -1,0 +1,60 @@
+import type { Image, Money } from '@/lib/types';
+
+/*
+ * Cart shapes, mirroring the Shopify Storefront Cart object so the mock can be swapped for
+ * cartCreate / cartLinesAdd / … without touching the UI. Client-safe (types only).
+ */
+
+export type CartMerchandise = {
+  variantId: string;
+  productHandle: string;
+  title: string;
+  productType: string;
+  colour: string;
+  size: string;
+  image: Image | null;
+  price: Money;
+  compareAtPrice: Money | null;
+  quantityAvailable: number;
+};
+
+export type CartLine = {
+  /** Stable line id (Shopify: CartLine.id). */
+  id: string;
+  quantity: number;
+  merchandise: CartMerchandise;
+};
+
+export type CartDiscountCode = {
+  code: string;
+  /** False when the code exists in the cart but does not apply (unknown, or rules not met). */
+  applicable: boolean;
+};
+
+export type CartCost = {
+  /** Sum of line prices x quantities. */
+  subtotal: Money;
+  /** Subtotal less discounts (before shipping and tax, which checkout adds). */
+  total: Money;
+  /** Total saved by discount codes. */
+  discountTotal: Money;
+  /** Sum of compare-at (MRP) prices x quantities, for "You save". */
+  compareAtSubtotal: Money;
+};
+
+export type Cart = {
+  id: string;
+  checkoutUrl: string;
+  totalQuantity: number;
+  lines: CartLine[];
+  cost: CartCost;
+  discountCodes: CartDiscountCode[];
+  note: string;
+  buyerIdentity?: { email?: string };
+};
+
+/** Server action result: the cart after the change (unchanged on failure) plus any error. */
+export type CartActionResult = { ok: true; cart: Cart } | { ok: false; error: string; cart: Cart };
+
+/** Client-side preview of a line being added, for the optimistic update. */
+export type CartLinePreview = Omit<CartMerchandise, 'variantId'>;

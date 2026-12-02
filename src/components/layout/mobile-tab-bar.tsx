@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { Home, LayoutGrid, Search, ShoppingBag, User, type LucideIcon } from 'lucide-react';
 
-import { useCartCount } from '@/components/cart/cart-store';
+import { CartBadge } from '@/components/cart/cart-badge';
+import { useCartCount } from '@/components/cart/cart-provider';
 import { ROUTES, TAB_BAR, TAB_BAR_HIDDEN_ROUTES, type TabBarIcon } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 
@@ -74,14 +75,7 @@ export function MobileTabBar({ pathname }: { pathname: string }) {
           >
             <Icon className="size-[22px]" strokeWidth={1.4} aria-hidden />
             {item.label}
-            {isBag && count > 0 ? (
-              <span
-                aria-hidden
-                className="absolute top-2 left-[calc(50%+4px)] grid h-4 min-w-4 place-items-center rounded-full bg-gold px-1 text-[10px] leading-none font-medium tracking-normal text-ink"
-              >
-                {count}
-              </span>
-            ) : null}
+            {isBag ? <CartBadge className="top-2 left-[calc(50%+4px)]" /> : null}
           </Link>
         );
       })}

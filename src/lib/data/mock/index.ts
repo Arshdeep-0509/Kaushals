@@ -41,6 +41,15 @@ const byHandle = new Map(mockCollections.map((c) => [c.handle, c]));
 
 const itemsByHandle = new Map(items.map((item) => [item.source.handle, item]));
 
+const variantsById = new Map(
+  mockProducts.flatMap((p) =>
+    p.variants.map((variant) => [
+      variant.id,
+      { variant, product: { handle: p.handle, title: p.title, productType: p.productType } },
+    ]),
+  ),
+);
+
 const RELATED_COUNT = 8;
 
 const occasionsOf = (p: MockProduct) => (p.meta.occasion ?? '').split(', ').filter(Boolean);
@@ -181,6 +190,13 @@ export const mockProvider: DataProvider = {
     return handles.flatMap((handle) => {
       const item = itemsByHandle.get(handle);
       return item ? [item.card] : [];
+    });
+  },
+
+  async getVariants(ids) {
+    return ids.flatMap((id) => {
+      const found = variantsById.get(id);
+      return found ? [found] : [];
     });
   },
 
