@@ -8,25 +8,52 @@ import type { FilterGroup, FilterOption } from '@/lib/listing/filters';
 import { cn } from '@/lib/utils';
 
 /*
- * Option renderers for the filter sidebar. `selected` comes from the optimistic listing
- * state, so controls respond instantly; counts and disabled flags come from the server and
- * catch up when the new results arrive.
+ * Option renderers shared by the desktop sidebar, the tablet drawer and the mobile sheet.
+ * `selected` comes from the caller's state (optimistic URL state in the sidebar, staged
+ * state in sheets), so controls respond instantly; counts and disabled flags come from the
+ * server and catch up when the new results (or the staged count) arrive.
  */
+
+/**
+ * sidebar: desktop column (compact rows, "+ N more").
+ * touch: tablet drawer and mobile sheet (44–48px rows, count on the right, every option).
+ */
+export type FilterDensity = 'sidebar' | 'touch';
 
 type OptionsProps = {
   group: FilterGroup;
   selected: string[];
   onToggle: (value: string) => void;
+  density?: FilterDensity;
 };
 
 /** Long groups get a search box once "+ N more" is open (Myntra pattern). */
 const SEARCH_THRESHOLD = 10;
 
+const rowBase =
+  'flex cursor-pointer items-center has-[button:disabled]:cursor-not-allowed has-[button:disabled]:text-brown-soft';
+
+export const optionRowClasses: Record<FilterDensity, string> = {
+  sidebar: cn(rowBase, 'min-h-7 gap-2.5 py-2 text-sm'),
+  touch: cn(
+    rowBase,
+    'min-h-12 gap-3 border-b border-sand py-2 text-sm last:border-b-0 md:min-h-11 md:border-b-0 md:text-[15px]',
+  ),
+};
+
+export const optionControlClasses: Record<FilterDensity, string> = {
+  sidebar: 'size-4',
+  touch: 'size-[18px]',
+};
+
 /** "(12)" for sighted users; ", 12 products" for screen readers. */
-function Count({ count }: { count: number }) {
+export function OptionCount({ count, density }: { count: number; density: FilterDensity }) {
   return (
     <>
-      <span aria-hidden className="text-xs text-brown-soft">
+      <span
+        aria-hidden
+        className={cn('text-xs text-brown-soft', density === 'touch' && 'ml-auto pl-2')}
+      >
         ({count})
       </span>
       <span className="sr-only">
@@ -36,24 +63,23 @@ function Count({ count }: { count: number }) {
   );
 }
 
-const rowClasses =
-  'flex min-h-7 cursor-pointer items-center gap-2.5 py-2 text-sm has-[button:disabled]:cursor-not-allowed has-[button:disabled]:text-brown-soft';
-
 function CheckboxRow({
   option,
   checked,
   onToggle,
   swatch,
+  density,
 }: {
   option: FilterOption;
   checked: boolean;
   onToggle: (value: string) => void;
   swatch?: boolean;
+  density: FilterDensity;
 }) {
   return (
-    <label className={rowClasses}>
+    <label className={optionRowClasses[density]}>
       <Checkbox
-        className="size-4"
+        className={optionControlClasses[density]}
         checked={checked}
         disabled={option.disabled && !checked}
         onCheckedChange={() => onToggle(option.value)}
@@ -66,16 +92,20 @@ function CheckboxRow({
         />
       ) : null}
       <span>{option.label}</span>
-      <Count count={option.count} />
+      <OptionCount count={option.count} density={density} />
     </label>
   );
 }
 
-/** Checkbox and swatch groups: first 6, then "+ N more" expanding inline. */
-export function CheckboxOptions({ group, selected, onToggle }: OptionsProps) {
-  const [expanded, setExpanded] = React.useState(false);
+/**
+ * Checkbox and swatch groups. Sidebar: first 6, then "+ N more" expanding inline.
+ * Touch: every option (the sheet scrolls), with the search box for long groups.
+ */
+export function CheckboxOptions({ group, selected, onToggle, density = 'sidebar' }: OptionsProps) {
+  const [moreOpen, setMoreOpen] = React.useState(false);
   const [query, setQuery] = React.useState('');
   const listId = React.useId();
+  const expanded = moreOpen || density === 'touch';
   const swatch = group.type === 'swatch';
   const total = group.options.length + group.moreOptions.length;
   const extra = expanded ? group.moreOptions : [];
@@ -105,31 +135,40 @@ export function CheckboxOptions({ group, selected, onToggle }: OptionsProps) {
             checked={selected.includes(option.value)}
             onToggle={onToggle}
             swatch={swatch}
+            density={density}
           />
         ))}
       </div>
-      {group.moreOptions.length > 0 ? (
+      {group.moreOptions.length > 0 && density === 'sidebar' ? (
         <button
           type="button"
-          aria-expanded={expanded}
+          aria-expanded={moreOpen}
           aria-controls={listId}
           onClick={() => {
-            setExpanded((v) => !v);
+            setMoreOpen((v) => !v);
             setQuery('');
           }}
           className="mt-1 inline-flex min-h-11 cursor-pointer items-center self-start text-[13px] font-medium text-sale hover:text-ink lg:min-h-8"
         >
-          {expanded ? 'Show less' : `+ ${group.moreOptions.length} more`}
+          {moreOpen ? 'Show less' : `+ ${group.moreOptions.length} more`}
         </button>
       ) : null}
     </div>
   );
 }
 
-/** Size chips, 48×40. aria-pressed toggles; sizes with no results are disabled. */
-export function SizeOptions({ group, selected, onToggle }: OptionsProps) {
+/**
+ * Size chips: 48×40 in the sidebar, a 4-per-row grid of 44px chips in sheets (wrapping
+ * chips on tablet). aria-pressed toggles; sizes with no results are disabled.
+ */
+export function SizeOptions({ group, selected, onToggle, density = 'sidebar' }: OptionsProps) {
+  const touch = density === 'touch';
   return (
-    <div className="flex flex-wrap gap-2">
+    <div
+      className={
+        touch ? 'grid grid-cols-4 gap-2 py-2 md:flex md:flex-wrap' : 'flex flex-wrap gap-2'
+      }
+    >
       {[...group.options, ...group.moreOptions].map((option) => {
         const pressed = selected.includes(option.value);
         return (
@@ -140,8 +179,11 @@ export function SizeOptions({ group, selected, onToggle }: OptionsProps) {
             disabled={option.disabled && !pressed}
             onClick={() => onToggle(option.value)}
             className={cn(
-              // ::after extends the 40px chip to a 44px hit area.
-              "relative h-10 min-w-12 cursor-pointer border px-2.5 text-[13px] after:absolute after:inset-x-0 after:-inset-y-0.5 after:content-['']",
+              'relative min-w-12 cursor-pointer border px-2.5 text-[13px]',
+              // Sidebar: ::after extends the 40px chip to a 44px hit area.
+              touch
+                ? 'h-11'
+                : "h-10 after:absolute after:inset-x-0 after:-inset-y-0.5 after:content-['']",
               'transition-colors duration-(--duration-fast) ease-luxe',
               pressed
                 ? 'border-brown bg-brown text-ivory'
@@ -161,7 +203,7 @@ export function SizeOptions({ group, selected, onToggle }: OptionsProps) {
 }
 
 /** "10% and above" … as a radio group. Clear it from the chip or "Clear all". */
-export function DiscountOptions({ group, selected, onToggle }: OptionsProps) {
+export function DiscountOptions({ group, selected, onToggle, density = 'sidebar' }: OptionsProps) {
   return (
     <RadioGroup
       value={selected[0] ?? ''}
@@ -170,14 +212,14 @@ export function DiscountOptions({ group, selected, onToggle }: OptionsProps) {
       className="gap-0"
     >
       {group.options.map((option) => (
-        <label key={option.value} className={rowClasses}>
+        <label key={option.value} className={optionRowClasses[density]}>
           <RadioGroupItem
             value={option.value}
-            className="size-4"
+            className={optionControlClasses[density]}
             disabled={option.disabled && !selected.includes(option.value)}
           />
           <span>{option.label}</span>
-          <Count count={option.count} />
+          <OptionCount count={option.count} density={density} />
         </label>
       ))}
     </RadioGroup>

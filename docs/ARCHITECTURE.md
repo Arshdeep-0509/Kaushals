@@ -30,7 +30,8 @@ src/
                             size-guide, faq, privacy, terms).
     api/revalidate/         Shopify webhook → revalidateTag (stub, returns 200).
     actions/                Server actions ('use server') for client components: search.ts (live
-                            search), newsletter.ts (signup stub), listing.ts (loadMoreProducts).
+                            search), newsletter.ts (signup stub), listing.ts (loadMoreProducts,
+                            countProducts for the staged count in filter sheets).
                             They call lib/data; clients never do.
   components/
     ui/                     shadcn primitives, restyled to the brand. Keep shadcn file names.
@@ -49,9 +50,17 @@ src/
     product/                Product page parts (gallery, variant pickers, buy bar). Later prompt.
     listing/                Listing pages. listing-page.tsx (server body for /shop and /shop/[collection]),
                             listing-provider.tsx (one useListingState per page, shared via context),
-                            filter-sidebar / filter-options / price-filter (desktop filters),
-                            sort-select, applied-chips, listing-results (grid, load more),
-                            breadcrumbs (+ BreadcrumbList JSON-LD), listing-skeleton.
+                            filter-group-view (one group's controls, by type; shared by every layout)
+                            + filter-options / price-filter (renderers, `density` sidebar | touch),
+                            filter-sidebar (lg+, instant), sort-select, applied-chips,
+                            listing-results (grid, load more), breadcrumbs (+ BreadcrumbList
+                            JSON-LD), listing-skeleton.
+                            Below lg: listing-toolbar (tablet sticky bar / mobile sub-chips),
+                            sub-category-chips, filter-drawer (tablet), filter-sheet (mobile,
+                            two panes), sort-sheet, mobile-listing-bar (fixed Sort | Filter),
+                            filter-sheet-parts, use-filter-sheet (open + staged + apply).
+                            Sheets stage changes and apply them with router.replace over the
+                            history entry they pushed, so Apply adds one entry and back closes.
     cart/                   cart-store.ts: temporary client cart (context + useReducer, localStorage).
                             API to keep when Shopify replaces it: lines, count, subtotal, addLine,
                             updateQty, removeLine. useCartCount() for hydration-safe badges.
@@ -63,6 +72,8 @@ src/
     use-listing-state.ts    Listing filters/sort/page -> URL in a transition (push for filters and
                             sort, replace for ?page), optimistic state, isPending. Takes the
                             server-parsed state.
+    use-staged-filters.ts   Local (staged) listing state for drawers/sheets + live countProducts.
+    use-sheet-history.ts    Back / Android back closes a sheet (pushes a marked history entry).
   lib/
     data/
       index.ts              PUBLIC data API (server-only). The only data import for pages/components.
@@ -125,6 +136,9 @@ components from their own file** (`@/components/common/product-card`). A barrel 
   The header reads it with CSS (`:root:has([data-header-transparent])`), so the first paint is right
   and nothing shifts; JS only sets `data-solid` after 80px of scroll. Tab bar hides on
   `TAB_BAR_HIDDEN_ROUTES` (/products/_, /cart, /shop/_), which render their own action bars.
+- The header sets `data-hidden` while it is hidden on scroll. Sticky page toolbars sit under it
+  (`top-21` on tablet) and follow it with `[:root:has(header[data-hidden])_&]:-translate-y-21`.
+  Its sticky wrapper is `pointer-events-none`, so the box left behind never blocks taps.
 - Open overlays through `useUI().openOverlay()`; pass `ui.restoreFocus` to the sheet/dialog
   `onCloseAutoFocus` so focus returns to the opener.
 - Body has bottom padding below md for the fixed tab bar (64px + 1px border + safe area).

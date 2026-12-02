@@ -129,7 +129,8 @@ export function ListingResults({
           <Stagger
             as="ul"
             count={staggered.size}
-            className="grid grid-cols-2 gap-x-2.5 gap-y-6 md:grid-cols-3 md:gap-x-4 md:gap-y-8 lg:gap-x-6 lg:gap-y-10 2xl:grid-cols-4"
+            // Mobile: 12px gutters (the container's 20px less 8px).
+            className="-mx-2 grid grid-cols-2 gap-x-2.5 gap-y-6 md:mx-0 md:grid-cols-3 md:gap-x-4 md:gap-y-8 lg:gap-x-6 lg:gap-y-10 2xl:grid-cols-4"
           >
             {shown.map((product, index) => {
               const card = (
@@ -157,11 +158,11 @@ export function ListingResults({
       </div>
 
       {shown.length > 0 ? (
-        <div className="flex flex-col items-center gap-3.5 pt-14">
+        <div className="flex flex-col items-center gap-3 pt-8 md:gap-3.5 md:pt-10 lg:pt-14">
           <p className="text-[13px] text-brown-soft" aria-live="polite">
             Showing {shown.length} of {total}
           </p>
-          <div aria-hidden className="h-0.5 w-[220px] bg-gold-soft">
+          <div aria-hidden className="h-0.5 w-[180px] bg-gold-soft md:w-[220px]">
             <div
               className="h-full origin-left bg-brown transition-[scale] duration-(--duration-base) ease-luxe"
               style={{ scale: `${Math.min(1, shown.length / Math.max(1, total))} 1` }}
@@ -172,7 +173,7 @@ export function ListingResults({
               variant="outline"
               onClick={loadMore}
               aria-disabled={loading || undefined}
-              className="mt-1 h-[52px] px-11"
+              className="mt-1 h-[50px] w-full px-11 md:h-[52px] md:w-auto"
             >
               {loading ? 'Loading…' : 'Load more'}
             </Button>

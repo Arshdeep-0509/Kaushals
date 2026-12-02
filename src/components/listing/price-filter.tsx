@@ -8,6 +8,13 @@ import { formatPriceParam, type PriceRange } from '@/lib/listing/facets';
 import type { FilterGroup } from '@/lib/listing/filters';
 import { formatINR } from '@/lib/utils';
 
+import {
+  OptionCount,
+  optionControlClasses,
+  optionRowClasses,
+  type FilterDensity,
+} from './filter-options';
+
 const STEP = 500;
 const COMMIT_DELAY_MS = 300;
 
@@ -16,13 +23,20 @@ type PriceFilterProps = {
   price: PriceRange | null;
   onRange: (range: PriceRange | null) => void;
   onPreset: (value: string) => void;
+  density?: FilterDensity;
 };
 
 /**
  * Dual-thumb slider (commits on release, debounced 300ms) with the two values below, then
  * the preset ranges as checkboxes. A thumb at either end means "no bound" on that side.
  */
-export function PriceFilter({ group, price, onRange, onPreset }: PriceFilterProps) {
+export function PriceFilter({
+  group,
+  price,
+  onRange,
+  onPreset,
+  density = 'sidebar',
+}: PriceFilterProps) {
   const bounds = group.range;
   const selected = price ? formatPriceParam(price) : null;
 
@@ -30,29 +44,27 @@ export function PriceFilter({ group, price, onRange, onPreset }: PriceFilterProp
     <div className="flex flex-col">
       {bounds ? (
         // Re-key on the applied range so presets, chips and Clear all reset the thumbs.
-        <PriceSlider key={selected ?? 'any'} bounds={bounds} price={price} onRange={onRange} />
+        <PriceSlider
+          key={selected ?? 'any'}
+          bounds={bounds}
+          price={price}
+          onRange={onRange}
+          density={density}
+        />
       ) : null}
       <div className="mt-2 flex flex-col">
         {group.options.map((option) => {
           const checked = selected === option.value;
           return (
-            <label
-              key={option.value}
-              className="flex min-h-7 cursor-pointer items-center gap-2.5 py-2 text-sm has-[button:disabled]:cursor-not-allowed has-[button:disabled]:text-brown-soft"
-            >
+            <label key={option.value} className={optionRowClasses[density]}>
               <Checkbox
-                className="size-4"
+                className={optionControlClasses[density]}
                 checked={checked}
                 disabled={option.disabled && !checked}
                 onCheckedChange={() => onPreset(option.value)}
               />
               <span>{option.label}</span>
-              <span aria-hidden className="text-xs text-brown-soft">
-                ({option.count})
-              </span>
-              <span className="sr-only">
-                , {option.count} {option.count === 1 ? 'product' : 'products'}
-              </span>
+              <OptionCount count={option.count} density={density} />
             </label>
           );
         })}
@@ -65,10 +77,12 @@ function PriceSlider({
   bounds,
   price,
   onRange,
+  density,
 }: {
   bounds: { min: number; max: number };
   price: PriceRange | null;
   onRange: (range: PriceRange | null) => void;
+  density: FilterDensity;
 }) {
   const min = Math.floor(bounds.min / STEP) * STEP;
   const max = Math.ceil(bounds.max / STEP) * STEP;
@@ -93,7 +107,7 @@ function PriceSlider({
   };
 
   return (
-    <div className="px-2">
+    <div className={density === 'touch' ? 'px-2 pt-3 pb-2' : 'px-2'}>
       <Slider
         min={min}
         max={max}

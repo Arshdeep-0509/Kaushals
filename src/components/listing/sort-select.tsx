@@ -1,5 +1,7 @@
 'use client';
 
+import * as React from 'react';
+
 import {
   Select,
   SelectContent,
@@ -12,24 +14,29 @@ import { cn } from '@/lib/utils';
 
 import { useListing } from './listing-provider';
 
-/** "Sort by" + select with the six sort orders. Changing it resets to page 1. */
-export function SortSelect({ className }: { className?: string }) {
+type SortSelectProps = {
+  /** "Sort by" on desktop, "Sort" in the tablet toolbar. */
+  label?: string;
+  className?: string;
+  triggerClassName?: string;
+};
+
+/** Label + select with the six sort orders. Changing it resets to page 1. */
+export function SortSelect({ label = 'Sort by', className, triggerClassName }: SortSelectProps) {
   const { state, setSort } = useListing();
+  const id = React.useId();
+  const labelId = `${id}-label`;
 
   return (
     <div className={cn('flex items-center gap-2.5', className)}>
-      <label
-        id="listing-sort-label"
-        htmlFor="listing-sort"
-        className="text-[13px] whitespace-nowrap text-brown-soft"
-      >
-        Sort by
+      <label id={labelId} htmlFor={id} className="text-[13px] whitespace-nowrap text-brown-soft">
+        {label}
       </label>
       <Select value={state.sort} onValueChange={(value) => setSort(value as SortKey)}>
         <SelectTrigger
-          id="listing-sort"
-          aria-labelledby="listing-sort-label listing-sort"
-          className="h-11 min-w-[220px] bg-white px-3 lg:text-sm"
+          id={id}
+          aria-labelledby={`${labelId} ${id}`}
+          className={cn('h-11 min-w-[220px] bg-white px-3 lg:text-sm', triggerClassName)}
         >
           <SelectValue />
         </SelectTrigger>

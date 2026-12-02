@@ -3,15 +3,13 @@
 import * as React from 'react';
 import { ChevronDown } from 'lucide-react';
 
-import { Switch } from '@/components/ui/switch';
 import type { FilterGroupId } from '@/lib/listing/facets';
 import type { FilterGroup } from '@/lib/listing/filters';
 import { activeFilterCount, selectedValues } from '@/lib/listing/state';
 import { cn } from '@/lib/utils';
 
-import { CheckboxOptions, DiscountOptions, SizeOptions } from './filter-options';
+import { AvailabilitySwitch, FilterGroupView } from './filter-group-view';
 import { useListing } from './listing-provider';
-import { PriceFilter } from './price-filter';
 
 /** Groups that start collapsed (unless something in them is selected). */
 const COLLAPSED_BY_DEFAULT: FilterGroupId[] = ['sleeve', 'fit', 'neck', 'workType'];
@@ -86,7 +84,6 @@ function FilterSection({ group }: { group: FilterGroup }) {
     () => !COLLAPSED_BY_DEFAULT.includes(group.id) || group.selectedCount > 0,
   );
   const panelId = React.useId();
-  const toggle = (value: string) => listing.toggle(group.id, value);
 
   return (
     <fieldset className="border-b border-gold-soft py-5">
@@ -120,20 +117,7 @@ function FilterSection({ group }: { group: FilterGroup }) {
         </button>
       </legend>
       <div id={panelId} hidden={!open} className="clear-both pt-3">
-        {group.type === 'size' ? (
-          <SizeOptions group={group} selected={selected} onToggle={toggle} />
-        ) : group.type === 'radio' ? (
-          <DiscountOptions group={group} selected={selected} onToggle={toggle} />
-        ) : group.type === 'range' ? (
-          <PriceFilter
-            group={group}
-            price={state.price}
-            onRange={listing.setRange}
-            onPreset={toggle}
-          />
-        ) : (
-          <CheckboxOptions group={group} selected={selected} onToggle={toggle} />
-        )}
+        <FilterGroupView group={group} state={state} actions={listing} density="sidebar" />
       </div>
     </fieldset>
   );
@@ -141,20 +125,14 @@ function FilterSection({ group }: { group: FilterGroup }) {
 
 function AvailabilityRow({ group }: { group: FilterGroup }) {
   const listing = useListing();
-  const id = React.useId();
-  const option = group.options[0];
-  if (!option) return null;
-
   return (
-    <div className="flex items-center justify-between gap-3 py-5">
-      <label htmlFor={id} className={cn(legendClasses, 'cursor-pointer')}>
-        {option.label}
-      </label>
-      <Switch
-        id={id}
-        checked={listing.state.inStock}
-        disabled={option.disabled && !listing.state.inStock}
-        onCheckedChange={() => listing.toggle('availability', option.value)}
+    <div className="py-5">
+      <AvailabilitySwitch
+        group={group}
+        state={listing.state}
+        actions={listing}
+        density="sidebar"
+        labelClassName={legendClasses}
       />
     </div>
   );

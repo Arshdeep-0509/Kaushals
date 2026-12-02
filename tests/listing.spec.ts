@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-/* Desktop listing (lg+). Mobile and tablet layouts are covered by their own prompts. */
+/* Desktop listing (lg+). Tablet and mobile layouts: listing-touch.spec.ts. */
 test.beforeEach(({}, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'Desktop layout only');
 });
