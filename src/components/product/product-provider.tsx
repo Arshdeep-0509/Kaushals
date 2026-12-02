@@ -17,6 +17,8 @@ type ProductContextValue = {
   size: string | null;
   /** The variant for colour + size, if it exists. */
   variant: Variant | undefined;
+  /** Variant whose price is shown: the selected one, else the colour's first available. */
+  priceVariant: Variant | undefined;
   /** Gallery shots for the selected colour. */
   images: Image[];
   setColour: (colour: string) => void;
@@ -67,10 +69,8 @@ export function ProductProvider({
 
   const value = React.useMemo<ProductContextValue>(() => {
     const setColour = (next: string) => {
-      // Keep the size if this colour has it in stock; else its first available size.
-      const inColour = product.variants.filter((v) => v.colour === next);
-      const keep = inColour.find((v) => v.size === size && v.available);
-      const nextSize = keep?.size ?? inColour.find((v) => v.available)?.size ?? size;
+      // Keep the chosen size (it may be sold out in this colour: the panel offers Notify me).
+      const nextSize = size;
       setColourState(next);
       setSizeState(nextSize);
       writeUrl(next, nextSize);
@@ -79,11 +79,14 @@ export function ProductProvider({
       setSizeState(next);
       writeUrl(colour, next);
     };
+    const inColour = product.variants.filter((v) => v.colour === colour);
+    const variant = inColour.find((v) => v.size === size);
     return {
       product,
       colour,
       size,
-      variant: product.variants.find((v) => v.colour === colour && v.size === size),
+      variant,
+      priceVariant: variant ?? inColour.find((v) => v.available) ?? inColour[0],
       images: imagesFor(product, colour),
       setColour,
       setSize,

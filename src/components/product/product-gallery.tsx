@@ -38,11 +38,14 @@ export function ProductGallery({ className }: { className?: string }) {
   const items = React.useRef<(HTMLLIElement | null)[]>([]);
   const buttons = React.useRef<(HTMLButtonElement | null)[]>([]);
 
-  // New colour: back to the first image.
+  // New colour: back to the first image, and fade the new set in. The first paint does not
+  // fade (its first image is the LCP element).
   const [shownColour, setShownColour] = React.useState(colour);
+  const [crossfade, setCrossfade] = React.useState(false);
   if (colour !== shownColour) {
     setShownColour(colour);
     setActive(0);
+    setCrossfade(true);
   }
   React.useEffect(() => {
     scroller.current?.scrollTo({ left: 0, behavior: 'instant' });
@@ -74,7 +77,7 @@ export function ProductGallery({ className }: { className?: string }) {
         className={cn(
           'scrollbar-none flex snap-x snap-mandatory overflow-x-auto',
           'md:grid md:grid-cols-1 md:gap-2 md:overflow-visible lg:grid-cols-2',
-          'animate-in duration-(--duration-base) ease-luxe fade-in-0',
+          crossfade && 'animate-in duration-(--duration-base) ease-luxe fade-in-0',
         )}
       >
         {images.map((image, index) => (

@@ -7,6 +7,8 @@ import type {
   ListingState,
   ProductCardData,
   ProductDetail,
+  ProductType,
+  SizeChart,
 } from '@/lib/types';
 
 /**
@@ -26,6 +28,7 @@ export type DataProvider = {
   getCollectionNeighbours(handle: string): Promise<CollectionNeighbours | null>;
   getProduct(handle: string): Promise<ProductDetail | null>;
   getProductHandles(): Promise<string[]>;
+  getSizeChart(productType: ProductType): Promise<SizeChart | null>;
   searchProducts(query: string): Promise<ProductCardData[]>;
 };
 

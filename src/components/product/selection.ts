@@ -11,9 +11,9 @@ export function productColours(product: ProductDetail): string[] {
 }
 
 /**
- * The variant the page opens on: ?colour= and ?size= (slugs) when they name a real variant,
- * else the first available variant (of the requested colour, when only that is given), else
- * the first variant.
+ * What the page opens on. Colour: ?colour= when it is real, else the first available
+ * variant's colour. Size: only from ?size= (shoppers choose their own size, so "Select
+ * size" and the size prompt mean something); null otherwise.
  */
 export function initialSelection(
   product: ProductDetail,
@@ -22,7 +22,7 @@ export function initialSelection(
   const { variants } = product;
   const colour = productColours(product).find((c) => slugify(c) === query.colour);
   const pool = colour ? variants.filter((v) => v.colour === colour) : variants;
-  const exact = pool.find((v) => slugify(v.size) === query.size);
+  const exact = query.size ? pool.find((v) => slugify(v.size) === query.size) : undefined;
   const pick = exact ?? pool.find((v) => v.available) ?? pool[0];
-  return { colour: colour ?? pick?.colour ?? '', size: pick?.size ?? null };
+  return { colour: colour ?? pick?.colour ?? '', size: exact?.size ?? null };
 }

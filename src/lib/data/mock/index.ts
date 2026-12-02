@@ -18,6 +18,7 @@ import type { DataProvider } from '../provider';
 import { mockCollections, publicCollection, type MockCollection } from './collections';
 import { mockHome } from './home';
 import { mockProducts, type MockProduct } from './products';
+import { mockSizeCharts } from './size-charts';
 
 /*
  * In-memory implementation of the DataProvider contract. Imported only by
@@ -157,6 +158,10 @@ export const mockProvider: DataProvider = {
         .slice(0, COMPLEMENTARY_COUNT)
         .map((p) => p.handle),
     };
+  },
+
+  async getSizeChart(productType) {
+    return mockSizeCharts[productType] ?? null;
   },
 
   async getProductHandles() {

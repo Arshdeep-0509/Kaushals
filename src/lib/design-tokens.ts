@@ -21,6 +21,7 @@ export const colors = {
   success: '#4F6B3A',
   'success-bg': '#E3EBDA',
   handle: '#D9C48E',
+  'sold-out': '#83725F',
 } as const;
 
 export type ColorToken = keyof typeof colors;

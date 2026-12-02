@@ -36,6 +36,9 @@
   --color-success: #4f6b3a;
   --color-success-bg: #e3ebda;
   --color-handle: #d9c48e; /* bottom-sheet drag handle */
+  /* Struck-through sold-out sizes. The artboard's #A8927A is 2.97:1 on white; this is the
+     closest shade of the same hue that passes AA (4.63:1), since the chips stay operable. */
+  --color-sold-out: #83725f;
 
   --font-display: var(--font-playfair), Georgia, serif;
   --font-sans: var(--font-jost), system-ui, sans-serif;
@@ -109,6 +112,24 @@
     }
     to {
       translate: 250% 0;
+    }
+  }
+
+  /* "Please select a size": a short horizontal shake. Transform only; use with motion-safe:. */
+  --animate-shake: shake 0.4s var(--ease-luxe);
+
+  @keyframes shake {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    20%,
+    60% {
+      translate: -6px 0;
+    }
+    40%,
+    80% {
+      translate: 6px 0;
     }
   }
 }

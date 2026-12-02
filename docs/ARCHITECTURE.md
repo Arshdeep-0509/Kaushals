@@ -35,7 +35,8 @@ src/
     api/revalidate/         Shopify webhook → revalidateTag (stub, returns 200).
     actions/                Server actions ('use server') for client components: search.ts (live
                             search), newsletter.ts (signup stub), listing.ts (loadMoreProducts,
-                            countProducts for the staged count in filter sheets).
+                            countProducts for the staged count in filter sheets), back-in-stock.ts
+                            (requestBackInStock stub, zod-validated).
                             They call lib/data; clients never do.
   components/
     ui/                     shadcn primitives, restyled to the brand. Keep shadcn file names.
@@ -59,6 +60,13 @@ src/
                             dashes + counter), product-zoom (night dialog, loaded on first open)
                             + zoomable-image (click 2x, pinch, double-tap, pan), product-top-bar
                             (mobile header: back, wordmark, search, share, bag), product-skeleton.
+                            buy-panel (title, price for the selected variant, pickers, Add to bag:
+                            green "Added", then the cart drawer on md+ / toast on mobile; Notify
+                            me for sold-out sizes, inline on md+ / sheet on mobile; mobile sticky
+                            buy bar), option-pickers (colour + size radio groups), size-guide
+                            (SizeGuideTable + UnitToggle exported; dialog md+, sheet mobile;
+                            chart from getSizeChart), notify-me, delivery-check (placeholder).
+                            Size is never preselected: only ?size= picks one.
                             Mock photos: 5 per colour (Front, Back, Detail, Side, Model),
                             `Image.colour` tags them; variant.image is its colour's Front.
     listing/                Listing pages. listing-page.tsx (server body for /shop and /shop/[collection]),

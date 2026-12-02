@@ -15,3 +15,11 @@ export const newsletterSchema = z.object({
 });
 
 export type NewsletterInput = z.infer<typeof newsletterSchema>;
+
+export const backInStockSchema = z.object({
+  handle: z.string().check(z.minLength(1), z.maxLength(120), z.regex(/^[a-z0-9-]+$/)),
+  variantId: z.string().check(z.minLength(1), z.maxLength(200)),
+  email: newsletterSchema.shape.email,
+});
+
+export type BackInStockInput = z.infer<typeof backInStockSchema>;

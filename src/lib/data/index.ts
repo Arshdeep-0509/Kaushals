@@ -13,6 +13,8 @@ import type {
   ListingState,
   ProductCardData,
   ProductDetail,
+  ProductType,
+  SizeChart,
 } from '@/lib/types';
 
 import { mockProvider } from './mock';
@@ -91,6 +93,14 @@ export async function getProduct(handle: string): Promise<ProductDetail | null> 
   cacheLife('hours');
   cacheTag(CACHE_TAGS.product(handle), CACHE_TAGS.products);
   return provider().getProduct(handle);
+}
+
+/** Body-measurement chart for a product type (size guide). Null when there is none. */
+export async function getSizeChart(productType: ProductType): Promise<SizeChart | null> {
+  'use cache';
+  cacheLife('days');
+  cacheTag(CACHE_TAGS.products);
+  return provider().getSizeChart(productType);
 }
 
 /** Handles to prerender with generateStaticParams. */

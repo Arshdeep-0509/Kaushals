@@ -20,5 +20,6 @@ export const shopifyProvider: DataProvider = {
   getCollectionNeighbours: async () => notConfigured(),
   getProduct: async () => notConfigured(),
   getProductHandles: async () => notConfigured(),
+  getSizeChart: async () => notConfigured(),
   searchProducts: async () => notConfigured(),
 };

@@ -70,7 +70,7 @@ export function SheetFooterActions({
   busy: boolean;
   className?: string;
 }) {
-  const label = 'h-[52px] flex-1 px-3 text-[13px] tracking-[0.2em]';
+  const label = 'h-[52px] flex-1 px-3 text-[13px] font-medium tracking-[0.2em] uppercase';
   return (
     <div className={cn('flex shrink-0 gap-3 border-t border-gold-soft bg-white', className)}>
       <Button variant="outline" onClick={onClear} className={cn(label, 'bg-white')}>

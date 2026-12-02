@@ -93,6 +93,16 @@ export type Product = {
 
 export type BreadcrumbLink = { label: string; href: string };
 
+/**
+ * Body-measurement chart for a product type. Numbers are inches (the size guide converts
+ * to cm); strings (e.g. "5.5 m") are shown as they are.
+ */
+export type SizeChart = {
+  productType: ProductType;
+  columns: { key: string; label: string }[];
+  rows: { size: string; values: (number | string)[] }[];
+};
+
 /** The product page's data: the product plus its trail and recommendation handles. */
 export type ProductDetail = Product & {
   /** Home / <category> / <product>; the last item is the product itself. */

@@ -99,19 +99,23 @@ test.describe('home', () => {
   test('desktop: quick add shows the "Added to bag" toast', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'desktop', 'desktop only');
     await page.goto('/');
-    // Under load the page can still be shifting (fonts, streamed sections); let it settle.
     await page.waitForLoadState('networkidle');
-    await page.evaluate(() => document.fonts.ready);
     const card = page.getByRole('list', { name: 'New Arrivals' }).getByRole('article').first();
     const add = card.getByRole('button', { name: /^Add size .+ to bag$/ }).first();
+
+    // Hover reveals the quick-add row.
+    await expect(add).toBeHidden();
     await expect(async () => {
-      // Centre the card on every attempt: if a late shift pushes it to the viewport edge,
-      // Playwright scrolls the button under the sticky header and the hover is lost.
       await card.evaluate((el) => el.scrollIntoView({ block: 'center' }));
       await card.hover();
       await expect(add).toBeVisible({ timeout: 1_000 });
-      await add.click({ timeout: 2_000 });
-    }).toPass({ timeout: 30_000 });
+    }).toPass({ timeout: 20_000 });
+
+    // Activate it from the keyboard (the row also shows on focus-within). A pointer click
+    // was flaky under full-suite load: a late page shift could put the button under the
+    // sticky header, and moving the mouse there dropped the hover that shows the row.
+    await add.focus();
+    await page.keyboard.press('Enter');
     await expect(page.getByText('Added to bag')).toBeVisible();
   });
 
