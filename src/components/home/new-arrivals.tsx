@@ -51,6 +51,9 @@ export function NewArrivals({ copy, products }: NewArrivalsProps) {
               <ProductCard
                 product={product}
                 variant="responsive"
+                // Same hover as the shop grid: back photo, then arrows through every image.
+                imageSlider
+                showQuickAdd={false}
                 sizes="(min-width: 1024px) 25vw, (min-width: 768px) 36vw, 60vw"
               />
             </StaggerItem>

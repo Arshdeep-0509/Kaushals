@@ -96,28 +96,33 @@ test.describe('home', () => {
     await expect(shop).toHaveAttribute('aria-expanded', 'false');
   });
 
-  test('desktop: quick add shows the "Added to bag" toast', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== 'desktop', 'desktop only');
-    await page.goto('/');
-    await page.waitForLoadState('networkidle');
-    const card = page.getByRole('list', { name: 'New Arrivals' }).getByRole('article').first();
-    const add = card.getByRole('button', { name: /^Add size .+ to bag$/ }).first();
+  for (const section of ['New Arrivals', 'Bestsellers']) {
+    test(`desktop: ${section} cards hover like the shop grid`, async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== 'desktop', 'hover devices only');
+      await page.goto('/');
+      await page.waitForLoadState('networkidle');
+      const card = page.getByRole('list', { name: section }).getByRole('article').first();
+      const next = card.getByRole('button', { name: 'Next image' });
+      /** Label of the slide that is showing (not aria-hidden). */
+      const showing = () =>
+        card.locator('div.shrink-0:not([aria-hidden]) [role="img"]').getAttribute('aria-label');
 
-    // Hover reveals the quick-add row.
-    await expect(add).toBeHidden();
-    await expect(async () => {
-      await card.evaluate((el) => el.scrollIntoView({ block: 'center' }));
-      await card.hover();
-      await expect(add).toBeVisible({ timeout: 1_000 });
-    }).toPass({ timeout: 20_000 });
+      // Hover: back photo and arrows; no quick-add row.
+      await expect(async () => {
+        await card.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+        await card.hover();
+        await expect(next).toHaveCSS('opacity', '1', { timeout: 1_000 });
+      }).toPass({ timeout: 20_000 });
+      await expect.poll(showing).toMatch(/· Back · 3:4$/);
+      await expect(card.getByRole('button', { name: /^Add size/ })).toHaveCount(0);
 
-    // Activate it from the keyboard (the row also shows on focus-within). A pointer click
-    // was flaky under full-suite load: a late page shift could put the button under the
-    // sticky header, and moving the mouse there dropped the hover that shows the row.
-    await add.focus();
-    await page.keyboard.press('Enter');
-    await expect(page.getByText('Added to bag')).toBeVisible();
-  });
+      // Arrows slide through the rest (keyboard: no pointer races under load).
+      await next.focus();
+      await page.keyboard.press('Enter');
+      await expect(card.getByText(/^Image 3 of \d$/)).toBeAttached();
+      await expect.poll(showing).toMatch(/· Detail · 3:4$/);
+    });
+  }
 
   test('desktop: Instagram arrows scroll the strip', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'desktop', 'desktop only');

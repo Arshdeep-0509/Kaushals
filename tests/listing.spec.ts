@@ -229,10 +229,6 @@ test.describe('listing · desktop', () => {
     await page.mouse.move(0, 0);
     await expect.poll(showing).toMatch(/· Front · 3:4$/);
     await expect(card.getByText(/Image \d of 5/)).toHaveCount(0);
-
-    // Other cards (home page) keep the second-image swap, no slider.
-    await page.goto('/');
-    await expect(page.getByRole('button', { name: 'Next image' })).toHaveCount(0);
   });
 
   test('has no axe violations', async ({ page }) => {
