@@ -50,7 +50,7 @@ export function Header({ pathname = null }: HeaderProps) {
       // Transparent pages: the header overlays the hero and takes no space.
       // pointer-events-none: when the header slides away, the sticky box it leaves behind
       // must not swallow taps on content scrolled under it. The header itself opts back in.
-      className="pointer-events-none sticky top-0 z-(--z-header) [:root:has([data-header-transparent])_&]:h-0"
+      className="pointer-events-none sticky top-0 z-(--z-header) [:root:has([data-header-transparent])_&]:h-0 [:root:has([data-own-mobile-header])_&]:max-md:hidden"
       onBlur={(event) => {
         if (mega.open && !event.currentTarget.contains(event.relatedTarget as Node | null)) {
           mega.close();

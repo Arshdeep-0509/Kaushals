@@ -42,7 +42,8 @@ export function AnnouncementBar() {
       role="region"
       aria-label="Announcements"
       aria-roledescription={multiple ? 'carousel' : undefined}
-      className="bg-brown text-ivory"
+      // Pages with their own mobile header (product) hide it below md.
+      className="bg-brown text-ivory [:root:has([data-own-mobile-header])_&]:max-md:hidden"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}

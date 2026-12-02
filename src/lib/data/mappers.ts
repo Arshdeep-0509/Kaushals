@@ -35,7 +35,10 @@ export function toCardData(product: Product): ProductCardData {
     compareAtPrice,
     discountPercent: discountPercent(price, compareAtPrice),
     badge: product.badge ?? null,
-    images: product.images.slice(0, MAX_CARD_IMAGES),
+    // The first colour's shots (all of them when photos are not tagged by colour).
+    images: product.images
+      .filter((image) => !image.colour || image.colour === product.images[0]?.colour)
+      .slice(0, MAX_CARD_IMAGES),
     swatches: product.swatches,
     sizes: sizeAvailability(product),
   };

@@ -11,8 +11,8 @@ import type {
   CollectionResult,
   HomeContent,
   ListingState,
-  Product,
   ProductCardData,
+  ProductDetail,
 } from '@/lib/types';
 
 import { mockProvider } from './mock';
@@ -82,8 +82,11 @@ export async function getCollectionNeighbours(
   return provider().getCollectionNeighbours(handle);
 }
 
-/** Full product for the product page. Null for an unknown handle (call notFound()). */
-export async function getProduct(handle: string): Promise<Product | null> {
+/**
+ * Full product for the product page, with its breadcrumbs and recommendation handles.
+ * Null for an unknown handle (call notFound()).
+ */
+export async function getProduct(handle: string): Promise<ProductDetail | null> {
   'use cache';
   cacheLife('hours');
   cacheTag(CACHE_TAGS.product(handle), CACHE_TAGS.products);

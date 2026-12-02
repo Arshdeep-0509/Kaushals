@@ -5,8 +5,8 @@ import type {
   CollectionResult,
   HomeContent,
   ListingState,
-  Product,
   ProductCardData,
+  ProductDetail,
 } from '@/lib/types';
 
 /**
@@ -24,7 +24,7 @@ export type DataProvider = {
   ): Promise<CollectionResult | null>;
   /** Null when the handle does not exist. */
   getCollectionNeighbours(handle: string): Promise<CollectionNeighbours | null>;
-  getProduct(handle: string): Promise<Product | null>;
+  getProduct(handle: string): Promise<ProductDetail | null>;
   getProductHandles(): Promise<string[]>;
   searchProducts(query: string): Promise<ProductCardData[]>;
 };

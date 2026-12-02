@@ -25,6 +25,8 @@ export type Image = {
   width: number;
   height: number;
   label?: string;
+  /** Product photos: the colour this shot shows. Shopify: variant media / alt-text convention. */
+  colour?: string;
 };
 
 export type ProductType = 'Kurti' | 'Lehenga' | 'Saree';
@@ -87,6 +89,18 @@ export type Product = {
   badge?: ProductBadge;
   /** ISO timestamp the product was created; drives "What's New" and New Arrivals. */
   createdAt: string;
+};
+
+export type BreadcrumbLink = { label: string; href: string };
+
+/** The product page's data: the product plus its trail and recommendation handles. */
+export type ProductDetail = Product & {
+  /** Home / <category> / <product>; the last item is the product itself. */
+  breadcrumbs: BreadcrumbLink[];
+  /** Similar pieces (same category), best sellers first. */
+  related: string[];
+  /** Pieces that pair with it (other categories, shared occasion). */
+  complementary: string[];
 };
 
 /** Everything a product card needs, and nothing more. Built by `toCardData`. */

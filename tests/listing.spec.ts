@@ -211,24 +211,24 @@ test.describe('listing · desktop', () => {
     await card.hover();
     await expect(next).toHaveCSS('opacity', '1');
     // Hover alone swaps to the back photo.
-    await expect.poll(showing).toBe('Back · 3:4');
+    await expect.poll(showing).toMatch(/· Back · 3:4$/);
     // No quick-add bar on listing cards.
     await expect(card.getByText('Quick add · select size')).toHaveCount(0);
     await expect(card.getByRole('button', { name: /^Add size/ })).toHaveCount(0);
 
     await next.click();
-    await expect(card.getByText('Image 3 of 4')).toBeAttached();
-    await expect.poll(showing).toBe('Detail · 3:4');
+    await expect(card.getByText('Image 3 of 5')).toBeAttached();
+    await expect.poll(showing).toMatch(/· Detail · 3:4$/);
     const previous = card.getByRole('button', { name: 'Previous image' });
     await previous.click();
     await previous.click();
     await previous.click();
-    await expect(card.getByText('Image 4 of 4')).toBeAttached(); // wraps around
+    await expect(card.getByText('Image 5 of 5')).toBeAttached(); // wraps around
 
     // Leaving the card returns to the front photo.
     await page.mouse.move(0, 0);
-    await expect.poll(showing).toBe('Front · 3:4');
-    await expect(card.getByText(/Image d of 4/)).toHaveCount(0);
+    await expect.poll(showing).toMatch(/· Front · 3:4$/);
+    await expect(card.getByText(/Image \d of 5/)).toHaveCount(0);
 
     // Other cards (home page) keep the second-image swap, no slider.
     await page.goto('/');

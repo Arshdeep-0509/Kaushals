@@ -51,7 +51,16 @@ src/
                             NewArrivals, Editorial, ShopByOccasion, Bestsellers, PromiseStrip,
                             ThroughOurLens, Newsletter.
     motion/                 Motion primitives (Reveal, Stagger) and shared presets.ts.
-    product/                Product page parts (gallery, variant pickers, buy bar). Later prompt.
+    product/                Product page. product-page.tsx (server body: breadcrumb, gallery, buy panel
+                            slot), product-provider.tsx (selected colour/size/variant + images,
+                            mirrored to ?colour=&size= with router.replace; records recently
+                            viewed), selection.ts (initial variant, shared with the server),
+                            product-gallery (lg 2-col grid / md stack / mobile carousel with
+                            dashes + counter), product-zoom (night dialog, loaded on first open)
+                            + zoomable-image (click 2x, pinch, double-tap, pan), product-top-bar
+                            (mobile header: back, wordmark, search, share, bag), product-skeleton.
+                            Mock photos: 5 per colour (Front, Back, Detail, Side, Model),
+                            `Image.colour` tags them; variant.image is its colour's Front.
     listing/                Listing pages. listing-page.tsx (server body for /shop and /shop/[collection]),
                             listing-provider.tsx (one useListingState per page, shared via context),
                             filter-group-view (one group's controls, by type; shared by every layout)
@@ -102,6 +111,8 @@ src/
                             ANNOUNCEMENTS, INSTAGRAM_HANDLE/URL; re-exports breakpoints.
     env.ts                  Zod-validated environment. Shopify vars optional while USE_MOCK_DATA=true.
     utils.ts                cn() (tailwind-merge aware of our tokens), formatINR(), discountPercent().
+    recently-viewed.ts      localStorage "kaushals:recently-viewed" (max 12, newest first).
+    last-listing.ts         sessionStorage key for the last listing URL (product back button).
     design-tokens.ts        JS mirror of the CSS tokens, plus product swatch colours.
   styles/                   Reserved. Global CSS stays in app/globals.css.
 ```
@@ -146,6 +157,9 @@ components from their own file** (`@/components/common/product-card`). A barrel 
   The header reads it with CSS (`:root:has([data-header-transparent])`), so the first paint is right
   and nothing shifts; JS only sets `data-solid` after 80px of scroll. Tab bar hides on
   `TAB_BAR_HIDDEN_ROUTES` (/products/_, /cart, /shop/_), which render their own action bars.
+- Own mobile header: a page renders `<OwnMobileHeader />` (`components/layout/own-mobile-header`)
+  and its own top bar; below md the site header and announcement bar hide with
+  `:root:has([data-own-mobile-header])`. Used by the product page.
 - The header sets `data-hidden` while it is hidden on scroll. Sticky page toolbars sit under it
   (`top-21` on tablet) and follow it with `[:root:has(header[data-hidden])_&]:-translate-y-21`.
   Its sticky wrapper is `pointer-events-none`, so the box left behind never blocks taps.

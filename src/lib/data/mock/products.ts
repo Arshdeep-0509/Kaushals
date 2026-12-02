@@ -50,13 +50,17 @@ type ProductSeed = Facets & {
   tags?: string[];
 };
 
-function placeholderImage(view: string): Image {
+/** Shots per colour, in gallery order. */
+export const PRODUCT_VIEWS = ['Front', 'Back', 'Detail', 'Side', 'Model'] as const;
+
+function placeholderImage(colour: string, view: string): Image {
   return {
     url: null,
-    alt: `[Product name] — ${view.toLowerCase()} view`,
+    alt: `[Product name] in ${colour.toLowerCase()} — ${view.toLowerCase()} view`,
     width: 1200,
     height: 1600,
-    label: `${view} · 3:4`,
+    label: `${colour} · ${view} · 3:4`,
+    colour,
   };
 }
 
@@ -90,6 +94,11 @@ function buildProduct(seed: ProductSeed, index: number): MockProduct {
   const sizes = seed.type === 'Saree' ? SAREE_SIZES : APPAREL_SIZES;
   const number = String(index + 1).padStart(2, '0');
 
+  const images = seed.colours.flatMap((colour) =>
+    PRODUCT_VIEWS.map((view) => placeholderImage(colour, view)),
+  );
+  const frontOf = (colour: string) => images.find((i) => i.colour === colour);
+
   const variants: Variant[] = seed.colours.flatMap((colour) =>
     sizes.map((size, sizeIndex) => {
       const soldOut =
@@ -109,6 +118,7 @@ function buildProduct(seed: ProductSeed, index: number): MockProduct {
           : null,
         available: !soldOut,
         quantityAvailable: soldOut ? 0 : stockFor(index + sizeIndex),
+        image: frontOf(colour),
       } satisfies Variant;
     }),
   );
@@ -158,7 +168,7 @@ function buildProduct(seed: ProductSeed, index: number): MockProduct {
       { name: 'Colour', values: [...seed.colours] },
     ],
     variants,
-    images: ['Front', 'Back', 'Detail', 'Styled'].map(placeholderImage),
+    images,
     swatches: seed.colours.map((name) => ({ name, hex: productColours[name] })),
     meta,
     seo: {

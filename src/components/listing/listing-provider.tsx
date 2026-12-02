@@ -3,6 +3,7 @@
 import * as React from 'react';
 
 import { useListingState } from '@/hooks/use-listing-state';
+import { LAST_LISTING_KEY } from '@/lib/last-listing';
 import type { SortKey } from '@/lib/listing/sort';
 import type { ListingState } from '@/lib/listing/state';
 
@@ -26,6 +27,16 @@ export function ListingProvider({
   children: React.ReactNode;
 }) {
   const value = useListingState(state, defaultSort);
+
+  // Remember this listing (with its filters and ?page) for the product page's back button.
+  const href = value.hrefFor(value.state);
+  React.useEffect(() => {
+    try {
+      window.sessionStorage.setItem(LAST_LISTING_KEY, href);
+    } catch {
+      // Storage unavailable: back falls back to /shop.
+    }
+  }, [href]);
   return <ListingContext value={value}>{children}</ListingContext>;
 }
 

@@ -1,41 +1,52 @@
 import { Suspense } from 'react';
-import { notFound } from 'next/navigation';
+import type { Metadata } from 'next';
 
-import { Skeleton } from '@/components/ui/skeleton';
+import { ProductPage } from '@/components/product/product-page';
+import { ProductSkeleton } from '@/components/product/product-skeleton';
+import { ROUTES } from '@/lib/constants';
 import { getProduct, getProductHandles } from '@/lib/data';
-import { formatINR } from '@/lib/utils';
 
 export async function generateStaticParams() {
   const handles = await getProductHandles();
   return handles.map((handle) => ({ handle }));
 }
 
-async function ProductStub({ params }: Pick<PageProps<'/products/[handle]'>, 'params'>) {
+export async function generateMetadata({
+  params,
+}: PageProps<'/products/[handle]'>): Promise<Metadata> {
   const { handle } = await params;
   const product = await getProduct(handle);
-  if (!product) notFound();
+  if (!product) return {};
 
-  const price = Math.min(...product.variants.map((v) => v.price.amount));
-
-  return (
-    <>
-      <p className="text-eyebrow">{product.productType}</p>
-      <h1 className="mt-3 text-h1">{product.title}</h1>
-      <p className="mt-4 text-price">{formatINR(price)}</p>
-      <p className="mt-2 text-small text-brown-soft">
-        {product.handle} · {product.variants.length} variants
-        {product.badge ? ` · ${product.badge}` : ''}
-      </p>
-    </>
-  );
+  const title = product.seo.title || `${product.title} · ${product.productType}`;
+  const image = product.images[0];
+  return {
+    title,
+    description: product.seo.description,
+    // ?colour= / ?size= are selections of the same page.
+    alternates: { canonical: ROUTES.product(handle) },
+    openGraph: {
+      title,
+      description: product.seo.description,
+      ...(image?.url && {
+        images: [{ url: image.url, width: image.width, height: image.height, alt: image.alt }],
+      }),
+    },
+  };
 }
 
-export default function ProductPage({ params }: PageProps<'/products/[handle]'>) {
+async function ProductRoute({
+  params,
+  searchParams,
+}: Pick<PageProps<'/products/[handle]'>, 'params' | 'searchParams'>) {
+  const { handle } = await params;
+  return <ProductPage handle={handle} searchParams={searchParams} />;
+}
+
+export default function Page({ params, searchParams }: PageProps<'/products/[handle]'>) {
   return (
-    <div className="container-site section-y">
-      <Suspense fallback={<Skeleton className="h-11 w-56" />}>
-        <ProductStub params={params} />
-      </Suspense>
-    </div>
+    <Suspense fallback={<ProductSkeleton />}>
+      <ProductRoute params={params} searchParams={searchParams} />
+    </Suspense>
   );
 }

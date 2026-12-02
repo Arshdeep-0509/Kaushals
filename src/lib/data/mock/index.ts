@@ -11,6 +11,8 @@ import { sortItems } from '@/lib/listing/sort';
 import { activeFilterChips } from '@/lib/listing/state';
 import type { Collection, Product } from '@/lib/types';
 
+import { ROUTES } from '@/lib/constants';
+
 import { toCardData } from '../mappers';
 import type { DataProvider } from '../provider';
 import { mockCollections, publicCollection, type MockCollection } from './collections';
@@ -35,6 +37,9 @@ const items: (ListingItem & { source: MockProduct })[] = mockProducts.map((sourc
 }));
 
 const byHandle = new Map(mockCollections.map((c) => [c.handle, c]));
+
+const RELATED_COUNT = 8;
+const COMPLEMENTARY_COUNT = 4;
 
 function childrenOf(handle: string): MockCollection[] {
   return mockCollections.filter((c) => c.parent === handle);
@@ -125,8 +130,33 @@ export const mockProvider: DataProvider = {
   },
 
   async getProduct(handle) {
-    const product = mockProducts.find((p) => p.handle === handle);
-    return product ? toProduct(product) : null;
+    const source = mockProducts.find((p) => p.handle === handle);
+    if (!source) return null;
+    const product = toProduct(source);
+    const category = byHandle.get(source.productType.toLowerCase());
+    const occasions = (source.meta.occasion ?? '').split(', ');
+    const byRank = [...mockProducts].sort((a, b) => a.salesRank - b.salesRank);
+
+    return {
+      ...product,
+      breadcrumbs: [
+        { label: 'Home', href: ROUTES.home },
+        ...(category ? [{ label: category.title, href: ROUTES.collection(category.handle) }] : []),
+        { label: product.title, href: ROUTES.product(product.handle) },
+      ],
+      related: byRank
+        .filter((p) => p.productType === source.productType && p.handle !== handle)
+        .slice(0, RELATED_COUNT)
+        .map((p) => p.handle),
+      complementary: byRank
+        .filter(
+          (p) =>
+            p.productType !== source.productType &&
+            (p.meta.occasion ?? '').split(', ').some((o) => occasions.includes(o)),
+        )
+        .slice(0, COMPLEMENTARY_COUNT)
+        .map((p) => p.handle),
+    };
   },
 
   async getProductHandles() {
