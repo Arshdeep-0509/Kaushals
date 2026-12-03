@@ -14,11 +14,18 @@ import { LazyToaster } from '@/components/ui/lazy-toaster';
  */
 const loadMotionFeatures = () => import('@/components/motion/features').then((mod) => mod.default);
 
-export function Providers({ children }: { children: React.ReactNode }) {
+export function Providers({
+  children,
+  checkoutPreview,
+}: {
+  children: React.ReactNode;
+  /** USE_MOCK_DATA: Checkout opens the /checkout preview instead of Shopify's checkout. */
+  checkoutPreview: boolean;
+}) {
   return (
     <LazyMotion features={loadMotionFeatures} strict>
       <UIProvider>
-        <CartProvider>
+        <CartProvider checkoutPreview={checkoutPreview}>
           {children}
           <LazyToaster />
         </CartProvider>

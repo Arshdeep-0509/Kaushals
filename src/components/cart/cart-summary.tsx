@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { Lock, RotateCcw, Sparkles } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -9,6 +8,7 @@ import { cn, formatINR } from '@/lib/utils';
 
 import { AnimatedValue } from './animated-value';
 import { DiscountCodeForm } from './discount-code';
+import { useCheckout } from './use-checkout';
 
 /** Lines that sold out after they were added block checkout. */
 export const hasSoldOutLines = (cart: Cart) => cart.lines.some((l) => !l.merchandise.available);
@@ -34,17 +34,15 @@ export function CheckoutButton({
   /** Id of the "remove the sold-out pieces" message shown beside it. */
   messageId: string;
 }) {
-  const blocked = hasSoldOutLines(cart);
-  if (blocked) {
-    return (
-      <Button disabled aria-describedby={messageId} className={className}>
-        {label}
-      </Button>
-    );
-  }
+  const checkout = useCheckout(cart);
   return (
-    <Button asChild className={className}>
-      <Link href={cart.checkoutUrl}>{label}</Link>
+    <Button
+      disabled={checkout.disabled}
+      aria-describedby={hasSoldOutLines(cart) ? messageId : undefined}
+      onClick={() => void checkout.go()}
+      className={className}
+    >
+      {label}
     </Button>
   );
 }

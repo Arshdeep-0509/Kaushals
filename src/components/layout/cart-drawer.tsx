@@ -6,6 +6,7 @@ import { Minus, Plus, ShoppingBag, X } from 'lucide-react';
 
 import { useCart } from '@/components/cart/cart-provider';
 import { FreeShippingProgress } from '@/components/cart/free-shipping';
+import { useCheckout } from '@/components/cart/use-checkout';
 import { ImagePlaceholder } from '@/components/common/image-placeholder';
 import { PriceTag } from '@/components/common/price-tag';
 import { Button } from '@/components/ui/button';
@@ -141,6 +142,7 @@ export function CartDrawer() {
   const listRef = React.useRef<HTMLUListElement>(null);
   const undoRef = React.useRef<HTMLButtonElement>(null);
   const lines = cart?.lines ?? [];
+  const checkout = useCheckout(cart);
 
   // Undo lives in the drawer, not a toast: the modal drawer makes everything outside it
   // inert, so a toast's button could not be reached or clicked while the drawer is open.
@@ -246,8 +248,13 @@ export function CartDrawer() {
               <p className="text-xs text-brown-soft">
                 Shipping, taxes and discount codes are applied at checkout.
               </p>
-              <Button asChild size="full" className="h-[54px]">
-                <Link href={cart.checkoutUrl}>Checkout</Link>
+              <Button
+                size="full"
+                disabled={checkout.disabled}
+                onClick={() => void checkout.go()}
+                className="h-[54px]"
+              >
+                Checkout
               </Button>
               <Link
                 href={ROUTES.cart}

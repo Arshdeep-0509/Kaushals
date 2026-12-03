@@ -50,7 +50,8 @@ test.describe('listing · tablet', () => {
       await expect(nav.getByText(label, { exact: true })).toBeVisible();
     }
     await expect(page.getByRole('combobox', { name: /Sort/ })).toBeVisible();
-    expect(await columnCount(page)).toBe(3);
+    // Polled: cards stagger in with a small slide, so row tops settle after load.
+    await expect.poll(() => columnCount(page)).toBe(3);
 
     // Toolbar stays reachable after the header hides on scroll.
     const toolbar = filtersButton(page).locator('xpath=../..');
@@ -143,7 +144,8 @@ test.describe('listing · mobile', () => {
     await openKurti(page);
     await expect(heading(page)).toContainText('18 items');
     await expect(page.getByRole('combobox', { name: /Sort/ })).toBeHidden();
-    expect(await columnCount(page)).toBe(2);
+    // Polled: cards stagger in with a small slide, so row tops settle after load.
+    await expect.poll(() => columnCount(page)).toBe(2);
     const sort = await bar(page).boundingBox();
     const filter = await filterButton(page).boundingBox();
     const viewport = page.viewportSize()!;

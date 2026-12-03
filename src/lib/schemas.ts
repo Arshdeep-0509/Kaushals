@@ -23,3 +23,39 @@ export const backInStockSchema = z.object({
 });
 
 export type BackInStockInput = z.infer<typeof backInStockSchema>;
+
+/* Checkout preview (mock order). Mirrors the client rules in lib/validation.ts. */
+const required = (message: string) =>
+  z.string().check(z.trim(), z.minLength(1, message), z.maxLength(120));
+
+export const checkoutSchema = z.object({
+  contact: z.string().check(
+    z.trim(),
+    z.maxLength(120),
+    z.refine(
+      (v) =>
+        /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ||
+        /^[6-9]\d{9}$/.test(v.replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '')),
+      'Enter an email address or a 10-digit mobile number.',
+    ),
+  ),
+  marketing: z.boolean(),
+  firstName: required('Enter your first name.'),
+  lastName: z.string().check(z.trim(), z.maxLength(120)),
+  pin: z.string().check(z.trim(), z.regex(/^[1-9]\d{5}$/, 'Enter a 6-digit PIN code.')),
+  address1: required('Enter your address.'),
+  address2: z.string().check(z.trim(), z.maxLength(120)),
+  city: required('Enter your city.'),
+  state: required('Select a state.'),
+  phone: z
+    .string()
+    .check(
+      z.refine(
+        (v) => /^[6-9]\d{9}$/.test(v.replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '')),
+        'Enter a 10-digit mobile number.',
+      ),
+    ),
+  payment: z.enum(['online', 'cod']),
+});
+
+export type CheckoutInput = z.infer<typeof checkoutSchema>;

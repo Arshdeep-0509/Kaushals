@@ -42,11 +42,14 @@ test.describe('listing · desktop', () => {
     expect(sortBox!.width).toBeGreaterThanOrEqual(220);
     expect(Math.round(sortBox!.height)).toBe(44);
 
-    expect(await columnCount(page)).toBe(4);
+    // Polled: cards stagger in with a small slide, so row tops settle after load.
+    await expect.poll(() => columnCount(page)).toBe(4);
     await page.setViewportSize({ width: 1280, height: 900 });
-    expect(await columnCount(page)).toBe(3);
+    // Polled: cards stagger in with a small slide, so row tops settle after load.
+    await expect.poll(() => columnCount(page)).toBe(3);
     await page.setViewportSize({ width: 1024, height: 800 });
-    expect(await columnCount(page)).toBe(3);
+    // Polled: cards stagger in with a small slide, so row tops settle after load.
+    await expect.poll(() => columnCount(page)).toBe(3);
   });
 
   test('Ivory + M + Cotton update URL, grid, counts and chips; chips and Clear all reset', async ({

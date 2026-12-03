@@ -11,6 +11,7 @@ export const ROUTES = {
   searchFor: (query: string) => `/search?q=${encodeURIComponent(query)}`,
   cart: '/cart',
   checkout: '/checkout',
+  thankYou: '/checkout/thank-you',
   account: '/account',
   login: '/account/login',
   order: (id: string) => `/account/orders/${id}`,

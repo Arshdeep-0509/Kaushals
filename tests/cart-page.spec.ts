@@ -167,7 +167,7 @@ test.describe('cart page', () => {
     await openBag(page);
     await expect(page.getByRole('heading', { level: 1, name: /Your Bag/ })).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Main' })).toBeHidden();
-    const checkout = page.getByRole('link', { name: 'Checkout' });
+    const checkout = page.getByRole('button', { name: 'Checkout', exact: true });
     await expect(checkout).toBeInViewport();
     await expect(page.getByText('Saving ₹ 700')).toBeVisible();
   });

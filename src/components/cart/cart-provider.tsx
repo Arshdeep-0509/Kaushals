@@ -115,11 +115,21 @@ type CartContextValue = {
   updateNote: (note: string) => Promise<CartActionResult | null>;
   /** Hands over a cart the server already read (the /cart page), unless one is loaded. */
   seed: (cart: Cart) => void;
+  /** After an order: the bag is empty (the server already cleared it). */
+  reset: () => void;
+  /** Mock mode: Checkout opens /checkout; otherwise Shopify's checkoutUrl. */
+  checkoutPreview: boolean;
 };
 
 const CartContext = React.createContext<CartContextValue | null>(null);
 
-export function CartProvider({ children }: { children: React.ReactNode }) {
+export function CartProvider({
+  children,
+  checkoutPreview = false,
+}: {
+  children: React.ReactNode;
+  checkoutPreview?: boolean;
+}) {
   const [cart, setCart] = React.useState<Cart | null>(null);
   const [optimistic, applyOptimistic] = React.useOptimistic(cart, applyChange);
   const [isUpdating, startTransition] = React.useTransition();
@@ -188,8 +198,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       removeDiscountCode: (code) => run(null, () => removeDiscountCodeAction(code)),
       updateNote: (note) => run(null, () => updateNoteAction(note)),
       seed,
+      reset: () => setCart(emptyCart()),
+      checkoutPreview,
     }),
-    [optimistic, cookieCount, isUpdating, changeId, run, seed],
+    [optimistic, cookieCount, isUpdating, changeId, run, seed, checkoutPreview],
   );
 
   return <CartContext value={value}>{children}</CartContext>;

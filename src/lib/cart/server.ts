@@ -142,3 +142,10 @@ export async function lookupVariant(variantId: string) {
   const [hit] = await getVariants([variantId]);
   return hit ?? null;
 }
+
+/** Empties the cart after an order (both cookies). */
+export async function clearStoredCart(): Promise<void> {
+  const jar = await cookies();
+  jar.delete(CART_COOKIE);
+  jar.delete(CART_COUNT_COOKIE);
+}

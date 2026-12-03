@@ -9,10 +9,18 @@ Design reference: `docs/blueprints/` (local only, git-ignored).
 ```
 src/
   app/                      Routes (App Router). Pages stay thin: fetch via lib/data, render components.
-    layout.tsx              Root layout: fonts, globals.css, <Providers>. Title template "%s · Kaushal's".
+    layout.tsx              Root layout: fonts, globals.css, <Providers> (no chrome). Title template
+                            "%s · Kaushal's". Chrome comes from the two route groups below.
     template.tsx            Re-mounts per navigation; page transition lands here (Prompt 7).
-    page.tsx                Home.
-    not-found.tsx           404 UI ("This page has slipped away").
+    not-found.tsx           Unmatched URLs: 404 UI inside SiteFrame (it renders outside (site)).
+    (site)/                 The storefront. layout.tsx = SiteFrame (SiteShell + tab-bar padding);
+                            not-found.tsx for notFound() in site pages. Holds every route below
+                            (page.tsx = Home, shop, products, cart, search, account, pages,
+                            styleguide). The group adds nothing to URLs.
+    (checkout)/             Checkout PREVIEW (USE_MOCK_DATA only, else 404): own minimal layout
+                            (wordmark + bag link, no footer/tab bar). checkout/ (form + summary),
+                            checkout/thank-you/ (mock order). In production these are Shopify's
+                            checkout and order status page; see docs/SHOPIFY_CHECKOUT_BRANDING.md.
     sitemap.ts, robots.ts   sitemap.xml (data layer + content pages) and robots.txt.
     icon.tsx                Placeholder "K" favicon generated from the design tokens.
     globals.css             Design tokens (@theme), shadcn semantic vars, base layer, type/layout utilities.
@@ -179,6 +187,16 @@ components from their own file** (`@/components/common/product-card`). A barrel 
   hydration (`useMounted`, `useCartCount`), because they can hydrate after the state has loaded.
 
 ## Cart
+
+- **Checkout handoff** (`lib/cart/checkout.ts`): every Checkout button calls `goToCheckout` via
+  `useCheckout()`. Mock mode (`USE_MOCK_DATA`, passed to `<Providers checkoutPreview>`) opens
+  the `/checkout` preview; production does `window.location.assign(cart.checkoutUrl)` to
+  Shopify. Disabled for an empty bag or one with sold-out lines.
+- **Preview order:** `placeOrder` (app/actions/checkout.ts) re-validates with zod, reprices the
+  cart, stores a `MockOrder` in the `kaushals_last_order` cookie, clears the cart and returns
+  the id for `/checkout/thank-you?order=<id>`. Production thank-you = Shopify's order status
+  page, branded in Shopify admin (logo; background ivory #F8F4E6; buttons brown #5B3A1E;
+  accents gold #D4AF37; headings Playfair Display; body Jost).
 
 - **Mock now.** The httpOnly cookie `kaushals_cart` stores only the shopper's choices:
   `{ id, lines: [{ variantId, quantity }], codes, note }` (zod-validated on read). Every read

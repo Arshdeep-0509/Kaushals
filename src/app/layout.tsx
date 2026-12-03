@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next';
 
-import { SiteShell } from '@/components/layout/site-shell';
 import { Providers } from '@/components/providers';
 import { SITE_NAME } from '@/lib/constants';
 import { colors } from '@/lib/design-tokens';
@@ -42,11 +41,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="en" className={`${playfair.variable} ${jost.variable} h-full`}>
-      {/* Below md the fixed tab bar (64px + safe area) must never cover content. */}
-      <body className="flex min-h-full flex-col pb-[calc(4rem+1px+env(safe-area-inset-bottom))] font-sans md:pb-0">
-        <Providers>
-          <SiteShell>{children}</SiteShell>
-        </Providers>
+      {/* Page chrome comes from the route groups: (site) and (checkout). */}
+      <body className="flex min-h-full flex-col font-sans">
+        <Providers checkoutPreview={env.USE_MOCK_DATA}>{children}</Providers>
       </body>
     </html>
   );

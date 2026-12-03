@@ -98,3 +98,6 @@ export function emptyCart(id = 'mock-cart'): Cart {
     note: '',
   });
 }
+
+/** Placeholder GST share of a tax-inclusive total (12% slab). Shopify computes real tax. */
+export const includedTax = (total: number) => Math.round((total * 12) / 112);
