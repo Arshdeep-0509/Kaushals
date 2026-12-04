@@ -11,9 +11,11 @@ import type {
   CollectionResult,
   HomeContent,
   ListingState,
+  PredictiveSearchResult,
   ProductCardData,
   ProductDetail,
   ProductType,
+  SearchResult,
   SizeChart,
   VariantLookup,
 } from '@/lib/types';
@@ -134,9 +136,31 @@ export async function getProductHandles(): Promise<string[]> {
   return provider().getProductHandles();
 }
 
-export async function searchProducts(query: string): Promise<ProductCardData[]> {
+/** Longest query we search for; longer input is cut (it is user input in the URL). */
+export const SEARCH_MAX_LENGTH = 100;
+
+const cleanQuery = (query: string) => query.trim().slice(0, SEARCH_MAX_LENGTH);
+
+/**
+ * The /search listing: products matching `query` (synonyms, plurals; best match first),
+ * then filters, sort and pages exactly like getCollection. `state` comes from
+ * parseListingParams(searchParams); `matchCount` tells "no results" from "filters hide all".
+ */
+export async function searchProducts(
+  query: string,
+  state: ListingState = DEFAULT_LISTING_STATE,
+  options: CollectionPageOptions = {},
+): Promise<SearchResult> {
   'use cache';
   cacheLife('minutes');
-  cacheTag(CACHE_TAGS.products);
-  return provider().searchProducts(query.trim());
+  cacheTag(CACHE_TAGS.products, CACHE_TAGS.collections);
+  return provider().searchProducts(cleanQuery(query), state, options);
+}
+
+/** As-you-type results for the search overlay: completions, collections, products. */
+export async function predictiveSearch(query: string): Promise<PredictiveSearchResult> {
+  'use cache';
+  cacheLife('minutes');
+  cacheTag(CACHE_TAGS.products, CACHE_TAGS.collections);
+  return provider().predictiveSearch(cleanQuery(query));
 }

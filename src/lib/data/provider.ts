@@ -7,7 +7,9 @@ import type {
   ListingState,
   ProductCardData,
   ProductDetail,
+  PredictiveSearchResult,
   ProductType,
+  SearchResult,
   SizeChart,
   VariantLookup,
 } from '@/lib/types';
@@ -34,7 +36,14 @@ export type DataProvider = {
   getCardsByHandles(handles: string[]): Promise<ProductCardData[]>;
   /** Variants by id with their product's handle, title and type; unknown ids are skipped. */
   getVariants(ids: string[]): Promise<VariantLookup[]>;
-  searchProducts(query: string): Promise<ProductCardData[]>;
+  /** The /search listing: matches for `query`, then filters, sort and pages like a collection. */
+  searchProducts(
+    query: string,
+    state: ListingState,
+    options?: CollectionPageOptions,
+  ): Promise<SearchResult>;
+  /** As-you-type results for the search overlay. */
+  predictiveSearch(query: string): Promise<PredictiveSearchResult>;
 };
 
 export { PAGE_SIZE as DEFAULT_PAGE_SIZE } from '@/lib/listing/pagination';
@@ -79,4 +88,42 @@ export { PAGE_SIZE as DEFAULT_PAGE_SIZE } from '@/lib/listing/pagination';
  *
  * Pagination: `after` passes straight through as the Storefront cursor. `page` (?page=N on
  * a server render) fetches first: N * 24 in one request.
+ */
+
+/*
+ * searchProducts -> Shopify Storefront API `search`
+ *
+ *   query Search($query: String!, $filters: [ProductFilter!], $sortKey: SearchSortKeys,
+ *                $reverse: Boolean, $first: Int, $after: String) {
+ *     search(query: $query, types: [PRODUCT], productFilters: $filters, sortKey: $sortKey,
+ *            reverse: $reverse, first: $first, after: $after, unavailableProducts: LAST) {
+ *       totalCount                                   -> total
+ *       productFilters { id label type values { ... count input } }   -> filterGroups
+ *       pageInfo { hasNextPage endCursor }          -> pageInfo
+ *       nodes { ... on Product { ...ProductCard } } -> products (toCardData)
+ *     }
+ *   }
+ *
+ * - Filters map exactly as for getCollection above (Category -> { productType }).
+ * - Sort: recommended -> RELEVANCE, price-asc / price-desc -> PRICE (+ reverse). SearchSortKeys
+ *   has no CREATED or BEST_SELLING: "What's New", "Bestselling" and "Better Discount" sort
+ *   the fetched set server-side, or are hidden on search.
+ * - matchCount = totalCount of the same query without productFilters (first: 0); only
+ *   needed to tell "no results" from "filters hide everything".
+ * - Synonyms, plurals and typo tolerance come from the Search & Discovery app, configured
+ *   with the SYNONYMS in src/lib/search/normalize.ts.
+ *
+ * predictiveSearch -> Shopify Storefront API `predictiveSearch`
+ *
+ *   query Predictive($query: String!) {
+ *     predictiveSearch(query: $query, limit: 6, limitScope: EACH,
+ *                      types: [QUERY, COLLECTION, PRODUCT]) {
+ *       queries { text styledText }          -> suggestions (text; max 4)
+ *       collections { handle title ... }     -> collections (max 3)
+ *       products { ...ProductCard }          -> products (max 6, toCardData)
+ *     }
+ *   }
+ *
+ * predictiveSearch has no total count: "See all N results" asks search(first: 0) for
+ * totalCount in the same request (see app/actions/search.ts).
  */

@@ -9,6 +9,7 @@ import {
   clearAll,
   serializeListingState,
   setRange,
+  type ListingScope,
   toggleValue,
   type ListingState,
 } from '@/lib/listing/state';
@@ -17,7 +18,8 @@ import {
 const COUNT_DELAY_MS = 150;
 
 type StagedFiltersOptions = {
-  handle: string;
+  /** The collection or search query the counts are for. */
+  scope: ListingScope;
   /** Applied (URL) state, total and groups from the server. */
   applied: ListingState;
   total: number;
@@ -33,7 +35,7 @@ const queryOf = (state: ListingState) => serializeListingState({ ...state, page:
  * caller applies them; meanwhile countProducts() returns the live total (and faceted
  * groups) for the staged state, so "Show N items" is always right.
  */
-export function useStagedFilters({ handle, applied, total, groups, open }: StagedFiltersOptions) {
+export function useStagedFilters({ scope, applied, total, groups, open }: StagedFiltersOptions) {
   const [staged, setStaged] = useState(applied);
   const [live, setLive] = useState<(CountResponse & { query: string }) | null>(null);
 
@@ -50,12 +52,14 @@ export function useStagedFilters({ handle, applied, total, groups, open }: Stage
   const stagedQuery = queryOf(staged);
   const appliedQuery = queryOf(applied);
   const dirty = stagedQuery !== appliedQuery;
+  // Compare scopes by value: a server re-render hands over a new (equal) object.
+  const scopeKey = JSON.stringify(scope);
 
   useEffect(() => {
     if (!open || !dirty) return;
     let cancelled = false;
     const timer = setTimeout(() => {
-      void countProducts(handle, stagedQuery).then((result) => {
+      void countProducts(JSON.parse(scopeKey) as ListingScope, stagedQuery).then((result) => {
         if (!cancelled && result) setLive({ ...result, query: stagedQuery });
       });
     }, COUNT_DELAY_MS);
@@ -63,7 +67,7 @@ export function useStagedFilters({ handle, applied, total, groups, open }: Stage
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [open, dirty, handle, stagedQuery]);
+  }, [open, dirty, scopeKey, stagedQuery]);
 
   const toggle = useCallback(
     (group: FilterGroup['id'], value: string) => setStaged((s) => toggleValue(s, group, value)),

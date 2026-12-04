@@ -34,7 +34,8 @@ src/
                             hidden filter groups, eyebrow, card badge).
     shop/listing-metadata.ts  Shared generateMetadata: canonical without params, noindex at 2+ groups.
     products/[handle]/      Product detail.
-    search/                 Search results (?q=).
+    search/                 Search results (?q=): the listing layout over searchProducts; empty q
+                            shows trending + categories, no matches the no-results state. noindex.
     cart/                   Bag page (reads the cart cookie in <Suspense>, seeds CartProvider) +
                             loading.tsx. The drawer lives in components/layout.
     account/                Account home, login/, orders/[id]/.
@@ -42,9 +43,10 @@ src/
     pages/[handle]/         Content pages listed in INFO_PAGES (about, craft, careers, shipping, returns,
                             size-guide, faq, privacy, terms).
     api/revalidate/         Shopify webhook → revalidateTag (stub, returns 200).
-    actions/                Server actions ('use server') for client components: search.ts (live
-                            search), newsletter.ts (signup stub), listing.ts (loadMoreProducts,
-                            countProducts for the staged count in filter sheets), back-in-stock.ts
+    actions/                Server actions ('use server') for client components: search.ts
+                            (predictiveSearchAction for the overlay), newsletter.ts (signup stub),
+                            listing.ts (loadMoreProducts, countProducts for the staged count in
+                            filter sheets; both take a ListingScope: { collection } | { search }), back-in-stock.ts
                             (requestBackInStock stub, zod-validated), products.ts
                             (getCardsForHandles for recently viewed; validates handles), cart.ts
                             (getCart, addToCart, updateLine, removeLine, applyDiscountCode,
@@ -114,6 +116,12 @@ src/
                             cart-summary (Order Summary, mobile Price details, trust row),
                             discount-code, order-note (debounced 600ms), free-shipping (drawer,
                             card, strip), animated-value, cart-skeleton. See "Cart" below.
+    search/                 search-page (server body of /search), search-field (GET form to
+                            /search?q=, saves recent searches), search-no-results (States board
+                            "Search — no results"; shared with the overlay). The overlay itself is
+                            layout/search-overlay.tsx: combobox with aria-activedescendant over
+                            suggestions, collections and products; recent-searches.ts holds
+                            localStorage "kaushals:recent-searches" (max 6).
     account/                Account and order views. Later prompt.
   hooks/
     use-media-query.ts      SSR-safe matchMedia; useIsMobile / useIsTablet / useIsDesktop.
@@ -135,6 +143,11 @@ src/
                             serialise, toggle/clear helpers, chips; client-safe), url-state.ts
                             (parseListingParams with zod; server only), filters.ts (faceted groups
                             and counts), sort.ts, pagination.ts. Unit tests: *.test.ts (Vitest).
+    search/                 Mock search engine (pure, client-safe): normalize.ts (tokenise, plural
+                            stemming, SYNONYMS), engine.ts (index + scoring: type > title >
+                            attribute, ties by salesRank; completions; highlight segments),
+                            suggestions.ts (no-results pills). The data layer's searchProducts /
+                            predictiveSearch use it; Shopify's search APIs replace it (provider.ts).
     types.ts                Domain types mirroring the Shopify product CSV.
     schemas.ts              Zod schemas for server actions (server-only).
     validation.ts           Client-side form rules (no zod in the browser); keep in sync with schemas.
@@ -235,8 +248,9 @@ components from their own file** (`@/components/common/product-card`). A barrel 
 - Transparent header: a page renders `<TransparentHeader />` (`components/layout/transparent-header`).
   The header reads it with CSS (`:root:has([data-header-transparent])`), so the first paint is right
   and nothing shifts; JS only sets `data-solid` after 80px of scroll. Tab bar hides on
-  `TAB_BAR_HIDDEN_ROUTES` (/products/_, /cart, /shop/_), which render their own action bars.
-  An empty bag brings it back below md with a `[data-show-tab-bar]` marker.
+  `TAB_BAR_HIDDEN_ROUTES` (/products/_, /cart, /shop/_, /search), which render their own action
+  bars. On `TAB_BAR_RESTORABLE_ROUTES` (/cart, /search) a `[data-show-tab-bar]` marker brings
+  it back below md (empty bag; search without results).
 - Own mobile header: a page renders `<OwnMobileHeader />` (`components/layout/own-mobile-header`)
   and its own top bar; below md the site header and announcement bar hide with
   `:root:has([data-own-mobile-header])`. Used by the product page.

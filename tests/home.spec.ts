@@ -68,8 +68,8 @@ test.describe('home', () => {
     await tabBar.getByRole('link', { name: 'Search' }).click();
     const search = page.getByRole('dialog', { name: 'Search' });
     await expect(search).toBeVisible();
-    await search.getByRole('searchbox', { name: 'Search products' }).fill('kurti');
-    await expect(search.getByRole('article').first()).toBeVisible();
+    await search.getByRole('combobox', { name: 'Search products' }).fill('kurti');
+    await expect(search.getByRole('option').first()).toBeVisible();
     await expect(search.getByRole('button', { name: /See all \d+ results/ })).toBeVisible();
   });
 

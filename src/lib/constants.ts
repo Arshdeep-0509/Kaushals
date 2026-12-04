@@ -214,7 +214,13 @@ export const QUICK_CATEGORY_CHIPS: (NavLink & { active?: boolean; sale?: boolean
 /* ------------------------------------------------------------- Route config */
 
 /** Route prefixes that render their own sticky action bar, so the mobile tab bar hides. */
-export const TAB_BAR_HIDDEN_ROUTES: string[] = ['/products/', ROUTES.cart, '/shop'];
+export const TAB_BAR_HIDDEN_ROUTES: string[] = ['/products/', ROUTES.cart, '/shop', ROUTES.search];
+
+/**
+ * Hidden routes whose page can bring the tab bar back with a [data-show-tab-bar] marker:
+ * an empty bag, and /search without results (no Sort | Filter bar there).
+ */
+export const TAB_BAR_RESTORABLE_ROUTES: string[] = [ROUTES.cart, ROUTES.search];
 
 /* ------------------------------------------------------------------ Search */
 

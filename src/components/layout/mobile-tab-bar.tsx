@@ -5,7 +5,13 @@ import { Home, LayoutGrid, Search, ShoppingBag, User, type LucideIcon } from 'lu
 
 import { CartBadge } from '@/components/cart/cart-badge';
 import { useCartCount } from '@/components/cart/cart-provider';
-import { ROUTES, TAB_BAR, TAB_BAR_HIDDEN_ROUTES, type TabBarIcon } from '@/lib/constants';
+import {
+  ROUTES,
+  TAB_BAR,
+  TAB_BAR_HIDDEN_ROUTES,
+  TAB_BAR_RESTORABLE_ROUTES,
+  type TabBarIcon,
+} from '@/lib/constants';
 import { cn } from '@/lib/utils';
 
 import { useUI } from './ui-provider';
@@ -30,15 +36,15 @@ export function isTabBarHidden(pathname: string) {
 }
 
 /**
- * < md: fixed bottom navigation. Hidden on routes with their own sticky action bar; the bag
- * brings it back when it is empty (that page renders a [data-show-tab-bar] marker).
+ * < md: fixed bottom navigation. Hidden on routes with their own sticky action bar; an empty
+ * bag and /search without results bring it back (they render a [data-show-tab-bar] marker).
  */
 export function MobileTabBar({ pathname }: { pathname: string }) {
   const ui = useUI();
   const count = useCartCount();
   const hidden = isTabBarHidden(pathname);
 
-  if (hidden && pathname !== ROUTES.cart) return null;
+  if (hidden && !TAB_BAR_RESTORABLE_ROUTES.includes(pathname)) return null;
 
   return (
     <nav

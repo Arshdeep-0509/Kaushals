@@ -6,11 +6,12 @@ import { useSheetHistory } from '@/hooks/use-sheet-history';
 import { useStagedFilters } from '@/hooks/use-staged-filters';
 import type { FilterGroupId } from '@/lib/listing/facets';
 import type { FilterGroup } from '@/lib/listing/filters';
+import type { ListingScope } from '@/lib/listing/state';
 
 import { useListing } from './listing-provider';
 
 export type FilterSheetSource = {
-  handle: string;
+  scope: ListingScope;
   /** Server total and groups for the applied (URL) state. */
   total: number;
   groups: FilterGroup[];
@@ -24,14 +25,14 @@ export type FilterSheetSource = {
  * other way (X, Esc, overlay, back button) discards them.
  */
 export function useFilterSheet(
-  { handle, total, groups, initialGroup = 'colour' }: FilterSheetSource,
+  { scope, total, groups, initialGroup = 'colour' }: FilterSheetSource,
   /** The button that opens the sheet; focus returns to it on close. */
   triggerRef: RefObject<HTMLButtonElement | null>,
 ) {
   const listing = useListing();
   const [open, setOpen] = useState(false);
   const release = useSheetHistory(open, () => setOpen(false));
-  const staged = useStagedFilters({ handle, applied: listing.state, total, groups, open });
+  const staged = useStagedFilters({ scope, applied: listing.state, total, groups, open });
 
   const close = useCallback(() => {
     release('back');

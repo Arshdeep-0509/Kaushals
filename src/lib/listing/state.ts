@@ -52,6 +52,12 @@ export type ActiveFilterChip = {
 
 export const MAX_PAGE = 100;
 
+/**
+ * What a listing shows: a collection, or the results for a search query. Client listing
+ * controls pass it to the loadMoreProducts / countProducts server actions.
+ */
+export type ListingScope = { collection: string } | { search: string };
+
 /** Every query key the listing owns. Other keys (e.g. `q` on search) are left alone. */
 export const LISTING_PARAMS: readonly string[] = [
   ...MULTI_FACET_IDS.map((id) => FACET_BY_ID[id].param),

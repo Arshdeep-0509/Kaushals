@@ -125,7 +125,7 @@ export async function ListingPage({ handle, searchParams }: ListingPageProps) {
   const { collection, filterGroups } = result;
   const { eyebrow } = collection.listing;
   const source = {
-    handle,
+    scope: { collection: handle },
     total: result.total,
     groups: filterGroups,
     initialGroup: collection.listing.leadFilter ?? 'colour',
@@ -193,7 +193,7 @@ export async function ListingPage({ handle, searchParams }: ListingPageProps) {
         <div className="pt-2 md:pt-0 lg:flex lg:gap-10 lg:pt-6">
           <FilterSidebar groups={filterGroups} className="hidden w-[260px] lg:block xl:w-[280px]" />
           <ListingResults
-            handle={handle}
+            scope={source.scope}
             products={result.products}
             total={result.total}
             pageInfo={result.pageInfo}

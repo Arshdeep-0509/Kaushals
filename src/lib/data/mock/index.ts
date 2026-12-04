@@ -7,11 +7,14 @@ import {
   type ListingItem,
 } from '@/lib/listing/filters';
 import { paginate } from '@/lib/listing/pagination';
+import { FABRICS, OCCASIONS, PRODUCT_TYPES, WORK_TYPES } from '@/lib/listing/facets';
 import { sortItems } from '@/lib/listing/sort';
 import { activeFilterChips } from '@/lib/listing/state';
+import { completeQuery, createSearchIndex, textMatches, type Phrase } from '@/lib/search/engine';
+import { productColours } from '@/lib/design-tokens';
 import type { Collection, Product } from '@/lib/types';
 
-import { ROUTES } from '@/lib/constants';
+import { ROUTES, SEARCH_SUGGESTIONS } from '@/lib/constants';
 
 import { toCardData } from '../mappers';
 import type { DataProvider } from '../provider';
@@ -77,21 +80,47 @@ function childrenOf(handle: string): MockCollection[] {
 
 const publicList = (list: MockCollection[]): Collection[] => list.map(publicCollection);
 
-function searchHaystack(p: MockProduct) {
-  return [
-    p.title,
-    p.handle.replace(/-/g, ' '),
-    p.productType,
-    ...p.tags.map((t) => t.replace(/-/g, ' ')),
-    ...p.swatches.map((s) => s.name),
-    p.meta.fabric,
-    p.meta.workType,
-    p.meta.occasion,
-  ]
-    .filter(Boolean)
-    .join(' ')
-    .toLowerCase();
-}
+/* ---------------------------------------------------------------------- Search */
+
+/**
+ * Searchable fields. Mock titles are placeholders ("[Product name]"), so the handle's words
+ * ("kurti ivory chanderi") stand in for a real title.
+ */
+const searchIndex = createSearchIndex(
+  items,
+  ({ source: p }) => ({
+    title: `${p.title} ${p.handle.replace(/-d+$/, '').replace(/-/g, ' ')}`,
+    productType: p.productType,
+    attributes: [
+      ...p.tags,
+      ...p.swatches.map((s) => s.name),
+      p.meta.fabric ?? '',
+      p.meta.occasion ?? '',
+      p.meta.workType ?? '',
+    ],
+  }),
+  (item) => item.salesRank,
+);
+
+/**
+ * Completion candidates: the curated SEARCH_SUGGESTIONS plus "<attribute> <type>" phrases
+ * from the catalogue vocabulary, each with how many products it finds. Phrases that find
+ * nothing are dropped, so a suggestion never leads to an empty page.
+ */
+const phrases: Phrase[] = (() => {
+  const types = PRODUCT_TYPES.map((t) => t.toLowerCase());
+  const attributes = [...Object.keys(productColours), ...FABRICS, ...OCCASIONS, ...WORK_TYPES];
+  const texts = [
+    ...SEARCH_SUGGESTIONS,
+    ...types,
+    ...types.flatMap((type) => attributes.map((a) => `${a.toLowerCase()} ${type}`)),
+  ];
+  return [...new Set(texts)]
+    .map((text) => ({ text, count: searchIndex.search(text).length }))
+    .filter((phrase) => phrase.count > 0);
+})();
+
+const PREDICTIVE = { suggestions: 4, collections: 3, products: 6 } as const;
 
 export const mockProvider: DataProvider = {
   async getHomeContent() {
@@ -214,14 +243,53 @@ export const mockProvider: DataProvider = {
     return mockProducts.map((p) => p.handle);
   },
 
-  async searchProducts(query) {
-    const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
-    if (terms.length === 0) return [];
-    return mockProducts
-      .filter((p) => {
-        const haystack = searchHaystack(p);
-        return terms.every((term) => haystack.includes(term));
-      })
-      .map(toCardData);
+  async searchProducts(query, state, options = {}) {
+    const matches = searchIndex.search(query);
+    const context: FilterContext = { includeCategory: true };
+    const applied = { ...effectiveState(matches, state, context), sub: null };
+    const filterGroups = buildFilterGroups(matches, applied, context);
+    const filtered = applyFilters(matches, applied);
+    // "Recommended" on search means relevance: keep the engine's order.
+    const sorted = applied.sort === 'recommended' ? filtered : sortItems(filtered, applied.sort);
+    const page = paginate(sorted, {
+      first: options.first,
+      after: options.after,
+      page: applied.page,
+    });
+
+    return {
+      query,
+      matchCount: matches.length,
+      products: page.items.map((item) => item.card),
+      total: sorted.length,
+      filterGroups,
+      appliedChips: activeFilterChips(applied, filterGroups),
+      state: applied,
+      pageInfo: page.pageInfo,
+      suggestion: sorted.length === 0 ? bestRemoval(matches, applied, filterGroups) : null,
+    };
+  },
+
+  async predictiveSearch(query) {
+    const matches = searchIndex.search(query);
+    const matching = new Set(matches.map((item) => item.source.handle));
+    const countIn = (c: MockCollection) =>
+      mockProducts.filter((p) => matching.has(p.handle) && c.match(p)).length;
+
+    // Collections named like the query first, then curated ones holding the most matches.
+    const named = mockCollections.filter((c) => c.kind !== 'root' && textMatches(query, c.title));
+    const curated = mockCollections
+      .filter((c) => c.kind === 'curated' && !named.includes(c))
+      .map((c) => ({ c, count: countIn(c) }))
+      .filter(({ count }) => count > 0)
+      .sort((a, b) => b.count - a.count)
+      .map(({ c }) => c);
+
+    return {
+      query,
+      suggestions: completeQuery(query, phrases, PREDICTIVE.suggestions),
+      collections: publicList([...named, ...curated].slice(0, PREDICTIVE.collections)),
+      products: matches.slice(0, PREDICTIVE.products).map((item) => item.card),
+    };
   },
 };

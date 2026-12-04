@@ -211,6 +211,31 @@ export type CollectionResult = {
   suggestion: { chip: ActiveFilterChip; total: number } | null;
 };
 
+/**
+ * The /search results page: a listing (filters, sort, pages) over the products matching
+ * `query`. Shopify: `search(query:, types: [PRODUCT], productFilters:, sortKey:)`.
+ */
+export type SearchResult = Omit<CollectionResult, 'collection' | 'maxDiscountPercent'> & {
+  /** The query as searched (trimmed). */
+  query: string;
+  /** Matches before filters. 0 = "no results"; total 0 with matches = filters hide them. */
+  matchCount: number;
+};
+
+/**
+ * The search overlay's as-you-type results. Shopify: `predictiveSearch(query:, limit:,
+ * types: [QUERY, COLLECTION, PRODUCT])` -> queries / collections / products.
+ */
+export type PredictiveSearchResult = {
+  query: string;
+  /** Query completions, max 4 (Shopify `queries[].text`). */
+  suggestions: string[];
+  /** Max 3. */
+  collections: Collection[];
+  /** Max 6, best first. */
+  products: ProductCardData[];
+};
+
 /** Sub-category chips for a collection page. */
 export type CollectionNeighbours = {
   current: Collection;

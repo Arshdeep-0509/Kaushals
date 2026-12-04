@@ -11,7 +11,12 @@ import { Stagger, StaggerItem } from '@/components/motion/stagger';
 import { Button } from '@/components/ui/button';
 import type { FilterGroup } from '@/lib/listing/filters';
 import { PAGE_SIZE } from '@/lib/listing/pagination';
-import { activeFilterCount, serializeListingState, setPage } from '@/lib/listing/state';
+import {
+  activeFilterCount,
+  serializeListingState,
+  setPage,
+  type ListingScope,
+} from '@/lib/listing/state';
 import type { CollectionResult, PageInfo, ProductCardData } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
@@ -20,7 +25,8 @@ import { CollectionEmpty, NoMatches } from './listing-empty';
 import { useListing } from './listing-provider';
 
 type ListingResultsProps = {
-  handle: string;
+  /** The collection or search query being listed ("load more" fetches from it). */
+  scope: ListingScope;
   products: ProductCardData[];
   total: number;
   pageInfo: PageInfo;
@@ -54,7 +60,7 @@ const CARD_SIZES =
  * same products (the server renders pages 1..N for that URL).
  */
 export function ListingResults({
-  handle,
+  scope,
   products,
   total,
   pageInfo,
@@ -89,7 +95,7 @@ export function ListingResults({
     const cursor = info.endCursor;
     const query = serializeListingState({ ...listing.state, page: 1 });
     startLoading(async () => {
-      const next = await loadMoreProducts(handle, query, cursor);
+      const next = await loadMoreProducts(scope, query, cursor);
       startLoading(() => {
         setAppended({
           base: products,
@@ -123,6 +129,9 @@ export function ListingResults({
           <div className="h-full w-2/5 animate-progress bg-gold motion-reduce:w-full motion-reduce:animate-none" />
         ) : null}
       </div>
+
+      {/* Card titles are h3: keep the outline whole where the sidebar (and its h2) is hidden. */}
+      <h2 className="sr-only">{title} products</h2>
 
       <AppliedChips groups={filterGroups} fallbackFocus={regionRef} />
 

@@ -1,29 +1,59 @@
 'use server';
 
-import { SEARCH_MIN_CHARS } from '@/lib/constants';
-import { getCollection, searchProducts } from '@/lib/data';
+import { ROUTES, SEARCH_MIN_CHARS } from '@/lib/constants';
+import { getCollection, predictiveSearch, SEARCH_MAX_LENGTH, searchProducts } from '@/lib/data';
 import type { ProductCardData } from '@/lib/types';
 
-export type SearchResponse = {
+export type PredictiveResponse = {
   query: string;
-  /** First `limit` matches. */
+  /** Query completions, max 4. */
+  suggestions: string[];
+  /** Max 3, already resolved to links (the overlay needs nothing else). */
+  collections: { title: string; href: string }[];
+  /** Max 6, best first. */
   products: ProductCardData[];
-  /** Total matches, for "See all N results". */
+  /** All matches, for "See all N results" (predictiveSearch has no count). */
   total: number;
-  /** Bestsellers shown in the no-results state. Empty when there are results. */
+  /** Bestsellers for the no-results state; empty when there are results. */
   popular: ProductCardData[];
 };
 
-/** Live search for the search overlay. Server action so the data layer stays server-only. */
-export async function searchAction(rawQuery: string, limit = 8): Promise<SearchResponse> {
-  const query = rawQuery.trim().slice(0, 100);
-  if (query.length < SEARCH_MIN_CHARS) return { query, products: [], total: 0, popular: [] };
+const empty = (query: string): PredictiveResponse => ({
+  query,
+  suggestions: [],
+  collections: [],
+  products: [],
+  total: 0,
+  popular: [],
+});
 
-  const results = await searchProducts(query);
+/**
+ * As-you-type results for the search overlay. Server action so the data layer stays on the
+ * server. Shopify: one request with predictiveSearch plus search(first: 0) { totalCount }.
+ */
+export async function predictiveSearchAction(rawQuery: string): Promise<PredictiveResponse> {
+  if (typeof rawQuery !== 'string') return empty('');
+  const query = rawQuery.trim().slice(0, SEARCH_MAX_LENGTH);
+  if (query.length < SEARCH_MIN_CHARS) return empty(query);
+
+  const [predictive, counted] = await Promise.all([
+    predictiveSearch(query),
+    searchProducts(query, undefined, { first: 1 }),
+  ]);
   const popular =
-    results.length === 0
+    counted.matchCount === 0
       ? ((await getCollection('bestsellers', undefined, { first: 4 }))?.products ?? [])
       : [];
 
-  return { query, products: results.slice(0, limit), total: results.length, popular };
+  return {
+    query,
+    suggestions: predictive.suggestions,
+    collections: predictive.collections.map((c) => ({
+      title: c.title,
+      href: c.handle === 'all' ? ROUTES.shop : ROUTES.collection(c.handle),
+    })),
+    products: predictive.products,
+    total: counted.matchCount,
+    popular,
+  };
 }
