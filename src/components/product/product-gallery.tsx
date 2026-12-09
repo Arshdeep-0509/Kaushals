@@ -2,10 +2,9 @@
 
 import * as React from 'react';
 import dynamic from 'next/dynamic';
-import { Heart } from 'lucide-react';
 
 import { ImagePlaceholder } from '@/components/common/image-placeholder';
-import { notify } from '@/components/ui/notify';
+import { WishlistButton } from '@/components/wishlist/wishlist-button';
 import type { Image } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
@@ -118,14 +117,12 @@ export function ProductGallery({ className }: { className?: string }) {
           {badge}
         </span>
       ) : null}
-      <button
-        type="button"
-        aria-label="Add to wishlist"
-        onClick={() => notify('Wishlist coming soon')}
-        className="absolute top-1.5 right-1.5 grid size-11 cursor-pointer place-items-center rounded-full bg-ivory/90 text-brown md:hidden"
-      >
-        <Heart className="size-5" strokeWidth={1.4} aria-hidden />
-      </button>
+      <WishlistButton
+        handle={product.handle}
+        surface="circle"
+        options={{ colour }}
+        className="absolute top-1.5 right-1.5 md:hidden"
+      />
       {images.length > 1 ? (
         <>
           <div

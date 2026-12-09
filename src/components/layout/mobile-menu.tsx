@@ -1,9 +1,11 @@
 'use client';
 
+import * as React from 'react';
 import Link from 'next/link';
 import {
   ChevronRight,
   CircleHelp,
+  Heart,
   MessageCircle,
   Search,
   ShoppingBag,
@@ -27,6 +29,8 @@ import {
 import { Sheet, SheetClose, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL, MEGA_MENU, ROUTES, WHATSAPP_URL } from '@/lib/constants';
 
+import { useWishlist } from '@/lib/wishlist/wishlist-provider';
+
 import { useUI } from './ui-provider';
 
 const SERVICE_LINKS: { label: string; href: string; icon: LucideIcon; external?: boolean }[] = [
@@ -43,6 +47,7 @@ const pill =
 export function MobileMenu({ open }: { open: boolean }) {
   const ui = useUI();
   const count = useCartCount();
+  const wishlistCount = useWishlist().count;
   const [categories, featured, occasions] = MEGA_MENU.columns;
 
   return (
@@ -131,16 +136,27 @@ export function MobileMenu({ open }: { open: boolean }) {
         </Stagger>
 
         <nav aria-label="Account and help" className="flex flex-col px-5 py-4 text-[15px]">
-          {SERVICE_LINKS.map(({ label, href, icon: Icon, external }) => (
-            <Link
-              key={label}
-              href={href}
-              {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-              className="flex min-h-12 items-center gap-3.5 text-brown"
-            >
-              <Icon className="size-5" strokeWidth={1.4} aria-hidden />
-              {label}
-            </Link>
+          {SERVICE_LINKS.map(({ label, href, icon: Icon, external }, index) => (
+            <React.Fragment key={label}>
+              <Link
+                href={href}
+                {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                className="flex min-h-12 items-center gap-3.5 text-brown"
+              >
+                <Icon className="size-5" strokeWidth={1.4} aria-hidden />
+                {label}
+              </Link>
+              {/* Under the account link: the wishlist (not in the tab bar). */}
+              {index === 0 ? (
+                <Link
+                  href={ROUTES.wishlist}
+                  className="flex min-h-12 items-center gap-3.5 text-brown"
+                >
+                  <Heart className="size-5" strokeWidth={1.4} aria-hidden />
+                  Wishlist ({wishlistCount})
+                </Link>
+              ) : null}
+            </React.Fragment>
           ))}
         </nav>
 

@@ -24,6 +24,18 @@ export const backInStockSchema = z.object({
 
 export type BackInStockInput = z.infer<typeof backInStockSchema>;
 
+/** A wishlist sent from the browser (account sync). Mirrors lib/wishlist/store.ts. */
+export const wishlistSchema = z
+  .array(
+    z.object({
+      handle: backInStockSchema.shape.handle,
+      variantId: z.optional(z.string().check(z.maxLength(200))),
+      colour: z.optional(z.string().check(z.maxLength(60))),
+      addedAt: z.iso.datetime(),
+    }),
+  )
+  .check(z.maxLength(100));
+
 /* Checkout preview (mock order). Mirrors the client rules in lib/validation.ts. */
 const required = (message: string) =>
   z.string().check(z.trim(), z.minLength(1, message), z.maxLength(120));

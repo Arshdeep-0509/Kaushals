@@ -3,9 +3,9 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Heart } from 'lucide-react';
 
 import { notify } from '@/components/ui/notify';
+import { WishlistButton } from '@/components/wishlist/wishlist-button';
 import { useCart } from '@/components/cart/cart-provider';
 import { useUI } from '@/components/layout/ui-provider';
 import { useIsMobile, useMediaQuery } from '@/hooks/use-media-query';
@@ -160,15 +160,11 @@ export function ProductCard({
           className="pointer-events-none absolute top-3 left-3 z-[2]"
         />
 
-        <button
-          type="button"
-          aria-label="Add to wishlist"
-          aria-describedby={nameId}
-          onClick={() => notify('Wishlist coming soon')}
-          className="absolute top-1 right-1 z-[2] inline-flex size-11 cursor-pointer items-center justify-center text-brown transition-colors duration-(--duration-fast) hover:text-ink"
-        >
-          <Heart className="size-5 fill-ivory" strokeWidth={1.4} aria-hidden />
-        </button>
+        <WishlistButton
+          handle={product.handle}
+          describedBy={nameId}
+          className="absolute top-1 right-1 z-[2]"
+        />
 
         {showQuickAdd && canHover && product.sizes.length > 0 ? (
           <div

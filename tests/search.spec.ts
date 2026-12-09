@@ -155,7 +155,9 @@ test.describe('search overlay', () => {
       'href',
       '/shop/new-arrivals',
     );
-    await expect(page.getByRole('heading', { name: 'Popular right now' })).toBeVisible();
+    await expect(
+      page.locator('main').getByRole('heading', { name: 'Popular right now' }),
+    ).toBeVisible();
     if (info.project.name === 'mobile') {
       // No Sort | Filter bar here, so the tab bar is back.
       await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();

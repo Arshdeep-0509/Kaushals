@@ -12,7 +12,7 @@ import { sortItems } from '@/lib/listing/sort';
 import { activeFilterChips } from '@/lib/listing/state';
 import { completeQuery, createSearchIndex, textMatches, type Phrase } from '@/lib/search/engine';
 import { productColours } from '@/lib/design-tokens';
-import type { Collection, Product } from '@/lib/types';
+import type { Collection, Product, WishlistItem } from '@/lib/types';
 
 import { ROUTES, SEARCH_SUGGESTIONS } from '@/lib/constants';
 
@@ -121,6 +121,12 @@ const phrases: Phrase[] = (() => {
 })();
 
 const PREDICTIVE = { suggestions: 4, collections: 3, products: 6 } as const;
+
+/**
+ * The mock customer's saved wishlist (the one mock account; in memory, so it resets when the
+ * server restarts). Shopify keeps it in the customer metafield custom.wishlist.
+ */
+let accountWishlist: WishlistItem[] = [];
 
 export const mockProvider: DataProvider = {
   async getHomeContent() {
@@ -268,6 +274,16 @@ export const mockProvider: DataProvider = {
       pageInfo: page.pageInfo,
       suggestion: sorted.length === 0 ? bestRemoval(matches, applied, filterGroups) : null,
     };
+  },
+
+  async loadWishlist() {
+    return accountWishlist;
+  },
+
+  async syncWishlist(items) {
+    // Only products that exist, like the metafield of handles would hold.
+    accountWishlist = items.filter((item) => itemsByHandle.has(item.handle));
+    return accountWishlist;
   },
 
   async predictiveSearch(query) {

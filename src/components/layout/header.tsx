@@ -4,14 +4,15 @@ import * as React from 'react';
 import Link from 'next/link';
 import { ChevronDown, Heart, Menu, Search, ShoppingBag, User } from 'lucide-react';
 
-import { notify } from '@/components/ui/notify';
 import { CartBadge } from '@/components/cart/cart-badge';
 import { useCartCount } from '@/components/cart/cart-provider';
 import { Wordmark } from '@/components/common/wordmark';
+import { WishlistBadge } from '@/components/wishlist/wishlist-badge';
 import { useIsMobile } from '@/hooks/use-media-query';
 import { useScrollDirection } from '@/hooks/use-scroll-direction';
 import { MAIN_NAV, ROUTES } from '@/lib/constants';
 import { cn } from '@/lib/utils';
+import { useWishlist } from '@/lib/wishlist/wishlist-provider';
 
 import { MEGA_MENU_ID, MegaMenuPanel, useMegaMenu } from './mega-menu';
 import { useUI } from './ui-provider';
@@ -45,6 +46,10 @@ export function Header({ pathname = null }: HeaderProps) {
   const solid = y > SOLID_AFTER || overlayOpen;
   const hidden = direction === 'down' && y > HIDE_AFTER && !overlayOpen;
   const bagLabel = `Bag, ${count} ${count === 1 ? 'item' : 'items'}`;
+  const wishlistCount = useWishlist().count;
+  const wishlistLabel = wishlistCount
+    ? `Wishlist, ${wishlistCount} ${wishlistCount === 1 ? 'item' : 'items'}`
+    : 'Wishlist';
 
   return (
     <div
@@ -146,14 +151,14 @@ export function Header({ pathname = null }: HeaderProps) {
             >
               <User className="size-[22px]" strokeWidth={1.4} aria-hidden />
             </Link>
-            <button
-              type="button"
-              aria-label="Wishlist"
-              onClick={() => notify('Wishlist coming soon')}
-              className={cn(iconButton, 'hidden lg:grid')}
+            <Link
+              href={ROUTES.wishlist}
+              aria-label={wishlistLabel}
+              className={cn(iconButton, 'hidden text-current lg:grid')}
             >
               <Heart className="size-[22px]" strokeWidth={1.4} aria-hidden />
-            </button>
+              <WishlistBadge className="top-1.5 right-1" />
+            </Link>
             <Link
               href={ROUTES.cart}
               aria-label={bagLabel}

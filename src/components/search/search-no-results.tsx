@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import Link from 'next/link';
 import { SearchX } from 'lucide-react';
 
@@ -54,6 +55,8 @@ export function SearchNoResults({
   titleAs?: 'h1' | 'h2';
   className?: string;
 }) {
+  // Unique: the overlay's copy and the page's can be on screen together while it closes.
+  const popularId = useId();
   return (
     <div className={cn('flex flex-col gap-8', className)}>
       <div className="flex flex-col items-center gap-2.5 text-center md:gap-3 lg:items-start lg:text-left">
@@ -75,8 +78,8 @@ export function SearchNoResults({
         </ul>
       </div>
       {popular.length ? (
-        <section aria-labelledby="search-popular" className="flex flex-col gap-3.5">
-          <h2 id="search-popular" className={searchSectionHeading}>
+        <section aria-labelledby={popularId} className="flex flex-col gap-3.5">
+          <h2 id={popularId} className={searchSectionHeading}>
             Popular right now
           </h2>
           <PopularGrid products={popular} />

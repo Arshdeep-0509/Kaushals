@@ -10,6 +10,7 @@ export const ROUTES = {
   search: '/search',
   searchFor: (query: string) => `/search?q=${encodeURIComponent(query)}`,
   cart: '/cart',
+  wishlist: '/wishlist',
   checkout: '/checkout',
   thankYou: '/checkout/thank-you',
   account: '/account',

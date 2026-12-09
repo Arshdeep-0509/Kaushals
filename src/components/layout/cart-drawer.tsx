@@ -10,6 +10,7 @@ import { useCheckout } from '@/components/cart/use-checkout';
 import { ImagePlaceholder } from '@/components/common/image-placeholder';
 import { PriceTag } from '@/components/common/price-tag';
 import { Button } from '@/components/ui/button';
+import { useMoveToWishlist } from '@/components/wishlist/use-move-to-wishlist';
 import {
   Sheet,
   SheetClose,
@@ -30,8 +31,18 @@ const COLLAPSE_MS = 300;
 /** How long "Removed … Undo" stays. */
 const UNDO_MS = 8000;
 
-function CartLineRow({ line, onRemoved }: { line: CartLine; onRemoved: (line: CartLine) => void }) {
+/** A line that just left the bag, with how to bring it back. */
+type Departed = { line: CartLine; moved: boolean; undo: () => void };
+
+function CartLineRow({
+  line,
+  onDeparted,
+}: {
+  line: CartLine;
+  onDeparted: (departed: Departed) => void;
+}) {
   const cart = useCart();
+  const moveToWishlist = useMoveToWishlist();
   const { merchandise: item } = line;
   const [leaving, setLeaving] = React.useState(false);
   const href = ROUTES.product(item.productHandle);
@@ -39,17 +50,31 @@ function CartLineRow({ line, onRemoved }: { line: CartLine; onRemoved: (line: Ca
   const stepper =
     'grid size-9 cursor-pointer place-items-center text-brown transition-colors hover:bg-sand disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent';
 
-  const remove = () => {
+  /** Collapses the row, then runs `leave` (which takes the line out of the bag). */
+  const collapse = (leave: () => void) => {
     setLeaving(true);
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.setTimeout(
-      () => {
-        void cart.removeLine(line.id);
-        onRemoved(line);
-      },
-      reduced ? 0 : COLLAPSE_MS,
-    );
+    window.setTimeout(leave, reduced ? 0 : COLLAPSE_MS);
   };
+
+  const remove = () =>
+    collapse(() => {
+      void cart.removeLine(line.id);
+      const { variantId, ...preview } = line.merchandise;
+      onDeparted({
+        line,
+        moved: false,
+        undo: () => void cart.addToCart(variantId, line.quantity, preview),
+      });
+    });
+
+  const move = () =>
+    collapse(() => {
+      void moveToWishlist(line).then((undo) => {
+        if (undo) onDeparted({ line, moved: true, undo });
+        else setLeaving(false); // the bag could not change: show the row again
+      });
+    });
 
   return (
     // Height to 0 via grid rows (the one allowed height animation: a user-driven collapse).
@@ -90,7 +115,7 @@ function CartLineRow({ line, onRemoved }: { line: CartLine; onRemoved: (line: Ca
             ) : line.quantity >= item.quantityAvailable ? (
               <p className="text-xs text-sale">Only {item.quantityAvailable} left</p>
             ) : null}
-            <div className="mt-auto flex items-center justify-between pt-1">
+            <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 pt-1">
               <div
                 className="flex items-center border border-line"
                 role="group"
@@ -118,14 +143,24 @@ function CartLineRow({ line, onRemoved }: { line: CartLine; onRemoved: (line: Ca
                   <Plus className="size-4" strokeWidth={1.4} aria-hidden />
                 </button>
               </div>
-              <button
-                type="button"
-                onClick={remove}
-                disabled={leaving}
-                className="min-h-11 cursor-pointer px-1 text-xs tracking-[0.14em] text-brown-soft uppercase underline underline-offset-4 hover:text-brown"
-              >
-                Remove<span className="sr-only"> {item.title}</span>
-              </button>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={move}
+                  disabled={leaving}
+                  className="min-h-11 cursor-pointer px-1 text-xs tracking-[0.14em] text-brown-soft uppercase underline underline-offset-4 hover:text-brown"
+                >
+                  Move to wishlist<span className="sr-only"> {item.title}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={remove}
+                  disabled={leaving}
+                  className="min-h-11 cursor-pointer px-1 text-xs tracking-[0.14em] text-brown-soft uppercase underline underline-offset-4 hover:text-brown"
+                >
+                  Remove<span className="sr-only"> {item.title}</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -137,7 +172,7 @@ function CartLineRow({ line, onRemoved }: { line: CartLine; onRemoved: (line: Ca
 /** md+: right drawer, white, min(440px, 100vw). Mobile uses the /cart page instead. */
 export function CartDrawer() {
   const ui = useUI();
-  const { cart, count, addToCart, isUpdating } = useCart();
+  const { cart, count, isUpdating } = useCart();
   const open = ui.isOpen('cart');
   const listRef = React.useRef<HTMLUListElement>(null);
   const undoRef = React.useRef<HTMLButtonElement>(null);
@@ -146,7 +181,7 @@ export function CartDrawer() {
 
   // Undo lives in the drawer, not a toast: the modal drawer makes everything outside it
   // inert, so a toast's button could not be reached or clicked while the drawer is open.
-  const [removed, setRemoved] = React.useState<CartLine | null>(null);
+  const [removed, setRemoved] = React.useState<Departed | null>(null);
   React.useEffect(() => {
     if (!removed) return;
     undoRef.current?.focus();
@@ -156,8 +191,7 @@ export function CartDrawer() {
 
   const undo = () => {
     if (!removed) return;
-    const { variantId, ...preview } = removed.merchandise;
-    void addToCart(variantId, removed.quantity, preview);
+    removed.undo();
     setRemoved(null);
   };
 
@@ -191,8 +225,8 @@ export function CartDrawer() {
             className="flex shrink-0 items-center justify-between gap-3 border-b border-gold-soft bg-sand/60 py-2 pr-4 pl-7 text-[13px] text-brown"
           >
             <span className="min-w-0 truncate">
-              Removed {removed.merchandise.title} · {removed.merchandise.colour} ·{' '}
-              {removed.merchandise.size}
+              {removed.moved ? 'Moved to wishlist' : 'Removed'} {removed.line.merchandise.title} ·{' '}
+              {removed.line.merchandise.colour} · {removed.line.merchandise.size}
             </span>
             <button
               ref={undoRef}
@@ -234,7 +268,7 @@ export function CartDrawer() {
                   key={line.id}
                   line={line}
                   // The row (and its focused button) is going: focus moves to Undo.
-                  onRemoved={setRemoved}
+                  onDeparted={setRemoved}
                 />
               ))}
             </ul>

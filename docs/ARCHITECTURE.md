@@ -55,7 +55,7 @@ src/
   components/
     ui/                     shadcn primitives, restyled to the brand. Keep shadcn file names.
     providers.tsx           Client providers mounted once: LazyMotion (async features), UIProvider,
-                            CartProvider, LazyToaster (Sonner mounts on the first notify()).
+                            CartProvider, WishlistProvider, LazyToaster (Sonner mounts on the first notify()).
     common/                 Shared building blocks: ImagePlaceholder, SectionHeading, Ornament, Container,
                             PriceTag, ColorDots, ProductCard, Wordmark.
     layout/                 Site chrome: AnnouncementBar, Header, MegaMenu, MobileMenu, TabletMenu,
@@ -122,6 +122,10 @@ src/
                             layout/search-overlay.tsx: combobox with aria-activedescendant over
                             suggestions, collections and products; recent-searches.ts holds
                             localStorage "kaushals:recent-searches" (max 6).
+    wishlist/               wishlist-button (the heart everywhere: overlay 44px / outline square;
+                            aria-pressed, pop on save, "Saved to wishlist · View" / "Removed ·
+                            Undo" toasts), wishlist-badge (header / bag top bar count),
+                            use-move-to-wishlist (bag page and drawer).
     account/                Account and order views. Later prompt.
   hooks/
     use-media-query.ts      SSR-safe matchMedia; useIsMobile / useIsTablet / useIsDesktop.
@@ -148,6 +152,14 @@ src/
                             attribute, ties by salesRank; completions; highlight segments),
                             suggestions.ts (no-results pills). The data layer's searchProducts /
                             predictiveSearch use it; Shopify's search APIs replace it (provider.ts).
+    wishlist/               store.ts (pure: WishlistItem, toggle/add/remove/restore, max 100 newest
+                            first, mergeWishlists for sign-in) + wishlist-provider.tsx (client
+                            context on localStorage "kaushals:wishlist" via useSyncExternalStore:
+                            empty server snapshot, so hearts render unfilled until mounted; the
+                            storage event syncs tabs; moveToBag; mergeWithAccount for sign-in).
+                            Account sync: loadWishlist / syncWishlist in lib/data (mock: in
+                            memory; Shopify: customer metafield custom.wishlist) via
+                            app/actions/wishlist.ts, which also has getWishlistCards(handles).
     types.ts                Domain types mirroring the Shopify product CSV.
     schemas.ts              Zod schemas for server actions (server-only).
     validation.ts           Client-side form rules (no zod in the browser); keep in sync with schemas.

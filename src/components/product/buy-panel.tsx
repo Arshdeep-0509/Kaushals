@@ -2,13 +2,14 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { Check, Heart, ShoppingBag, X } from 'lucide-react';
+import { Check, ShoppingBag, X } from 'lucide-react';
 
 import { useCart } from '@/components/cart/cart-provider';
 import { useUI } from '@/components/layout/ui-provider';
 import { Button } from '@/components/ui/button';
 import { notify } from '@/components/ui/notify';
 import { Sheet, SheetClose, SheetContent, SheetTitle } from '@/components/ui/sheet';
+import { WishlistButton } from '@/components/wishlist/wishlist-button';
 import { useIsMobile } from '@/hooks/use-media-query';
 import { ROUTES } from '@/lib/constants';
 import type { SizeChart } from '@/lib/types';
@@ -130,7 +131,8 @@ export function BuyPanel({
     }
   };
 
-  const wishlist = () => notify('Wishlist coming soon');
+  // Saved with the colour (and size, once picked) the shopper is looking at.
+  const wishlistOptions = { colour, variantId: size ? variant?.id : undefined };
 
   return (
     <div className="flex flex-col gap-5 lg:gap-[22px]">
@@ -229,14 +231,7 @@ export function BuyPanel({
                 'Add to bag'
               )}
             </Button>
-            <Button
-              variant="outline"
-              onClick={wishlist}
-              aria-label="Add to wishlist"
-              className="size-[54px] shrink-0 p-0 lg:size-14"
-            >
-              <Heart className="size-5" strokeWidth={1.4} aria-hidden />
-            </Button>
+            <WishlistButton handle={product.handle} variant="outline" options={wishlistOptions} />
           </div>
         )}
       </div>
@@ -293,7 +288,14 @@ export function BuyPanel({
         }
         added={added}
         onBuy={() => (variantSoldOut && size ? setPending(size) : addToBag())}
-        onWishlist={wishlist}
+        wishlist={
+          <WishlistButton
+            handle={product.handle}
+            variant="outline"
+            size="sm"
+            options={wishlistOptions}
+          />
+        }
       />
     </div>
   );
@@ -308,13 +310,14 @@ function StickyBuyBar({
   label,
   added,
   onBuy,
-  onWishlist,
+  wishlist,
 }: {
   actionsRef: React.RefObject<HTMLDivElement | null>;
   label: string;
   added: boolean;
   onBuy: () => void;
-  onWishlist: () => void;
+  /** The wishlist heart (shares state with the panel's). */
+  wishlist: React.ReactNode;
 }) {
   const [actionsVisible, setActionsVisible] = React.useState(true);
   const [footerVisible, setFooterVisible] = React.useState(false);
@@ -346,14 +349,7 @@ function StickyBuyBar({
         shown ? 'translate-y-0' : 'translate-y-full',
       )}
     >
-      <Button
-        variant="outline"
-        onClick={onWishlist}
-        aria-label="Add to wishlist"
-        className="size-[52px] shrink-0 p-0"
-      >
-        <Heart className="size-5" strokeWidth={1.4} aria-hidden />
-      </Button>
+      {wishlist}
       <Button
         onClick={onBuy}
         className={cn(

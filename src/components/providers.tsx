@@ -6,6 +6,7 @@ import { LazyMotion } from 'motion/react';
 import { CartProvider } from '@/components/cart/cart-provider';
 import { UIProvider } from '@/components/layout/ui-provider';
 import { LazyToaster } from '@/components/ui/lazy-toaster';
+import { WishlistProvider } from '@/lib/wishlist/wishlist-provider';
 
 /**
  * App-wide client providers. Mounted once in the root layout.
@@ -26,8 +27,10 @@ export function Providers({
     <LazyMotion features={loadMotionFeatures} strict>
       <UIProvider>
         <CartProvider checkoutPreview={checkoutPreview}>
-          {children}
-          <LazyToaster />
+          <WishlistProvider>
+            {children}
+            <LazyToaster />
+          </WishlistProvider>
         </CartProvider>
       </UIProvider>
     </LazyMotion>

@@ -11,6 +11,7 @@ import type {
   ProductType,
   SearchResult,
   SizeChart,
+  WishlistItem,
   VariantLookup,
 } from '@/lib/types';
 
@@ -44,6 +45,10 @@ export type DataProvider = {
   ): Promise<SearchResult>;
   /** As-you-type results for the search overlay. */
   predictiveSearch(query: string): Promise<PredictiveSearchResult>;
+  /** The signed-in customer's saved wishlist (empty when none). */
+  loadWishlist(): Promise<WishlistItem[]>;
+  /** Replaces the signed-in customer's saved wishlist; returns what was stored. */
+  syncWishlist(items: WishlistItem[]): Promise<WishlistItem[]>;
 };
 
 export { PAGE_SIZE as DEFAULT_PAGE_SIZE } from '@/lib/listing/pagination';
@@ -126,4 +131,19 @@ export { PAGE_SIZE as DEFAULT_PAGE_SIZE } from '@/lib/listing/pagination';
  *
  * predictiveSearch has no total count: "See all N results" asks search(first: 0) for
  * totalCount in the same request (see app/actions/search.ts).
+ */
+
+/*
+ * loadWishlist / syncWishlist -> Shopify customer metafield `custom.wishlist`
+ *
+ * TODO(shopify): the metafield is a JSON list of product handles, newest first:
+ *   ["kurti-ivory-chanderi-01", "saree-gold-silk-09"]
+ * - loadWishlist: Customer Account API
+ *     query { customer { metafield(namespace: "custom", key: "wishlist") { value } } }
+ *   then map each handle to { handle, addedAt } (addedAt descending by position, so the
+ *   sign-in merge keeps the order). Colour/variant are device-only details.
+ * - syncWishlist: Customer Account API `metafieldsSet` with
+ *     { ownerId: customer.id, namespace: "custom", key: "wishlist", type: "json",
+ *       value: JSON.stringify(items.map((i) => i.handle)) }
+ * Both need the customer's access token (Prompt 24 sign-in); they are never cached.
  */

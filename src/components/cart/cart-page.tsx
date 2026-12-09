@@ -29,6 +29,8 @@ import {
 import { DiscountCodeForm } from './discount-code';
 import { FreeShippingProgress } from './free-shipping';
 import { OrderNote } from './order-note';
+import { WishlistBadge } from '@/components/wishlist/wishlist-badge';
+import { useMoveToWishlist } from '@/components/wishlist/use-move-to-wishlist';
 
 const CARD_SIZES = '(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw';
 
@@ -51,14 +53,14 @@ function BagTopBar({ count }: { count: number }) {
           ({count})<span className="sr-only"> {count === 1 ? 'item' : 'items'}</span>
         </span>
       </h1>
-      <button
-        type="button"
+      <Link
+        href={ROUTES.wishlist}
         aria-label="Wishlist"
-        onClick={() => notify('Wishlist coming soon')}
-        className="grid size-11 cursor-pointer place-items-center text-brown"
+        className="relative grid size-11 cursor-pointer place-items-center text-brown"
       >
         <Heart className="size-5" strokeWidth={1.4} aria-hidden />
-      </button>
+        <WishlistBadge className="top-1.5 right-0.5" />
+      </Link>
     </div>
   );
 }
@@ -135,6 +137,17 @@ export function CartPage({
       });
     });
 
+  const moveToWishlist = useMoveToWishlist();
+  const moveLine = (line: CartLine) =>
+    track(line.id, async () => {
+      const undo = await moveToWishlist(line);
+      if (!undo) return;
+      notify('Moved to wishlist', {
+        description: `${line.merchandise.title} · ${line.merchandise.colour}`,
+        action: { label: 'Undo', onClick: undo },
+      });
+    });
+
   const inBag = new Set(current.lines.map((l) => l.merchandise.productHandle));
   const suggestions = recommendations.filter((c) => !inBag.has(c.handle));
   const count = current.totalQuantity;
@@ -185,7 +198,7 @@ export function CartPage({
                     void track(line.id, () => cart.updateLine(line.id, line.quantity, variantId))
                   }
                   onRemove={() => void remove(line)}
-                  onWishlist={() => notify('Wishlist coming soon')}
+                  onWishlist={() => void moveLine(line)}
                 />
               ))}
             </div>

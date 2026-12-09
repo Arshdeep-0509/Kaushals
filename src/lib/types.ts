@@ -9,6 +9,7 @@ import type { SortKey } from '@/lib/listing/sort';
 import type { ActiveFilterChip, ListingState } from '@/lib/listing/state';
 
 export type { ActiveFilterChip, FilterGroup, ListingState };
+export type { WishlistItem } from '@/lib/wishlist/store';
 
 export type CurrencyCode = 'INR';
 

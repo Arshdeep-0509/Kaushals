@@ -1,13 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { ChevronRight, X } from 'lucide-react';
+import { ChevronRight, Heart, X } from 'lucide-react';
 
 import { ImagePlaceholder } from '@/components/common/image-placeholder';
 import { Wordmark } from '@/components/common/wordmark';
 import { Sheet, SheetClose, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL, MEGA_MENU, ROUTES } from '@/lib/constants';
 import { cn } from '@/lib/utils';
+import { useWishlist } from '@/lib/wishlist/wishlist-provider';
 
 import { useUI } from './ui-provider';
 
@@ -16,6 +17,7 @@ const heading = 'mb-1.5 text-xs font-medium tracking-[0.22em] text-brown-soft up
 /** md–lg: 440px left drawer. */
 export function TabletMenu({ open }: { open: boolean }) {
   const ui = useUI();
+  const wishlistCount = useWishlist().count;
   const [categories, featured, occasions] = MEGA_MENU.columns;
   const tile = MEGA_MENU.tiles[0];
 
@@ -92,6 +94,10 @@ export function TabletMenu({ open }: { open: boolean }) {
         <div className="mt-auto flex flex-col border-t border-gold-soft px-7 pt-4 pb-7 text-[15px]">
           <Link href={ROUTES.account} className="flex min-h-11 items-center text-brown">
             Sign in / My account
+          </Link>
+          <Link href={ROUTES.wishlist} className="flex min-h-11 items-center gap-3 text-brown">
+            <Heart className="size-5" strokeWidth={1.4} aria-hidden />
+            Wishlist ({wishlistCount})
           </Link>
           <Link href={ROUTES.page('faq')} className="flex min-h-11 items-center text-brown">
             Help &amp; FAQ
