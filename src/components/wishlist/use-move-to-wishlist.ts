@@ -21,7 +21,12 @@ export function useMoveToWishlist() {
       const handle = line.merchandise.productHandle;
       const before = wishlist.items.find((item) => item.handle === handle) ?? null;
 
-      wishlist.add(handle, { variantId, colour: line.merchandise.colour });
+      wishlist.add(handle, {
+        variantId,
+        colour: line.merchandise.colour,
+        price: line.merchandise.price.amount,
+        available: line.merchandise.available,
+      });
       const result = await cart.removeLine(line.id);
       const revert = () => {
         if (before) wishlist.restore(before);

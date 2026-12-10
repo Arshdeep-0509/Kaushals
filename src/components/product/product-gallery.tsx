@@ -30,7 +30,7 @@ const viewName = (image: Image, index: number) =>
  * returns the carousel to the first image. The first image is the page's LCP (preloaded).
  */
 export function ProductGallery({ className }: { className?: string }) {
-  const { product, colour, images } = useProduct();
+  const { product, colour, images, priceVariant } = useProduct();
   const [zoom, setZoom] = React.useState<{ open: boolean; index: number } | null>(null);
   const [active, setActive] = React.useState(0);
   const scroller = React.useRef<HTMLUListElement>(null);
@@ -120,7 +120,11 @@ export function ProductGallery({ className }: { className?: string }) {
       <WishlistButton
         handle={product.handle}
         surface="circle"
-        options={{ colour }}
+        options={{
+          colour,
+          price: priceVariant?.price.amount,
+          available: product.variants.some((v) => v.available),
+        }}
         className="absolute top-1.5 right-1.5 md:hidden"
       />
       {images.length > 1 ? (

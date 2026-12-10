@@ -45,6 +45,12 @@ export type DataProvider = {
   ): Promise<SearchResult>;
   /** As-you-type results for the search overlay. */
   predictiveSearch(query: string): Promise<PredictiveSearchResult>;
+  /**
+   * Pieces for "You May Also Like" under the wishlist: same types and occasions as the
+   * saved handles, best sellers first, never one of them. Shopify: productRecommendations
+   * (intent: RELATED) for the newest few saved products, merged and de-duplicated.
+   */
+  getRecommendationsFor(handles: string[], limit: number): Promise<ProductCardData[]>;
   /** The signed-in customer's saved wishlist (empty when none). */
   loadWishlist(): Promise<WishlistItem[]>;
   /** Replaces the signed-in customer's saved wishlist; returns what was stored. */

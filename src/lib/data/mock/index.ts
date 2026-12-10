@@ -276,6 +276,30 @@ export const mockProvider: DataProvider = {
     };
   },
 
+  async getRecommendationsFor(handles, limit) {
+    const saved = handles.flatMap((h) => {
+      const item = itemsByHandle.get(h);
+      return item ? [item.source] : [];
+    });
+    if (saved.length === 0) return [];
+    const types = new Set(saved.map((p) => p.productType));
+    const occasions = new Set(saved.flatMap(occasionsOf));
+    const exclude = new Set(handles);
+    return items
+      .filter((item) => !exclude.has(item.source.handle))
+      .map((item) => ({
+        item,
+        // Same type counts most, then each shared occasion.
+        score:
+          (types.has(item.source.productType) ? 2 : 0) +
+          occasionsOf(item.source).filter((o) => occasions.has(o)).length,
+      }))
+      .filter(({ score }) => score > 0)
+      .sort((a, b) => b.score - a.score || a.item.salesRank - b.item.salesRank)
+      .slice(0, limit)
+      .map(({ item }) => item.card);
+  },
+
   async loadWishlist() {
     return accountWishlist;
   },

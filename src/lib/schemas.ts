@@ -31,6 +31,8 @@ export const wishlistSchema = z
       handle: backInStockSchema.shape.handle,
       variantId: z.optional(z.string().check(z.maxLength(200))),
       colour: z.optional(z.string().check(z.maxLength(60))),
+      priceAtAdd: z.optional(z.number().check(z.nonnegative())),
+      availableAtAdd: z.optional(z.boolean()),
       addedAt: z.iso.datetime(),
     }),
   )

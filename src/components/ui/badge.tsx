@@ -12,6 +12,7 @@ const badgeVariants = cva(
         new: 'bg-ivory text-brown',
         sale: 'bg-sale text-ivory',
         soldout: 'bg-brown text-ivory',
+        success: 'bg-success text-ivory',
         outline: 'border-brown bg-transparent text-brown',
       },
     },

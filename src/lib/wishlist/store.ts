@@ -11,11 +11,20 @@ export type WishlistItem = {
   variantId?: string;
   /** The colour the shopper saved, when known. */
   colour?: string;
+  /** Price (whole rupees) when saved: a lower price now shows "Price drop". */
+  priceAtAdd?: number;
+  /** False when it was sold out when saved: available now shows "Back in stock". */
+  availableAtAdd?: boolean;
   /** ISO timestamp. */
   addedAt: string;
 };
 
-export type WishlistOptions = { variantId?: string; colour?: string };
+export type WishlistOptions = {
+  variantId?: string;
+  colour?: string;
+  price?: number;
+  available?: boolean;
+};
 
 export const WISHLIST_KEY = 'kaushals:wishlist';
 export const WISHLIST_MAX = 100;
@@ -40,7 +49,9 @@ function isItem(value: unknown): value is WishlistItem {
     typeof v.addedAt === 'string' &&
     !Number.isNaN(Date.parse(v.addedAt)) &&
     (v.variantId === undefined || typeof v.variantId === 'string') &&
-    (v.colour === undefined || typeof v.colour === 'string')
+    (v.colour === undefined || typeof v.colour === 'string') &&
+    (v.priceAtAdd === undefined || (typeof v.priceAtAdd === 'number' && v.priceAtAdd >= 0)) &&
+    (v.availableAtAdd === undefined || typeof v.availableAtAdd === 'boolean')
   );
 }
 
@@ -51,12 +62,16 @@ export function parseWishlist(raw: string | null): WishlistItem[] {
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
     return normalise(
-      parsed.filter(isItem).map(({ handle, variantId, colour, addedAt }) => ({
-        handle,
-        addedAt,
-        ...(variantId && { variantId }),
-        ...(colour && { colour }),
-      })),
+      parsed
+        .filter(isItem)
+        .map(({ handle, variantId, colour, priceAtAdd, availableAtAdd, addedAt }) => ({
+          handle,
+          addedAt,
+          ...(variantId && { variantId }),
+          ...(colour && { colour }),
+          ...(priceAtAdd !== undefined && { priceAtAdd }),
+          ...(availableAtAdd !== undefined && { availableAtAdd }),
+        })),
     );
   } catch {
     return [];
@@ -78,6 +93,8 @@ export function addItem(
     addedAt: now.toISOString(),
     ...(options.variantId && { variantId: options.variantId }),
     ...(options.colour && { colour: options.colour }),
+    ...(options.price !== undefined && { priceAtAdd: options.price }),
+    ...(options.available !== undefined && { availableAtAdd: options.available }),
   };
   // The newest MAX: saving the 101st drops the oldest.
   return normalise([item, ...items.filter((i) => i.handle !== handle)]);

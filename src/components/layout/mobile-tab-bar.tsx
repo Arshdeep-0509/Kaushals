@@ -84,6 +84,9 @@ export function MobileTabBar({ pathname }: { pathname: string }) {
               active
                 ? 'border-gold font-medium text-brown'
                 : 'border-transparent text-brown-soft hover:text-brown',
+              // A page reached from Account (e.g. /wishlist?from=account) keeps Account current.
+              item.href === ROUTES.account &&
+                '[:root:has([data-tab-active=account])_&]:border-gold [:root:has([data-tab-active=account])_&]:font-medium [:root:has([data-tab-active=account])_&]:text-brown',
             )}
           >
             <Icon className="size-[22px]" strokeWidth={1.4} aria-hidden />

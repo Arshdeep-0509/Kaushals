@@ -14,7 +14,7 @@ export default function AccountPage() {
       <ul className="mt-8 grid max-w-[720px] gap-4 sm:grid-cols-2">
         <li>
           <Link
-            href={ROUTES.wishlist}
+            href={`${ROUTES.wishlist}?from=account`}
             className="flex min-h-20 items-center gap-4 border border-line bg-white px-5 py-4 text-brown transition-colors duration-(--duration-fast) ease-luxe hover:border-brown"
           >
             <Heart className="size-5 text-gold-deep" strokeWidth={1.4} aria-hidden />

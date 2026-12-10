@@ -135,6 +135,16 @@ export type ProductCardData = Pick<Product, 'handle' | 'title' | 'productType' |
   sizes: SizeAvailability[];
 };
 
+/** A saved product as the wishlist page needs it: its card plus every variant. */
+export type WishlistProduct = {
+  card: ProductCardData;
+  /** For the size picker, the saved colour's photo and price, and sold-out checks. */
+  variants: Pick<
+    Variant,
+    'id' | 'size' | 'colour' | 'available' | 'quantityAvailable' | 'price' | 'compareAtPrice' | 'image'
+  >[];
+};
+
 export type SizeAvailability = {
   size: string;
   available: boolean;

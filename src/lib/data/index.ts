@@ -166,6 +166,17 @@ export async function predictiveSearch(query: string): Promise<PredictiveSearchR
   return provider().predictiveSearch(cleanQuery(query));
 }
 
+/** "You May Also Like" under the wishlist (types and occasions of the saved pieces). */
+export async function getRecommendationsFor(
+  handles: string[],
+  limit = 8,
+): Promise<ProductCardData[]> {
+  'use cache';
+  cacheLife('hours');
+  cacheTag(CACHE_TAGS.products);
+  return provider().getRecommendationsFor(handles, limit);
+}
+
 /*
  * Account wishlist. Per customer, so never cached. Called from server actions only once a
  * customer is signed in (Prompt 24); the browser's list lives in localStorage until then.

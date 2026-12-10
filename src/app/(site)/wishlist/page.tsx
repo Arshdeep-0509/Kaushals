@@ -1,24 +1,41 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { Suspense } from 'react';
 
-import { ROUTES } from '@/lib/constants';
+import { WishlistPage } from '@/components/wishlist/wishlist-page';
+import { WishlistSkeleton } from '@/components/wishlist/wishlist-skeleton';
+import { getCollection } from '@/lib/data';
 
 export const metadata: Metadata = {
   title: 'Wishlist',
   robots: { index: false, follow: true },
 };
 
-/** Stub: Prompt 23 builds the wishlist page (cards from getWishlistCards). */
-export default function WishlistPage() {
+const HANDLE = /^[a-z0-9-]{1,120}$/;
+
+/** ?items=h1,h2 (a shared list): well-formed handles only, at most 100. */
+function sharedHandles(raw: string | string[] | undefined): string[] | null {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  if (value === undefined) return null;
+  return [...new Set(value.split(',').filter((h) => HANDLE.test(h)))].slice(0, 100);
+}
+
+async function WishlistBody({ searchParams }: Pick<PageProps<'/wishlist'>, 'searchParams'>) {
+  const params = await searchParams;
+  const bestsellers = (await getCollection('bestsellers', undefined, { first: 4 }))?.products ?? [];
   return (
-    <div className="container-site section-y">
-      <h1 className="text-h1">Wishlist</h1>
-      <p className="mt-3 text-body text-brown-soft">
-        Your saved pieces will appear here.{' '}
-        <Link href={ROUTES.shop} className="text-brown underline underline-offset-4">
-          Continue shopping
-        </Link>
-      </p>
-    </div>
+    <>
+      {/* Reached from Account: the mobile tab bar marks Account as the current section. */}
+      {params.from === 'account' ? <span hidden data-tab-active="account" /> : null}
+      <WishlistPage bestsellers={bestsellers} shared={sharedHandles(params.items)} />
+    </>
+  );
+}
+
+/** The wishlist (localStorage, rendered on the client) or a shared, read-only list. */
+export default function Wishlist({ searchParams }: PageProps<'/wishlist'>) {
+  return (
+    <Suspense fallback={<WishlistSkeleton />}>
+      <WishlistBody searchParams={searchParams} />
+    </Suspense>
   );
 }

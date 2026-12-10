@@ -132,7 +132,12 @@ export function BuyPanel({
   };
 
   // Saved with the colour (and size, once picked) the shopper is looking at.
-  const wishlistOptions = { colour, variantId: size ? variant?.id : undefined };
+  const wishlistOptions = {
+    colour,
+    variantId: size ? variant?.id : undefined,
+    price: priceVariant?.price.amount,
+    available: variant ? variant.available : product.variants.some((v) => v.available),
+  };
 
   return (
     <div className="flex flex-col gap-5 lg:gap-[22px]">

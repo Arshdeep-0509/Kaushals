@@ -163,6 +163,10 @@ export function ProductCard({
         <WishlistButton
           handle={product.handle}
           describedBy={nameId}
+          options={{
+            price: product.price.amount,
+            available: product.sizes.some((s) => s.available),
+          }}
           className="absolute top-1 right-1 z-[2]"
         />
 
