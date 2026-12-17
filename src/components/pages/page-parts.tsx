@@ -4,7 +4,8 @@ import { ChevronDown, MessageCircle } from 'lucide-react';
 import { ItalicTitle } from '@/components/common/italic-title';
 import { Ornament } from '@/components/common/ornament';
 import { Button } from '@/components/ui/button';
-import { ROUTES, SUPPORT_EMAIL, SUPPORT_EMAIL_HREF, WHATSAPP_URL } from '@/lib/constants';
+import { CONTACT, ROUTES } from '@/lib/constants';
+import { CONTACT_LINKS } from '@/lib/contact';
 import type { TocEntry } from '@/lib/pages/content';
 import { cn } from '@/lib/utils';
 
@@ -13,15 +14,17 @@ import { cn } from '@/lib/utils';
 /** Headings that "On this page" jumps to: clear of the sticky header, plus some air. */
 export const anchorOffset = 'scroll-mt-21 md:scroll-mt-27';
 
-/** White band: eyebrow, title with an italic part, ornament. */
+/** White band: eyebrow, title with an italic part, then an ornament or one line of text. */
 export function PageHero({
   eyebrow,
   title,
   italic,
+  intro,
 }: {
   eyebrow: string;
   title: string;
   italic?: string;
+  intro?: string;
 }) {
   return (
     <div className="border-b border-gold-soft bg-white">
@@ -30,7 +33,11 @@ export function PageHero({
         <h1 className="font-display text-[32px] leading-[1.15] text-brown md:text-[42px] lg:text-[clamp(34px,3.8vw,52px)]">
           <ItalicTitle title={title} italic={italic} />
         </h1>
-        <Ornament />
+        {intro ? (
+          <p className="text-sm text-brown-soft md:text-[15px] lg:text-base">{intro}</p>
+        ) : (
+          <Ornament />
+        )}
       </div>
     </div>
   );
@@ -49,8 +56,11 @@ export function QuestionCallout() {
           Still have a question?
         </h2>
         <p className="text-sm text-brown-soft">
-          We reply within [X] hours
-          <span className="max-lg:hidden"> · {SUPPORT_EMAIL} · [WhatsApp number]</span>
+          We reply within {CONTACT.replyTime}
+          <span className="max-lg:hidden">
+            {' '}
+            · {CONTACT.email} · {CONTACT.whatsapp}
+          </span>
         </p>
       </div>
       <Button asChild className={cn(action, 'hidden shrink-0 px-7 md:inline-flex')}>
@@ -58,13 +68,13 @@ export function QuestionCallout() {
       </Button>
       <div className="flex flex-col gap-3 md:hidden">
         <Button asChild size="full" className={action}>
-          <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
+          <a href={CONTACT_LINKS.whatsapp} target="_blank" rel="noopener noreferrer">
             <MessageCircle className="size-[18px]" strokeWidth={1.4} aria-hidden />
             Chat on WhatsApp
           </a>
         </Button>
         <Button asChild size="full" variant="outline" className={action}>
-          <a href={SUPPORT_EMAIL_HREF}>Email us</a>
+          <a href={CONTACT_LINKS.email}>Email us</a>
         </Button>
       </div>
     </section>

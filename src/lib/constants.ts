@@ -183,16 +183,24 @@ export const INSTAGRAM_URL = INSTAGRAM_CONFIGURED
   ? `https://instagram.com/${INSTAGRAM_HANDLE.replace(/^@/, '')}`
   : '#';
 
-/** Placeholder until the business number is confirmed: https://wa.me/<countrycode><number> */
-export const WHATSAPP_URL = 'https://wa.me/';
-
-/** Placeholder until the support address is confirmed. */
-export const SUPPORT_EMAIL: string = '[email]';
-
-/** "Email us" opens a mail once the address is real; until then, the contact page. */
-export const SUPPORT_EMAIL_HREF = SUPPORT_EMAIL.includes('@')
-  ? `mailto:${SUPPORT_EMAIL}`
-  : ROUTES.contact;
+/**
+ * How to reach the shop. Replace each [bracketed] value with the real one: every link,
+ * the contact page and its structured data follow (see lib/contact.ts). Phone numbers need
+ * the country code; openingHours for search engines want "Mo-Sa 10:00-19:00".
+ */
+export const CONTACT = {
+  whatsapp: '[+91 00000 00000]',
+  phone: '[+91 00000 00000]',
+  email: '[hello@yourdomain]',
+  hours: '[Mon–Sat, 10am–7pm IST]',
+  replyTime: '[X] hours',
+  studio: {
+    line1: '[Studio address line]',
+    line2: '[City, State PIN]',
+    /** A Google Maps link for "Get directions". */
+    mapsUrl: '#',
+  },
+};
 
 export const SITE_NAME = "Kaushal's";
 

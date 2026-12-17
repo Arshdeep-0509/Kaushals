@@ -2,6 +2,14 @@ import 'server-only';
 
 import * as z from 'zod/mini';
 
+import {
+  BUDGET_RANGES,
+  CONTACT_MESSAGES,
+  MESSAGE_MAX,
+  MESSAGE_MIN,
+  ORDER_NUMBER,
+  todayInIndia,
+} from '@/lib/contact';
 import { INDIAN_STATES } from '@/lib/india';
 
 /*
@@ -78,6 +86,44 @@ export const profileSchema = z.partial(
     whatsappUpdates: z.boolean(),
   }),
 );
+
+/** Contact form. Mirrors components/pages/contact-form.tsx. */
+export const contactSchema = z
+  .object({
+    name: required(CONTACT_MESSAGES.name),
+    email: newsletterSchema.shape.email,
+    phone: z.union([z.literal(''), mobile], 'Enter a 10-digit mobile number.'),
+    orderNumber: z.union(
+      [z.literal(''), z.string().check(z.trim(), z.regex(ORDER_NUMBER))],
+      CONTACT_MESSAGES.order,
+    ),
+    topic: z.enum(['order', 'returns', 'sizing', 'bridal', 'other']),
+    message: z
+      .string()
+      .check(
+        z.trim(),
+        z.minLength(MESSAGE_MIN, CONTACT_MESSAGES.message),
+        z.maxLength(MESSAGE_MAX, CONTACT_MESSAGES.messageLong),
+      ),
+    bridal: z.optional(
+      z.object({
+        eventDate: z.union(
+          [z.literal(''), z.iso.date().check(z.refine((date) => date >= todayInIndia()))],
+          CONTACT_MESSAGES.date,
+        ),
+        budget: z.union([z.literal(''), z.enum(BUDGET_RANGES)], 'Choose a budget range.'),
+        method: z.enum(['whatsapp', 'call', 'email']),
+      }),
+    ),
+    trap: z.string().check(z.maxLength(500)),
+    elapsed: z.number(),
+  })
+  .check(
+    z.refine((v) => !v.bridal || v.bridal.method === 'email' || v.phone.trim() !== '', {
+      path: ['phone'],
+      error: CONTACT_MESSAGES.phoneNeeded,
+    }),
+  );
 
 export const checkoutSchema = z.object({
   contact: z.string().check(

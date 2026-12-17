@@ -27,7 +27,8 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import { Sheet, SheetClose, SheetContent, SheetTitle } from '@/components/ui/sheet';
-import { INSTAGRAM_HANDLE, INSTAGRAM_URL, MEGA_MENU, ROUTES, WHATSAPP_URL } from '@/lib/constants';
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL, MEGA_MENU, ROUTES } from '@/lib/constants';
+import { CONTACT_LINKS } from '@/lib/contact';
 
 import { loginHref } from '@/lib/auth/next-path';
 import { useSession } from '@/lib/auth/session-provider';
@@ -39,7 +40,7 @@ const SERVICE_LINKS: { label: string; href: string; icon: LucideIcon; external?:
   { label: 'Sign in / My account', href: ROUTES.account, icon: User },
   { label: 'Track my order', href: ROUTES.account, icon: Truck },
   { label: 'Help & FAQ', href: ROUTES.page('faq'), icon: CircleHelp },
-  { label: 'Chat on WhatsApp', href: WHATSAPP_URL, icon: MessageCircle, external: true },
+  { label: 'Chat on WhatsApp', href: CONTACT_LINKS.whatsapp, icon: MessageCircle, external: true },
 ];
 
 const pill =

@@ -8,16 +8,16 @@ import {
   PAYMENT_METHODS,
   ROUTES,
   SOCIAL_LINKS,
-  WHATSAPP_URL,
   type SocialNetwork,
 } from '@/lib/constants';
+import { CONTACT_LINKS } from '@/lib/contact';
 
 import { NewsletterForm } from './newsletter-form';
 import { SocialIcon } from './social-icon';
 
 const MOBILE_SOCIALS: { network: SocialNetwork; label: string; href: string }[] = [
   ...SOCIAL_LINKS.filter((s) => s.network !== 'youtube'),
-  { network: 'whatsapp', label: 'WhatsApp us', href: WHATSAPP_URL },
+  { network: 'whatsapp', label: 'WhatsApp us', href: CONTACT_LINKS.whatsapp },
 ];
 
 /** < md footer: centred brand, newsletter, accordion link groups. */

@@ -45,7 +45,7 @@ src/
                             around the overview, orders/, addresses/ and profile/. orders/[id]/
                             sits beside it with its own frame (OrderFrame). All have loading.tsx
                             and error.tsx (retry).
-    pages/contact/          Contact form page.
+    pages/contact/          Contact options, form and studio (static shell; the form streams in).
     pages/[handle]/         Content pages listed in INFO_PAGES (about, craft, careers, shipping, returns,
                             size-guide, faq, privacy, terms), all prerendered. See "Content pages".
     api/revalidate/         Shopify webhook → revalidateTag (stub, returns 200).
@@ -143,7 +143,8 @@ src/
     pages/                  content-page (picks the template: default, faq, about, size-guide;
                             HelpLayout), blocks (one component per content block), page-parts
                             (PageHero, QuestionCallout, "On this page"), help-nav (sidebar / pills),
-                            faq-list (live search), size-tables, rich-text (classes for page HTML).
+                            faq-list (live search), size-tables, rich-text (classes for page HTML),
+                            contact-options (cards, StudioCard), contact-form.
     account/                account-nav (sidebar / tabs, SignOutLink), overview (mobile tiles and
                             md+ summary cards), orders-list (md+ table, mobile cards with filter
                             pills, load more), order-card, status-pill, wishlist-summary,
@@ -348,8 +349,13 @@ components from their own file** (`@/components/common/product-card`). A barrel 
   `anchorOffset`, so they land below the sticky header.
 - **Shopify:** policies are `page.body` (one richtext block). FAQ groups, image + text, stats,
   quotes and size tables come from metaobjects in a `custom.blocks` page metafield.
-- Placeholders to fill in `constants.ts`: SUPPORT_EMAIL ("Email us" opens the contact page
-  until it is real) and WHATSAPP_URL.
+- **Contact details** live once, in `CONTACT` (`constants.ts`). Every WhatsApp, phone and email
+  link and the store's JSON-LD derive from it in `lib/contact.ts`; [bracketed] values are
+  placeholders and are left out of the JSON-LD. The map needs `NEXT_PUBLIC_MAPS_EMBED_URL`.
+- **Contact form** (`/pages/contact`, `app/actions/contact.ts`): prefilled from `?order=`,
+  `?topic=` (order, returns, sizing, bridal, other) and the signed-in customer. Mock: nothing is
+  delivered. With USE_MOCK_DATA=false the action refuses until a real delivery is written, so no
+  message is lost behind a thank-you. Spam: a honeypot field and a 3-second minimum.
 
 ## Site chrome rules
 

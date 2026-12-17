@@ -24,6 +24,10 @@ const envSchema = z
     NEXT_PUBLIC_SITE_URL: optionalString
       .transform((value) => value ?? 'http://localhost:3000')
       .pipe(z.url()),
+    /** Google Maps "Embed a map" URL for the contact page; a placeholder shows without it. */
+    NEXT_PUBLIC_MAPS_EMBED_URL: optionalString.pipe(
+      z.url({ protocol: /^https$/, error: 'Use an https:// URL.' }).optional(),
+    ),
     NEXT_PUBLIC_INSTAGRAM_HANDLE: optionalString.transform((value) => value ?? '[instaid]'),
     /** Defaults to true, so a missing flag never breaks local development. */
     USE_MOCK_DATA: booleanFlag,
@@ -74,6 +78,7 @@ const parsed = envSchema.safeParse({
   SHOPIFY_REVALIDATION_SECRET: process.env.SHOPIFY_REVALIDATION_SECRET,
   SESSION_SECRET: process.env.SESSION_SECRET,
   NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+  NEXT_PUBLIC_MAPS_EMBED_URL: process.env.NEXT_PUBLIC_MAPS_EMBED_URL,
   NEXT_PUBLIC_INSTAGRAM_HANDLE: process.env.NEXT_PUBLIC_INSTAGRAM_HANDLE,
   USE_MOCK_DATA: process.env.USE_MOCK_DATA,
 });
