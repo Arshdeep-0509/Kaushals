@@ -21,6 +21,9 @@ export type Address = {
   country: 'India';
 };
 
+/** What the address form sends (Shopify: CustomerAddressInput). */
+export type AddressInput = Omit<Address, 'id' | 'country'>;
+
 export type Customer = {
   id: string;
   firstName: string;
@@ -28,9 +31,16 @@ export type Customer = {
   email: string;
   phone: string;
   acceptsMarketing: boolean;
+  /** Order updates on WhatsApp. Shopify: a customer metafield. */
+  whatsappUpdates: boolean;
   addresses: Address[];
   defaultAddressId: string | null;
 };
+
+/** Any of the customer's own details (Shopify: CustomerUpdateInput). Email is the sign-in. */
+export type ProfileInput = Partial<
+  Pick<Customer, 'firstName' | 'lastName' | 'phone' | 'acceptsMarketing' | 'whatsappUpdates'>
+>;
 
 export type FulfillmentStatus =
   'Processing' | 'Packed' | 'Shipped' | 'Delivered' | 'Cancelled' | 'Returned';

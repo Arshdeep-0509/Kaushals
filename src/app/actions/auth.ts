@@ -4,6 +4,7 @@ import { codeStore } from '@/lib/auth/codes';
 import { mockCustomer } from '@/lib/auth/customer';
 import { endSession, getSession, startSession } from '@/lib/auth/server';
 import { CODE_LENGTH, type Session } from '@/lib/auth/types';
+import { customerForSignIn } from '@/lib/data';
 import { env } from '@/lib/env';
 import { newsletterSchema } from '@/lib/schemas';
 
@@ -82,7 +83,10 @@ export async function verifyCode(email: string, code: string): Promise<VerifyCod
         needsNewCode: true,
       };
     case 'ok': {
-      const session = mockCustomer(address);
+      // The name may have been changed in the profile since the last sign-in.
+      const found = mockCustomer(address);
+      const customer = await customerForSignIn(found);
+      const session = { ...found, firstName: customer?.firstName ?? found.firstName };
       await startSession(session);
       return { ok: true, session };
     }

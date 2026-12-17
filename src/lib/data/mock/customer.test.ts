@@ -123,6 +123,60 @@ describe('mock orders', () => {
   });
 });
 
+describe('account changes', () => {
+  const input = {
+    firstName: 'Meera',
+    lastName: 'Iyer',
+    phone: '9876543210',
+    zip: '600001',
+    address1: '7 Beach Road',
+    address2: '',
+    landmark: '',
+    city: 'Chennai',
+    state: 'Tamil Nadu',
+  };
+
+  it('adds, edits, sets default and deletes an address, for that customer only', async () => {
+    const meera = context('meera.changes@example.com');
+    const added = await mockProvider.createAddress(meera, input, false);
+    expect(added.addresses).toHaveLength(3);
+    expect(added.defaultAddressId).toBe('address-home');
+    const { id } = added.addresses[2]!;
+
+    const edited = await mockProvider.updateAddress(meera, id, { ...input, city: 'Madurai' }, true);
+    expect(edited).toMatchObject({ defaultAddressId: id });
+    expect(edited?.addresses[2]).toMatchObject({ id, city: 'Madurai', country: 'India' });
+
+    // Deleting the default promotes the first one left.
+    const deleted = await mockProvider.deleteAddress(meera, id);
+    expect(deleted?.defaultAddressId).toBe('address-home');
+    expect(await mockProvider.deleteAddress(meera, id)).toBeNull();
+    expect(await mockProvider.setDefaultAddress(meera, id)).toBeNull();
+    expect(await mockProvider.updateAddress(meera, id, input, false)).toBeNull();
+
+    const other = await mockProvider.getCustomer(context('other.changes@example.com'));
+    expect(other?.addresses).toHaveLength(2);
+  });
+
+  it('makes the first address the default', async () => {
+    const fresh = context('new.changes@example.com');
+    const customer = await mockProvider.createAddress(fresh, input, false);
+    expect(customer.defaultAddressId).toBe(customer.addresses[0]!.id);
+  });
+
+  it('updates only the given details', async () => {
+    const riya = context('riya.changes@example.com');
+    await mockProvider.updateCustomer(riya, { whatsappUpdates: true });
+    const customer = await mockProvider.updateCustomer(riya, { firstName: 'Riyaa' });
+    expect(customer).toMatchObject({
+      firstName: 'Riyaa',
+      lastName: 'Sharma',
+      whatsappUpdates: true,
+      acceptsMarketing: false,
+    });
+  });
+});
+
 describe('order formatting', () => {
   it('uses the day in India', () => {
     expect(formatDate('2026-12-17T20:00:00.000Z')).toBe('18 Dec 2026');

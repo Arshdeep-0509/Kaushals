@@ -30,11 +30,12 @@ function isActive(href: string, pathname: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function isTabBarHidden(pathname: string) {
-  return TAB_BAR_HIDDEN_ROUTES.some(
+const matches = (routes: string[], pathname: string) =>
+  routes.some(
     (route) => pathname === route || pathname.startsWith(route.endsWith('/') ? route : `${route}/`),
   );
-}
+
+export const isTabBarHidden = (pathname: string) => matches(TAB_BAR_HIDDEN_ROUTES, pathname);
 
 /**
  * < md: fixed bottom navigation. Hidden on routes with their own sticky action bar; an empty
@@ -46,7 +47,7 @@ export function MobileTabBar({ pathname }: { pathname: string }) {
   const { session } = useSession();
   const hidden = isTabBarHidden(pathname);
 
-  if (hidden && !TAB_BAR_RESTORABLE_ROUTES.includes(pathname)) return null;
+  if (hidden && !matches(TAB_BAR_RESTORABLE_ROUTES, pathname)) return null;
 
   return (
     <nav

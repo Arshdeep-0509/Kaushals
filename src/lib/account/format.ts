@@ -15,6 +15,25 @@ const dateFormat = new Intl.DateTimeFormat('en-GB', {
 /** "17 Dec 2026" (India time). "Sept" becomes "Sep", like every other month. */
 export const formatDate = (iso: string) => dateFormat.format(new Date(iso)).replace('Sept', 'Sep');
 
+const dayFormat = new Intl.DateTimeFormat('en-GB', {
+  day: '2-digit',
+  month: 'short',
+  timeZone: 'Asia/Kolkata',
+});
+const timeFormat = new Intl.DateTimeFormat('en-GB', {
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
+  timeZone: 'Asia/Kolkata',
+});
+
+/** "17 Dec" */
+export const formatDay = (iso: string) => dayFormat.format(new Date(iso)).replace('Sept', 'Sep');
+
+/** "17 Dec, 14:05" */
+export const formatDayTime = (iso: string) =>
+  `${formatDay(iso)}, ${timeFormat.format(new Date(iso))}`;
+
 export const itemsLabel = (count: number) => `${count} ${count === 1 ? 'item' : 'items'}`;
 
 /** "17 Dec 2026 · 2 items · ₹ 8,490" */

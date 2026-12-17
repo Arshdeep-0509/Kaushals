@@ -87,6 +87,8 @@ test.describe('account', () => {
     await expect(page).toHaveURL(/\/account\/orders\/mock-1048$/);
     await expect(page.getByRole('heading', { name: 'Order #1048' })).toBeVisible();
 
+    await page.getByRole('link', { name: 'All orders' }).filter({ visible: true }).click();
+    await expect(page).toHaveURL(/\/account\/orders$/);
     if (mobile) await page.getByRole('link', { name: 'My account' }).click();
     await main(page).getByRole('button', { name: 'Sign out' }).click();
     await expect(page).toHaveURL(/:\d+\/$/);
@@ -148,7 +150,7 @@ test.describe('account', () => {
     await page.getByLabel('PIN code').fill('560001');
     await expect(page.getByLabel('City')).toHaveValue('Bengaluru');
     await page.getByLabel('Address', { exact: true }).fill('12 MG Road');
-    await page.getByLabel('Phone').fill('9876543210');
+    await page.getByRole('textbox', { name: 'Phone' }).fill('9876543210');
     await page.getByRole('button', { name: /^Pay now/ }).click();
     await page.waitForURL(/thank-you/, { timeout: 15_000 });
     const number = (await page.getByText(/Order #\d{4} is confirmed/).textContent())!.match(
@@ -175,9 +177,200 @@ test.describe('account', () => {
     await expect(page.getByRole('heading', { name: 'Order not found' })).toBeVisible();
   });
 
+  test('order: tracker, invoice, buy again, and a banner for returned orders', async ({
+    page,
+  }, info) => {
+    const mobile = info.project.name === 'mobile';
+    await signIn(page, 'ananya', '/account/orders');
+    await main(page)
+      .getByRole('link', { name: mobile ? /Order #1047/ : 'View order #1047' })
+      .filter({ visible: true })
+      .click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Order #1047' })).toBeVisible();
+
+    const tracker = page.getByRole('region', { name: 'Delivery progress' });
+    await expect(tracker.getByRole('listitem')).toHaveCount(4);
+    await expect(tracker.locator('[aria-current="step"]')).toContainText('Shipped, done');
+    await expect(tracker).toContainText(/Expected by \d{2} \w{3} · \[Courier\] · AWB/);
+    const track = tracker.getByRole('link', { name: /Track shipment/ });
+    await expect(track).toHaveAttribute('target', '_blank');
+    const steps = await tracker
+      .getByRole('listitem')
+      .evaluateAll((items) => items.map((el) => el.getBoundingClientRect().toJSON()));
+    if (mobile) {
+      expect(steps[1].y).toBeGreaterThan(steps[0].y); // a vertical timeline
+      await expect(page.getByRole('navigation', { name: 'Main' })).toBeHidden();
+    } else {
+      expect(steps[1].y).toBe(steps[0].y); // four across
+    }
+    const help = page
+      .getByRole('link', { name: mobile ? 'Get help' : 'Need help?' })
+      .filter({ visible: true });
+    await expect(help).toHaveAttribute('href', '/pages/contact?order=1047');
+
+    // Invoice: a bare page in a new tab.
+    await page.waitForLoadState('networkidle');
+    const [invoice] = await Promise.all([
+      page.waitForEvent('popup'),
+      page
+        .getByRole('link', { name: /Download invoice/ })
+        .filter({ visible: true })
+        .click(),
+    ]);
+    await expect(invoice.getByRole('heading', { name: 'Invoice' })).toBeVisible();
+    await expect(invoice.getByRole('article')).toContainText('Order #1047');
+    await expect(invoice.getByRole('contentinfo')).toHaveCount(0);
+    await invoice.emulateMedia({ media: 'print' });
+    await expect(invoice.getByRole('button', { name: /Print/ })).toBeHidden();
+    await invoice.close();
+
+    await page
+      .getByRole('button', { name: /^Buy again/ })
+      .last()
+      .click();
+    await expect(page.getByText('Added to bag')).toBeVisible();
+    await expect
+      .poll(() => page.evaluate(() => document.cookie))
+      .toContain('kaushals_cart_count=1');
+
+    await page.goto('/account/orders/mock-1044');
+    await expect(page.getByRole('region', { name: 'Order status' })).toContainText(
+      'This order was returned',
+    );
+    await expect(page.getByRole('region', { name: 'Delivery progress' })).toHaveCount(0);
+
+    await page.goto('/account/orders/not-mine');
+    await expect(page.getByRole('heading', { level: 1, name: 'Order not found' })).toBeVisible();
+    if (mobile) await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
+  });
+
+  test('addresses: validate, add with PIN autofill, set default, edit, delete', async ({
+    page,
+  }) => {
+    await signIn(page, 'ananya', '/account/addresses');
+    await page.waitForLoadState('networkidle');
+    const cards = main(page)
+      .getByRole('listitem')
+      .filter({ has: page.locator('address') });
+    await expect(cards).toHaveCount(2);
+
+    const add = page.getByRole('button', { name: 'Add new address' });
+    await add.click();
+    const sheet = page.getByRole('dialog', { name: 'Add new address' });
+    await sheet.getByRole('button', { name: 'Save address' }).click();
+    await expect(sheet.getByText('Enter your first name.')).toBeVisible();
+    await expect(sheet.getByText('Enter a 6-digit PIN code.')).toBeVisible();
+    await expect(sheet.getByLabel('First name')).toBeFocused();
+
+    await sheet.getByLabel('First name').fill('Meera');
+    await sheet.getByLabel('Last name').fill('Iyer');
+    await sheet.getByLabel('Phone').fill('+91 98765 43210');
+    await sheet.getByLabel('PIN code').fill('600001');
+    await expect(sheet.getByLabel('City')).toHaveValue('Chennai');
+    await expect(sheet.getByLabel('State')).toHaveValue('Tamil Nadu');
+    await sheet.getByLabel('Address line 1').fill('7 Beach Road');
+    await sheet.getByRole('button', { name: 'Save address' }).click();
+    await expect(sheet).toBeHidden();
+    await expect(page.getByText('Address added')).toBeVisible();
+    await expect(cards).toHaveCount(3);
+    const mine = cards.filter({ hasText: '7 Beach Road' });
+    await expect(mine).toContainText('Chennai, Tamil Nadu 600001');
+    await expect(mine).toContainText('+91 9876543210');
+
+    await mine.getByRole('button', { name: /^Set as default/ }).click();
+    await expect(mine.getByText('Default', { exact: true })).toBeVisible();
+    await expect(cards.getByText('Default', { exact: true })).toHaveCount(1);
+    await expect(page.getByText('Default address changed')).toBeVisible();
+
+    await mine.getByRole('button', { name: /^Edit/ }).click();
+    const edit = page.getByRole('dialog', { name: 'Edit address' });
+    await expect(edit.getByLabel('Address line 1')).toHaveValue('7 Beach Road');
+    await expect(edit.getByLabel('Make this my default')).toBeDisabled();
+    await edit.getByLabel('Address line 1').fill('9 Beach Road');
+    await edit.getByRole('button', { name: 'Save address' }).click();
+    const edited = cards.filter({ hasText: '9 Beach Road' });
+    await expect(edited).toHaveCount(1);
+
+    // The overview follows, and it all survives a reload.
+    await page.goto('/account');
+    await expect(main(page).getByText('9 Beach Road').filter({ visible: true })).toHaveCount(1);
+    await page.goto('/account/addresses');
+    await page.waitForLoadState('networkidle');
+
+    await edited.getByRole('button', { name: /^Delete/ }).click();
+    const confirm = page.getByRole('dialog', { name: 'Delete this address?' });
+    await expect(confirm).toContainText('9 Beach Road');
+    await confirm.getByRole('button', { name: 'Delete address' }).click();
+    await expect(cards).toHaveCount(2);
+    await expect(page.getByText('Address deleted')).toBeVisible();
+    await expect(cards.first().getByText('Default', { exact: true })).toBeVisible();
+    await expect(add).toBeFocused();
+  });
+
+  test('a new customer adds a first address, which becomes the default', async ({ page }) => {
+    await signIn(page, 'new', '/account/addresses');
+    await page.waitForLoadState('networkidle');
+    await expect(page.getByText('No saved addresses yet')).toBeVisible();
+    await page.getByRole('button', { name: 'Add new address' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Add new address' });
+    await expect(sheet.getByLabel('Make this my default')).toBeChecked();
+  });
+
+  test('profile: a new name shows everywhere; preferences stay switched', async ({
+    page,
+  }, info) => {
+    const mobile = info.project.name === 'mobile';
+    const address = await signIn(page, 'ananya', '/account/profile');
+    await page.waitForLoadState('networkidle');
+    const save = page.getByRole('button', { name: 'Save changes' });
+    await expect(save).toBeDisabled();
+    await expect(page.getByRole('textbox', { name: 'Email', exact: true })).toHaveValue(address);
+    await expect(page.getByRole('textbox', { name: 'Email', exact: true })).not.toBeEditable();
+
+    await page.getByRole('textbox', { name: 'Phone' }).fill('123');
+    await page.getByRole('textbox', { name: 'First name' }).fill('Anaya');
+    await save.click();
+    await expect(page.getByText('Enter a 10-digit mobile number.')).toBeVisible();
+    await page.getByRole('textbox', { name: 'Phone' }).fill('9123456780');
+    await save.click();
+    await expect(page.getByText('Profile updated')).toBeVisible();
+    await expect(save).toBeDisabled();
+
+    const marketing = page.getByRole('switch', { name: /Email me about new collections/ });
+    await expect(marketing).not.toBeChecked();
+    await marketing.click();
+    await expect(marketing).toBeChecked();
+    await expect(page.getByText('Preferences saved')).toBeVisible();
+
+    if (mobile) await page.getByRole('link', { name: 'My account' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Hello, Anaya' })).toBeVisible();
+    await page.goto('/account/profile');
+    await expect(marketing).toBeChecked();
+    await expect(page.getByRole('textbox', { name: 'Phone' })).toHaveValue('9123456780');
+    await page.waitForLoadState('networkidle');
+
+    // The name is still there after signing in again.
+    await page.getByRole('button', { name: 'Sign out of all devices' }).click();
+    await expect(page).toHaveURL(/:\d+\/$/);
+    await page.goto('/account/login');
+    await page.waitForLoadState('networkidle');
+    await page.getByLabel('Email address').fill(address);
+    await page.getByRole('button', { name: 'Send code' }).click();
+    await expect(page.getByLabel('Digit 1 of 6')).toBeFocused();
+    await page.keyboard.type('000000');
+    await expect(page.getByRole('heading', { level: 1, name: 'Hello, Anaya' })).toBeVisible();
+  });
+
   test('has no axe violations', async ({ page }) => {
     await signIn(page);
-    for (const path of ['/account', '/account/orders', '/account/addresses', '/account/profile']) {
+    for (const path of [
+      '/account',
+      '/account/orders',
+      '/account/orders/mock-1047',
+      '/account/orders/mock-1047/invoice',
+      '/account/addresses',
+      '/account/profile',
+    ]) {
       await page.goto(path);
       await page.waitForLoadState('networkidle');
       await expect(page.getByRole('status', { name: /^Loading/ })).toHaveCount(0);

@@ -28,6 +28,11 @@ export const shopifyProvider: DataProvider = {
   getRecommendationsFor: async () => notConfigured(),
   // TODO(shopify): Customer Account API (see provider.ts).
   getCustomer: async () => notConfigured(),
+  updateCustomer: async () => notConfigured(),
+  createAddress: async () => notConfigured(),
+  updateAddress: async () => notConfigured(),
+  deleteAddress: async () => notConfigured(),
+  setDefaultAddress: async () => notConfigured(),
   getOrders: async () => notConfigured(),
   getOrder: async () => notConfigured(),
   // TODO(shopify): customer metafield custom.wishlist (see provider.ts).

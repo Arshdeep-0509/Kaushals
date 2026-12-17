@@ -1,4 +1,11 @@
-import type { Customer, Order, OrdersPage, OrdersQuery } from '@/lib/account/types';
+import type {
+  AddressInput,
+  Customer,
+  Order,
+  OrdersPage,
+  OrdersQuery,
+  ProfileInput,
+} from '@/lib/account/types';
 import type { Session } from '@/lib/auth/types';
 import type { MockOrder } from '@/lib/cart/types';
 import type {
@@ -62,6 +69,21 @@ export type DataProvider = {
    */
   getRecommendationsFor(handles: string[], limit: number): Promise<ProductCardData[]>;
   getCustomer(context: AccountContext): Promise<Customer | null>;
+  /** Account changes return the customer afterwards; null when the address does not exist. */
+  updateCustomer(context: AccountContext, input: ProfileInput): Promise<Customer>;
+  createAddress(
+    context: AccountContext,
+    input: AddressInput,
+    makeDefault: boolean,
+  ): Promise<Customer>;
+  updateAddress(
+    context: AccountContext,
+    id: string,
+    input: AddressInput,
+    makeDefault: boolean,
+  ): Promise<Customer | null>;
+  deleteAddress(context: AccountContext, id: string): Promise<Customer | null>;
+  setDefaultAddress(context: AccountContext, id: string): Promise<Customer | null>;
   /** Newest first. */
   getOrders(context: AccountContext, query: OrdersQuery): Promise<OrdersPage>;
   /** Null when it does not exist or is not this customer's. */
@@ -177,6 +199,12 @@ export { PAGE_SIZE as DEFAULT_PAGE_SIZE } from '@/lib/listing/pagination';
  *   getCustomer  query { customer { id firstName lastName emailAddress { emailAddress
  *                marketingState } phoneNumber { phoneNumber } defaultAddress { id }
  *                addresses(first: 20) { nodes { ... } } } }
+ *   updateCustomer      customerUpdate(input:), and customerEmailMarketingSubscribe /
+ *                       Unsubscribe for acceptsMarketing
+ *   createAddress       customerAddressCreate(address:, defaultAddress:)
+ *   updateAddress       customerAddressUpdate(addressId:, address:, defaultAddress:)
+ *   deleteAddress       customerAddressDelete(addressId:)
+ *   setDefaultAddress   customerAddressUpdate(addressId:, defaultAddress: true)
  *   getOrders    query($first: Int!, $after: String, $query: String) { customer {
  *                orders(first: $first, after: $after, query: $query,
  *                       sortKey: PROCESSED_AT, reverse: true) { nodes { ... } pageInfo } } }

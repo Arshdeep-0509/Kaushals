@@ -20,7 +20,7 @@ async function Greeting() {
 }
 
 /**
- * The account area. lg: greeting, then a sidebar beside the page. md: greeting, then tabs.
+ * The account sections. (An order has its own frame: ../orders/[id].) lg: greeting, then a sidebar beside the page. md: greeting, then tabs.
  * Mobile: just the page (the overview has its own greeting, sub-pages a back link).
  */
 export default function AccountLayout({ children }: { children: React.ReactNode }) {

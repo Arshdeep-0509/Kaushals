@@ -1,3 +1,4 @@
+import { OwnMobileHeader } from '@/components/layout/own-mobile-header';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 
@@ -85,7 +86,7 @@ export function OrdersSkeleton() {
   );
 }
 
-/** Title and two cards: addresses, profile, an order. */
+/** Title and two cards: addresses, profile. */
 export function AccountCardsSkeleton() {
   return (
     <div role="status" aria-label="Loading" className="flex flex-col gap-4">
@@ -93,6 +94,39 @@ export function AccountCardsSkeleton() {
       <div className="grid gap-4 md:grid-cols-2">
         <Skeleton className="h-52" />
         <Skeleton className="h-52" />
+      </div>
+    </div>
+  );
+}
+
+/** An order: title bar (mobile) or heading, tracker, item rows and the two side cards. */
+export function OrderDetailSkeleton() {
+  return (
+    <div role="status" aria-label="Loading your order">
+      <OwnMobileHeader />
+      <div className="grid h-14 place-items-center border-b border-gold-soft bg-white md:hidden">
+        <Skeleton className="h-5 w-32" />
+      </div>
+      <div className="container-site flex flex-col gap-6 pt-5 pb-8 md:gap-7 md:pt-20 md:pb-16 lg:max-w-[1200px] lg:pb-24">
+        <Skeleton className="h-5 w-56 md:h-11 md:w-72" />
+        <Skeleton className="h-72 md:h-44" />
+        <div className="flex flex-col gap-7 lg:flex-row lg:gap-10">
+          <div className="flex flex-1 flex-col gap-5">
+            {rows(2).map((i) => (
+              <div key={i} className="flex gap-4">
+                <Skeleton className="h-[101px] w-19 md:h-[120px] md:w-[90px] lg:h-[146px] lg:w-[110px]" />
+                <div className="flex flex-1 flex-col gap-2.5">
+                  <Skeleton className="h-4 w-40" />
+                  <Skeleton className="h-3 w-28" />
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="grid gap-4 md:grid-cols-2 lg:w-[380px] lg:grid-cols-1">
+            <Skeleton className="h-44" />
+            <Skeleton className="h-44" />
+          </div>
+        </div>
       </div>
     </div>
   );

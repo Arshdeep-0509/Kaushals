@@ -3,8 +3,16 @@ import 'server-only';
 import { cache } from 'react';
 import { cacheLife, cacheTag } from 'next/cache';
 
-import type { Customer, Order, OrdersPage, OrdersQuery } from '@/lib/account/types';
+import type {
+  AddressInput,
+  Customer,
+  Order,
+  OrdersPage,
+  OrdersQuery,
+  ProfileInput,
+} from '@/lib/account/types';
 import { getSession } from '@/lib/auth/server';
+import type { Session } from '@/lib/auth/types';
 import { readLastOrder } from '@/lib/cart/order';
 import { env } from '@/lib/env';
 import { DEFAULT_LISTING_STATE } from '@/lib/listing/state';
@@ -197,6 +205,49 @@ export const getCustomer = cache(async (): Promise<Customer | null> => {
   const context = await accountContext();
   return context ? provider().getCustomer(context) : null;
 });
+
+/** The customer behind a session that is only just starting (sign-in). */
+export async function customerForSignIn(session: Session): Promise<Customer | null> {
+  return provider().getCustomer({ session, lastOrder: null });
+}
+
+/*
+ * Account changes, for server actions (which validate the input first). Each acts on the
+ * session's own customer and returns the customer afterwards; null when signed out or when
+ * the address is not theirs.
+ */
+
+export async function updateCustomer(input: ProfileInput): Promise<Customer | null> {
+  const context = await accountContext();
+  return context ? provider().updateCustomer(context, input) : null;
+}
+
+export async function createAddress(
+  input: AddressInput,
+  makeDefault: boolean,
+): Promise<Customer | null> {
+  const context = await accountContext();
+  return context ? provider().createAddress(context, input, makeDefault) : null;
+}
+
+export async function updateAddress(
+  id: string,
+  input: AddressInput,
+  makeDefault: boolean,
+): Promise<Customer | null> {
+  const context = await accountContext();
+  return context ? provider().updateAddress(context, id, input, makeDefault) : null;
+}
+
+export async function deleteAddress(id: string): Promise<Customer | null> {
+  const context = await accountContext();
+  return context ? provider().deleteAddress(context, id) : null;
+}
+
+export async function setDefaultAddress(id: string): Promise<Customer | null> {
+  const context = await accountContext();
+  return context ? provider().setDefaultAddress(context, id) : null;
+}
 
 /** The customer's orders, newest first, 10 at a time. */
 export async function getOrders(query: OrdersQuery = {}): Promise<OrdersPage | null> {

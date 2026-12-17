@@ -18,6 +18,7 @@ src/
                             not-found.tsx for notFound() in site pages. Holds every route below
                             (page.tsx = Home, shop, products, cart, search, account, pages,
                             styleguide). The group adds nothing to URLs.
+    (print)/                account/orders/[id]/invoice: a printable page with no site chrome.
     (checkout)/             Checkout PREVIEW (USE_MOCK_DATA only, else 404): own minimal layout
                             (wordmark + bag link, no footer/tab bar). checkout/ (form + summary),
                             checkout/thank-you/ (mock order). In production these are Shopify's
@@ -39,9 +40,11 @@ src/
                             shows trending + categories, no matches the no-results state. noindex.
     cart/                   Bag page (reads the cart cookie in <Suspense>, seeds CartProvider) +
                             loading.tsx. The drawer lives in components/layout.
-    account/                login/ (public), and (protected)/: layout.tsx (greeting + sidebar on lg,
-                            tabs on md, nothing on mobile), overview, orders/, orders/[id]/,
-                            addresses/, profile/, each with loading.tsx; error.tsx (retry).
+    account/                login/ (public), and (protected)/. Its (sections)/ group has
+                            layout.tsx (greeting + sidebar on lg, tabs on md, nothing on mobile)
+                            around the overview, orders/, addresses/ and profile/. orders/[id]/
+                            sits beside it with its own frame (OrderFrame). All have loading.tsx
+                            and error.tsx (retry).
     pages/contact/          Contact form page.
     pages/[handle]/         Content pages listed in INFO_PAGES (about, craft, careers, shipping, returns,
                             size-guide, faq, privacy, terms).
@@ -140,6 +143,9 @@ src/
     account/                account-nav (sidebar / tabs, SignOutLink), overview (mobile tiles and
                             md+ summary cards), orders-list (md+ table, mobile cards with filter
                             pills, load more), order-card, status-pill, wishlist-summary,
+                            order-detail (OrderFrame, items, summary, actions), order-tracker,
+                            buy-again, invoice + print-button, address-book (optimistic delete and
+                            default), address-form (AddressSheet), profile-form, account-error,
                             account-parts (AccountPageTitle, AddressLines, NoOrders),
                             account-skeletons.
   hooks/
@@ -312,6 +318,15 @@ components from their own file** (`@/components/common/product-card`). A barrel 
   one per status, dated back from today. `new…@` has none of either; `many…@` has 24 orders.
   The checkout preview's last order is added for the customer who placed it (signed in, or by
   email).
+- **Changes** go through `app/actions/account.ts` (zod-validated): createAddress, updateAddress,
+  deleteAddress, setDefaultAddress, updateProfile. Each calls `refresh()`, so open account pages
+  show the new data. The first address is always the default, and deleting the default promotes
+  the next. A new first name is signed into the session again. Mock changes live in memory until
+  the server restarts. Shopify mutations are listed in `lib/data/provider.ts`.
+- "Sign out of all devices" can only end this browser's session while sessions are mock cookies;
+  Shopify's logout ends them all.
+- The invoice's seller name, address and GSTIN are placeholders. For the legal GST invoice use a
+  Shopify app; this page is a courtesy copy.
 - Filters run on the server, so pages of 10 stay right; "Returns" means Returned, and
   cancelled orders show only under "All".
 

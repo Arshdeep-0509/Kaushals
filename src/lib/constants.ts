@@ -19,6 +19,7 @@ export const ROUTES = {
   addresses: '/account/addresses',
   profile: '/account/profile',
   order: (id: string) => `/account/orders/${id}`,
+  invoice: (id: string) => `/account/orders/${id}/invoice`,
   contact: '/pages/contact',
   page: (handle: InfoPageHandle) => `/pages/${handle}`,
   styleguide: '/styleguide',
@@ -229,13 +230,23 @@ export const ACCOUNT_NAV: NavLink[] = [
 /* ------------------------------------------------------------- Route config */
 
 /** Route prefixes that render their own sticky action bar, so the mobile tab bar hides. */
-export const TAB_BAR_HIDDEN_ROUTES: string[] = ['/products/', ROUTES.cart, '/shop', ROUTES.search];
+export const TAB_BAR_HIDDEN_ROUTES: string[] = [
+  '/products/',
+  ROUTES.cart,
+  '/shop',
+  ROUTES.search,
+  `${ROUTES.orders}/`, // an order, not the list
+];
 
 /**
  * Hidden routes whose page can bring the tab bar back with a [data-show-tab-bar] marker:
- * an empty bag, and /search without results (no Sort | Filter bar there).
+ * an empty bag, an unknown order, and /search without results (no Sort | Filter bar there).
  */
-export const TAB_BAR_RESTORABLE_ROUTES: string[] = [ROUTES.cart, ROUTES.search];
+export const TAB_BAR_RESTORABLE_ROUTES: string[] = [
+  ROUTES.cart,
+  ROUTES.search,
+  `${ROUTES.orders}/`,
+];
 
 /* ------------------------------------------------------------------ Search */
 

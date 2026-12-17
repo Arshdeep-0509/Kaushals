@@ -19,7 +19,16 @@ import { ROUTES, SEARCH_SUGGESTIONS } from '@/lib/constants';
 import { toCardData } from '../mappers';
 import type { DataProvider } from '../provider';
 import { mockCollections, publicCollection, type MockCollection } from './collections';
-import { getMockCustomer, getMockOrders, mockOrdersFor } from './customer';
+import {
+  createMockAddress,
+  deleteMockAddress,
+  getMockCustomer,
+  getMockOrders,
+  mockOrdersFor,
+  setMockDefaultAddress,
+  updateMockAddress,
+  updateMockCustomer,
+} from './customer';
 import { mockHome } from './home';
 import { mockProducts, type MockProduct } from './products';
 import { mockSizeCharts } from './size-charts';
@@ -303,6 +312,26 @@ export const mockProvider: DataProvider = {
 
   async getCustomer({ session }) {
     return getMockCustomer(session);
+  },
+
+  async updateCustomer({ session }, input) {
+    return updateMockCustomer(session, input);
+  },
+
+  async createAddress({ session }, input, makeDefault) {
+    return createMockAddress(session, input, makeDefault);
+  },
+
+  async updateAddress({ session }, id, input, makeDefault) {
+    return updateMockAddress(session, id, input, makeDefault);
+  },
+
+  async deleteAddress({ session }, id) {
+    return deleteMockAddress(session, id);
+  },
+
+  async setDefaultAddress({ session }, id) {
+    return setMockDefaultAddress(session, id);
   },
 
   async getOrders(context, query) {

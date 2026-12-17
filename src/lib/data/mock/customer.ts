@@ -1,12 +1,14 @@
 import { matchesFilter } from '@/lib/account/format';
 import type {
   Address,
+  AddressInput,
   Customer,
   FulfillmentStatus,
   Order,
   OrderLine,
   OrdersPage,
   OrdersQuery,
+  ProfileInput,
 } from '@/lib/account/types';
 import type { Session } from '@/lib/auth/types';
 import type { MockOrder } from '@/lib/cart/types';
@@ -76,11 +78,62 @@ export function getMockCustomer(session: Session): Customer {
     email: session.email,
     phone: isNew(session) ? '' : '9876543210',
     acceptsMarketing: false,
+    whatsappUpdates: false,
     addresses,
     defaultAddressId: addresses[0]?.id ?? null,
   };
   customers.set(session.customerId, customer);
   return customer;
+}
+
+/** Stores a changed copy (never mutates what a page is rendering from). */
+function store(session: Session, change: Partial<Customer>): Customer {
+  const next = { ...getMockCustomer(session), ...change };
+  customers.set(session.customerId, next);
+  return next;
+}
+
+export const updateMockCustomer = (session: Session, input: ProfileInput) => store(session, input);
+
+export function createMockAddress(session: Session, input: AddressInput, makeDefault: boolean) {
+  const { addresses, defaultAddressId } = getMockCustomer(session);
+  const address: Address = { ...input, id: `address-${crypto.randomUUID()}`, country: 'India' };
+  return store(session, {
+    addresses: [...addresses, address],
+    // The first address is the default one.
+    defaultAddressId: makeDefault || !addresses.length ? address.id : defaultAddressId,
+  });
+}
+
+export function updateMockAddress(
+  session: Session,
+  id: string,
+  input: AddressInput,
+  makeDefault: boolean,
+) {
+  const { addresses, defaultAddressId } = getMockCustomer(session);
+  if (!addresses.some((a) => a.id === id)) return null;
+  return store(session, {
+    addresses: addresses.map((a) => (a.id === id ? { ...a, ...input } : a)),
+    defaultAddressId: makeDefault ? id : defaultAddressId,
+  });
+}
+
+export function deleteMockAddress(session: Session, id: string) {
+  const customer = getMockCustomer(session);
+  const addresses = customer.addresses.filter((a) => a.id !== id);
+  if (addresses.length === customer.addresses.length) return null;
+  return store(session, {
+    addresses,
+    // Deleting the default promotes the next one.
+    defaultAddressId:
+      customer.defaultAddressId === id ? (addresses[0]?.id ?? null) : customer.defaultAddressId,
+  });
+}
+
+export function setMockDefaultAddress(session: Session, id: string) {
+  const exists = getMockCustomer(session).addresses.some((a) => a.id === id);
+  return exists ? store(session, { defaultAddressId: id }) : null;
 }
 
 /* ---------------------------------------------------------------------- Orders */
@@ -213,8 +266,8 @@ function orderFrom(seed: Seed, number: number, daysAgo: number, address: Address
     ...(hasTracking && {
       tracking: {
         courier: '[Courier]',
-        awb: `AWB${number}00${number}`,
-        url: `https://example.com/track/AWB${number}00${number}`,
+        awb: `${number}00${number}`,
+        url: `https://example.com/track/${number}00${number}`,
         expectedBy: new Date(placedAt + 8 * DAY).toISOString(),
       },
     }),

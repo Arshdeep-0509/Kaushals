@@ -2,11 +2,12 @@
 
 import * as React from 'react';
 
-import { accountCard } from '@/components/account/account-parts';
 import { Button } from '@/components/ui/button';
 
-/** Error boundary for the account pages. The sidebar or tabs stay usable around it. */
-export default function AccountError({
+import { accountCard } from './account-parts';
+
+/** Error boundary body for the account pages: what happened, and a retry. */
+export function AccountError({
   error,
   retry,
 }: {
