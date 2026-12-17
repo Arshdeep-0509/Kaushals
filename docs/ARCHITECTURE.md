@@ -8,6 +8,7 @@ Design reference: `docs/blueprints/` (local only, git-ignored).
 
 ```
 src/
+  proxy.ts                  Guards /account (Next 16's name for middleware.ts). See "Sign-in" below.
   app/                      Routes (App Router). Pages stay thin: fetch via lib/data, render components.
     layout.tsx              Root layout: fonts, globals.css, <Providers> (no chrome). Title template
                             "%s · Kaushal's". Chrome comes from the two route groups below.
@@ -132,6 +133,8 @@ src/
                             popover on md+ / sheet on mobile; Notify me when sold out),
                             wishlist-view.ts (pure: saved colour, price drop, back in stock, sort),
                             wishlist-skeleton. Layout animations load motion's domMax here only.
+    auth/                   login-form (email step, code step, resend), code-input (six boxes:
+                            paste and one-time-code autofill), use-sign-out + sign-out-button.
     account/                Account and order views. Later prompt.
   hooks/
     use-media-query.ts      SSR-safe matchMedia; useIsMobile / useIsTablet / useIsDesktop.
@@ -162,11 +165,15 @@ src/
                             first, mergeWishlists for sign-in) + wishlist-provider.tsx (client
                             context on localStorage "kaushals:wishlist" via useSyncExternalStore:
                             empty server snapshot, so hearts render unfilled until mounted; the
-                            storage event syncs tabs; moveToBag; mergeWithAccount for sign-in).
+                            storage event syncs tabs; moveToBag) + account-sync.ts (signed in).
                             Account sync: loadWishlist / syncWishlist in lib/data (mock: in
                             memory; Shopify: customer metafield custom.wishlist) via
                             app/actions/wishlist.ts, which also has getWishlistCards,
                             getWishlistProducts (card + variants) and getWishlistRecommendations.
+    auth/                   session.ts (signed JWT cookie; also used by proxy.ts), server.ts
+                            (getSession, startSession, endSession), session-provider.tsx
+                            (useSession), codes.ts (mock codes: limits, expiry), customer.ts (mock
+                            customer), next-path.ts (safeNextPath, loginHref). See "Sign-in".
     types.ts                Domain types mirroring the Shopify product CSV.
     schemas.ts              Zod schemas for server actions (server-only).
     validation.ts           Client-side form rules (no zod in the browser); keep in sync with schemas.
@@ -260,6 +267,30 @@ components from their own file** (`@/components/common/product-card`). A barrel 
   Cost maps to `cart.cost` (subtotalAmount, totalAmount) and `discountAllocations`;
   `checkoutUrl` comes from the API. Mock codes: WELCOME10 (10% off), FESTIVE500 (₹500 off
   over ₹4,999). `FREE_SHIPPING_THRESHOLD` (constants) drives `remainingForFreeShipping`.
+
+## Sign-in (mock)
+
+- **Flow:** `/account/login` asks for an email, then a 6-digit code (`app/actions/auth.ts`:
+  requestCode, verifyCode, signOut). At most 3 codes per email in 10 minutes; a code lasts 10
+  minutes and locks after 5 wrong tries. `pnpm dev` logs the code and shows it in a toast.
+  While USE_MOCK_DATA=true, `000000` is accepted for any email that has requested a code, so
+  never put real customer data behind mock mode.
+- **Session:** the httpOnly cookie `kaushals_session` is a JWT signed with `SESSION_SECRET`
+  (required when USE_MOCK_DATA=false) holding `{ customerId, email, firstName }` for 30 days.
+- **On the server:** `getSession()` from `lib/auth/server`, inside `<Suspense>` or a server
+  action. `src/proxy.ts` only redirects page loads (signed out: to
+  `/account/login?next=<path>`), so **server actions must check getSession() themselves**.
+  Pass any `next` value through `safeNextPath`: it refuses addresses on other sites.
+- **In the browser:** `useSession()`. The root layout must not read cookies, so the readable
+  `kaushals_signed_in=1` cookie (worth nothing by itself) tells SessionProvider to fetch it.
+- **Sign out** with `useSignOut()`. It loads the home page in full, because the router keeps
+  visited pages in memory and account pages must not be one "Back" away.
+- **Follows the session:** `cart.buyerIdentity.email` (prefills checkout) and the wishlist.
+  Signed in, the account's list is the real one; the browser also stores what the account last
+  held (`kaushals:wishlist-synced`), so unsent changes are replayed, not lost or overwritten
+  (`lib/wishlist/account-sync.ts`). Signing out clears the device's copy.
+- **Shopify:** the Customer Account API (OAuth with PKCE) replaces the two actions and
+  codes.ts; the mapping is in `app/actions/auth.ts`. The UI, cookie and proxy stay.
 
 ## Site chrome rules
 

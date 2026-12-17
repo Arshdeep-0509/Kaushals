@@ -23,6 +23,7 @@ import { Input } from '@/components/ui/input';
 import { notify } from '@/components/ui/notify';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useIsMobile } from '@/hooks/use-media-query';
+import { loginHref } from '@/lib/auth/next-path';
 import type { Cart } from '@/lib/cart/types';
 import { ROUTES } from '@/lib/constants';
 import { INDIAN_STATES, lookupPin } from '@/lib/india';
@@ -92,12 +93,28 @@ const serverField = (key: string, mobile: boolean): keyof Values | null => {
  * Checkout preview form: Contact, Delivery, Shipping method, Payment, Pay now. Client rules
  * (lib/validation) give instant feedback; placeOrder re-validates with zod on the server.
  */
-export function CheckoutForm({ cart }: { cart: Cart }) {
+export function CheckoutForm({
+  cart,
+  email,
+}: {
+  cart: Cart;
+  /** Signed-in shopper's email: prefills Contact and hides "Sign in". */
+  email?: string;
+}) {
   const router = useRouter();
   const { reset } = useCart();
   const isMobile = useIsMobile();
   const [processing, setProcessing] = React.useState(false);
-  const form = useForm<Values>({ defaultValues: DEFAULTS, shouldUnregister: true });
+  const form = useForm<Values>({
+    defaultValues: { ...DEFAULTS, contact: email ?? '' },
+    shouldUnregister: true,
+  });
+
+  // Back from signing in, the router shows this same form again (with anything already
+  // typed), so the default above is not enough.
+  React.useEffect(() => {
+    if (email && !form.getValues('contact')) form.setValue('contact', email);
+  }, [email, form]);
 
   const onSubmit = async (values: Values) => {
     const [first = '', ...rest] = isMobile ? values.fullName.trim().split(/\s+/) : [];
@@ -174,12 +191,14 @@ export function CheckoutForm({ cart }: { cart: Cart }) {
             <h2 id="co-contact" className={sectionTitle}>
               Contact
             </h2>
-            <Link
-              href={ROUTES.login}
-              className="inline-flex min-h-11 items-center text-sm underline underline-offset-4"
-            >
-              Sign in
-            </Link>
+            {email ? null : (
+              <Link
+                href={loginHref(ROUTES.checkout)}
+                className="inline-flex min-h-11 items-center text-sm underline underline-offset-4"
+              >
+                Sign in
+              </Link>
+            )}
           </div>
           <FormField
             control={form.control}

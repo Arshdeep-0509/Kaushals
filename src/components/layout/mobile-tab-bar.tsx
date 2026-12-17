@@ -5,6 +5,7 @@ import { Home, LayoutGrid, Search, ShoppingBag, User, type LucideIcon } from 'lu
 
 import { CartBadge } from '@/components/cart/cart-badge';
 import { useCartCount } from '@/components/cart/cart-provider';
+import { useSession } from '@/lib/auth/session-provider';
 import {
   ROUTES,
   TAB_BAR,
@@ -42,6 +43,7 @@ export function isTabBarHidden(pathname: string) {
 export function MobileTabBar({ pathname }: { pathname: string }) {
   const ui = useUI();
   const count = useCartCount();
+  const { session } = useSession();
   const hidden = isTabBarHidden(pathname);
 
   if (hidden && !TAB_BAR_RESTORABLE_ROUTES.includes(pathname)) return null;
@@ -68,7 +70,7 @@ export function MobileTabBar({ pathname }: { pathname: string }) {
         return (
           <Link
             key={item.label}
-            href={item.href}
+            href={item.href === ROUTES.account && !session ? ROUTES.login : item.href}
             aria-current={routeActive ? 'page' : undefined}
             aria-label={isBag ? `Bag, ${count} ${count === 1 ? 'item' : 'items'}` : undefined}
             aria-haspopup={opensOverlay ? 'dialog' : undefined}

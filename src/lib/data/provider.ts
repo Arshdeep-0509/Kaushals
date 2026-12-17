@@ -51,10 +51,10 @@ export type DataProvider = {
    * (intent: RELATED) for the newest few saved products, merged and de-duplicated.
    */
   getRecommendationsFor(handles: string[], limit: number): Promise<ProductCardData[]>;
-  /** The signed-in customer's saved wishlist (empty when none). */
-  loadWishlist(): Promise<WishlistItem[]>;
+  /** The signed-in customer's saved wishlist; null when none was ever saved. */
+  loadWishlist(customerId: string): Promise<WishlistItem[] | null>;
   /** Replaces the signed-in customer's saved wishlist; returns what was stored. */
-  syncWishlist(items: WishlistItem[]): Promise<WishlistItem[]>;
+  syncWishlist(customerId: string, items: WishlistItem[]): Promise<WishlistItem[]>;
 };
 
 export { PAGE_SIZE as DEFAULT_PAGE_SIZE } from '@/lib/listing/pagination';
@@ -151,5 +151,6 @@ export { PAGE_SIZE as DEFAULT_PAGE_SIZE } from '@/lib/listing/pagination';
  * - syncWishlist: Customer Account API `metafieldsSet` with
  *     { ownerId: customer.id, namespace: "custom", key: "wishlist", type: "json",
  *       value: JSON.stringify(items.map((i) => i.handle)) }
- * Both need the customer's access token (Prompt 24 sign-in); they are never cached.
+ * Both use the customer's access token (session cookie, lib/auth) in place of customerId;
+ * they are never cached.
  */

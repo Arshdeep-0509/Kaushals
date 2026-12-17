@@ -19,6 +19,8 @@ const envSchema = z
     SHOPIFY_STOREFRONT_ACCESS_TOKEN: optionalString,
     SHOPIFY_API_VERSION: optionalString.transform((value) => value ?? '2025-10'),
     SHOPIFY_REVALIDATION_SECRET: optionalString,
+    /** Signs the session cookie (32+ characters). Optional only while USE_MOCK_DATA=true. */
+    SESSION_SECRET: optionalString,
     NEXT_PUBLIC_SITE_URL: optionalString
       .transform((value) => value ?? 'http://localhost:3000')
       .pipe(z.url()),
@@ -27,7 +29,21 @@ const envSchema = z
     USE_MOCK_DATA: booleanFlag,
   })
   .superRefine((values, ctx) => {
+    if (values.SESSION_SECRET && values.SESSION_SECRET.length < 32) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['SESSION_SECRET'],
+        message: 'Use at least 32 characters.',
+      });
+    }
     if (values.USE_MOCK_DATA) return;
+    if (!values.SESSION_SECRET) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['SESSION_SECRET'],
+        message: 'Required when USE_MOCK_DATA is false.',
+      });
+    }
     if (!values.SHOPIFY_STORE_DOMAIN) {
       ctx.addIssue({
         code: 'custom',
@@ -56,6 +72,7 @@ const parsed = envSchema.safeParse({
   SHOPIFY_STOREFRONT_ACCESS_TOKEN: process.env.SHOPIFY_STOREFRONT_ACCESS_TOKEN,
   SHOPIFY_API_VERSION: process.env.SHOPIFY_API_VERSION,
   SHOPIFY_REVALIDATION_SECRET: process.env.SHOPIFY_REVALIDATION_SECRET,
+  SESSION_SECRET: process.env.SESSION_SECRET,
   NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
   NEXT_PUBLIC_INSTAGRAM_HANDLE: process.env.NEXT_PUBLIC_INSTAGRAM_HANDLE,
   USE_MOCK_DATA: process.env.USE_MOCK_DATA,

@@ -10,6 +10,7 @@ import { Wordmark } from '@/components/common/wordmark';
 import { WishlistBadge } from '@/components/wishlist/wishlist-badge';
 import { useIsMobile } from '@/hooks/use-media-query';
 import { useScrollDirection } from '@/hooks/use-scroll-direction';
+import { useSession } from '@/lib/auth/session-provider';
 import { MAIN_NAV, ROUTES } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 import { useWishlist } from '@/lib/wishlist/wishlist-provider';
@@ -46,6 +47,7 @@ export function Header({ pathname = null }: HeaderProps) {
   const solid = y > SOLID_AFTER || overlayOpen;
   const hidden = direction === 'down' && y > HIDE_AFTER && !overlayOpen;
   const bagLabel = `Bag, ${count} ${count === 1 ? 'item' : 'items'}`;
+  const { session } = useSession();
   const wishlistCount = useWishlist().count;
   const wishlistLabel = wishlistCount
     ? `Wishlist, ${wishlistCount} ${wishlistCount === 1 ? 'item' : 'items'}`
@@ -145,7 +147,7 @@ export function Header({ pathname = null }: HeaderProps) {
               <Search className="size-[22px]" strokeWidth={1.4} aria-hidden />
             </Link>
             <Link
-              href={ROUTES.account}
+              href={session ? ROUTES.account : ROUTES.login}
               aria-label="Account"
               className={cn(iconButton, 'hidden text-current lg:grid')}
             >

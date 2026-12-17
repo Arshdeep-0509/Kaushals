@@ -123,10 +123,10 @@ const phrases: Phrase[] = (() => {
 const PREDICTIVE = { suggestions: 4, collections: 3, products: 6 } as const;
 
 /**
- * The mock customer's saved wishlist (the one mock account; in memory, so it resets when the
- * server restarts). Shopify keeps it in the customer metafield custom.wishlist.
+ * Saved wishlists by customer id (in memory, so they reset when the server restarts).
+ * Shopify keeps each one in the customer metafield custom.wishlist.
  */
-let accountWishlist: WishlistItem[] = [];
+const accountWishlists = new Map<string, WishlistItem[]>();
 
 export const mockProvider: DataProvider = {
   async getHomeContent() {
@@ -300,14 +300,15 @@ export const mockProvider: DataProvider = {
       .map(({ item }) => item.card);
   },
 
-  async loadWishlist() {
-    return accountWishlist;
+  async loadWishlist(customerId) {
+    return accountWishlists.get(customerId) ?? null;
   },
 
-  async syncWishlist(items) {
+  async syncWishlist(customerId, items) {
     // Only products that exist, like the metafield of handles would hold.
-    accountWishlist = items.filter((item) => itemsByHandle.has(item.handle));
-    return accountWishlist;
+    const kept = items.filter((item) => itemsByHandle.has(item.handle));
+    accountWishlists.set(customerId, kept);
+    return kept;
   },
 
   async predictiveSearch(query) {

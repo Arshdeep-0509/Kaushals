@@ -30,6 +30,7 @@ import {
 } from '@/components/ui/select';
 import { useIsMobile } from '@/hooks/use-media-query';
 import { useMounted } from '@/hooks/use-mounted';
+import { loginHref } from '@/lib/auth/next-path';
 import { ROUTES } from '@/lib/constants';
 import type { ProductCardData, WishlistProduct } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -130,8 +131,8 @@ const readNotice = () => {
 };
 
 /**
- * "Sign in to keep your wishlist on every device." Dismissible (remembered on this device).
- * TODO(account): hide when signed in (Prompt 24).
+ * "Sign in to keep your wishlist on every device." Guests only; dismissible (remembered on
+ * this device).
  */
 function GuestNotice() {
   const dismissed = React.useSyncExternalStore(subscribeNotice, readNotice, () => false);
@@ -152,7 +153,7 @@ function GuestNotice() {
       <p className="flex-1 py-2">
         Sign in to keep your wishlist on every device.{' '}
         <Link
-          href={ROUTES.login}
+          href={loginHref(ROUTES.wishlist)}
           className="font-medium underline decoration-gold underline-offset-4 hover:text-ink"
         >
           Sign in
@@ -332,6 +333,8 @@ type WishlistPageProps = {
   bestsellers: ProductCardData[];
   /** A shared list (?items=): read-only, with "Add all to my wishlist". */
   shared: string[] | null;
+  /** From the server, so the guest notice never flashes for signed-in shoppers. */
+  signedIn: boolean;
 };
 
 /**
@@ -339,7 +342,7 @@ type WishlistPageProps = {
  * mount: a skeleton until the store has hydrated and the products have loaded, then the
  * grid (staggered in on first load; cards close up with a layout animation on removal).
  */
-export function WishlistPage({ bestsellers, shared }: WishlistPageProps) {
+export function WishlistPage({ bestsellers, shared, signedIn }: WishlistPageProps) {
   const wishlist = useWishlist();
   const ui = useUI();
   const router = useRouter();
@@ -519,7 +522,7 @@ export function WishlistPage({ bestsellers, shared }: WishlistPageProps) {
               View my wishlist
             </Link>
           </p>
-        ) : (
+        ) : signedIn ? null : (
           <GuestNotice />
         )}
 

@@ -29,6 +29,8 @@ import {
 import { Sheet, SheetClose, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL, MEGA_MENU, ROUTES, WHATSAPP_URL } from '@/lib/constants';
 
+import { loginHref } from '@/lib/auth/next-path';
+import { useSession } from '@/lib/auth/session-provider';
 import { useWishlist } from '@/lib/wishlist/wishlist-provider';
 
 import { useUI } from './ui-provider';
@@ -47,6 +49,7 @@ const pill =
 export function MobileMenu({ open }: { open: boolean }) {
   const ui = useUI();
   const count = useCartCount();
+  const { session } = useSession();
   const wishlistCount = useWishlist().count;
   const [categories, featured, occasions] = MEGA_MENU.columns;
 
@@ -139,12 +142,12 @@ export function MobileMenu({ open }: { open: boolean }) {
           {SERVICE_LINKS.map(({ label, href, icon: Icon, external }, index) => (
             <React.Fragment key={label}>
               <Link
-                href={href}
+                href={href === ROUTES.account && !session ? loginHref(href) : href}
                 {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                 className="flex min-h-12 items-center gap-3.5 text-brown"
               >
                 <Icon className="size-5" strokeWidth={1.4} aria-hidden />
-                {label}
+                {index === 0 && session ? `Hello, ${session.firstName}` : label}
               </Link>
               {/* Under the account link: the wishlist (not in the tab bar). */}
               {index === 0 ? (

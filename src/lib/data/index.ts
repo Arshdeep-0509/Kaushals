@@ -179,15 +179,18 @@ export async function getRecommendationsFor(
 
 /*
  * Account wishlist. Per customer, so never cached. Called from server actions only once a
- * customer is signed in (Prompt 24); the browser's list lives in localStorage until then.
+ * customer is signed in; the browser's list lives in localStorage until then.
  */
 
 /** The signed-in customer's saved wishlist. Shopify: customer metafield custom.wishlist. */
-export async function loadWishlist(): Promise<WishlistItem[]> {
-  return provider().loadWishlist();
+export async function loadWishlist(customerId: string): Promise<WishlistItem[] | null> {
+  return provider().loadWishlist(customerId);
 }
 
 /** Stores the signed-in customer's wishlist (after the sign-in merge, then on each change). */
-export async function syncWishlist(items: WishlistItem[]): Promise<WishlistItem[]> {
-  return provider().syncWishlist(items);
+export async function syncWishlist(
+  customerId: string,
+  items: WishlistItem[],
+): Promise<WishlistItem[]> {
+  return provider().syncWishlist(customerId, items);
 }

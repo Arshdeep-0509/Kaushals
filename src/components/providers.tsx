@@ -6,6 +6,7 @@ import { LazyMotion } from 'motion/react';
 import { CartProvider } from '@/components/cart/cart-provider';
 import { UIProvider } from '@/components/layout/ui-provider';
 import { LazyToaster } from '@/components/ui/lazy-toaster';
+import { SessionProvider } from '@/lib/auth/session-provider';
 import { WishlistProvider } from '@/lib/wishlist/wishlist-provider';
 
 /**
@@ -26,12 +27,14 @@ export function Providers({
   return (
     <LazyMotion features={loadMotionFeatures} strict>
       <UIProvider>
-        <CartProvider checkoutPreview={checkoutPreview}>
-          <WishlistProvider>
-            {children}
-            <LazyToaster />
-          </WishlistProvider>
-        </CartProvider>
+        <SessionProvider>
+          <CartProvider checkoutPreview={checkoutPreview}>
+            <WishlistProvider>
+              {children}
+              <LazyToaster />
+            </WishlistProvider>
+          </CartProvider>
+        </SessionProvider>
       </UIProvider>
     </LazyMotion>
   );

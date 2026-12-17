@@ -8,9 +8,10 @@ import {
   syncWishlist,
   toCardData,
 } from '@/lib/data';
+import { getSession } from '@/lib/auth/server';
 import { wishlistSchema } from '@/lib/schemas';
 import type { ProductCardData, WishlistItem, WishlistProduct } from '@/lib/types';
-import { mergeWishlists, WISHLIST_MAX } from '@/lib/wishlist/store';
+import { WISHLIST_MAX } from '@/lib/wishlist/store';
 
 const HANDLE = /^[a-z0-9-]{1,120}$/;
 
@@ -75,23 +76,20 @@ export async function getWishlistRecommendations(handles: unknown): Promise<Prod
   return clean.length ? getRecommendationsFor([...clean].sort(), 8) : [];
 }
 
-/**
- * Sign-in merge (Prompt 24 calls this once a customer signs in): the union of this device's
- * list and the account's list, newest addedAt winning, stored back to the account. Returns
- * the merged list for the browser to keep, or null for invalid input.
- *
- * TODO(shopify): read and write the customer metafield custom.wishlist (see provider.ts),
- * and check the customer session here before touching the account.
+/*
+ * The signed-in account's list. The browser decides what to store (lib/wishlist/account-sync);
+ * these only ever touch the session's own customer.
  */
-export async function mergeAccountWishlist(local: unknown): Promise<WishlistItem[] | null> {
-  const parsed = wishlistSchema.safeParse(local);
-  if (!parsed.success) return null;
-  const merged = mergeWishlists(parsed.data, await loadWishlist());
-  return syncWishlist(merged);
+
+/** Null when signed out, or when the account has no list yet. */
+export async function loadAccountWishlist(): Promise<WishlistItem[] | null> {
+  const session = await getSession();
+  return session ? loadWishlist(session.customerId) : null;
 }
 
-/** Saves the browser's list to the signed-in account after a change. Null for bad input. */
+/** Replaces the account's list. Null when signed out or invalid. */
 export async function saveAccountWishlist(items: unknown): Promise<WishlistItem[] | null> {
+  const session = await getSession();
   const parsed = wishlistSchema.safeParse(items);
-  return parsed.success ? syncWishlist(parsed.data) : null;
+  return session && parsed.success ? syncWishlist(session.customerId, parsed.data) : null;
 }

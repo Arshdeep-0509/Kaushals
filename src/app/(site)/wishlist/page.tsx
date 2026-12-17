@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 
 import { WishlistPage } from '@/components/wishlist/wishlist-page';
 import { WishlistSkeleton } from '@/components/wishlist/wishlist-skeleton';
+import { getSession } from '@/lib/auth/server';
 import { getCollection } from '@/lib/data';
 
 export const metadata: Metadata = {
@@ -20,13 +21,17 @@ function sharedHandles(raw: string | string[] | undefined): string[] | null {
 }
 
 async function WishlistBody({ searchParams }: Pick<PageProps<'/wishlist'>, 'searchParams'>) {
-  const params = await searchParams;
+  const [params, session] = await Promise.all([searchParams, getSession()]);
   const bestsellers = (await getCollection('bestsellers', undefined, { first: 4 }))?.products ?? [];
   return (
     <>
       {/* Reached from Account: the mobile tab bar marks Account as the current section. */}
       {params.from === 'account' ? <span hidden data-tab-active="account" /> : null}
-      <WishlistPage bestsellers={bestsellers} shared={sharedHandles(params.items)} />
+      <WishlistPage
+        bestsellers={bestsellers}
+        shared={sharedHandles(params.items)}
+        signedIn={session !== null}
+      />
     </>
   );
 }

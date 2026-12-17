@@ -6,6 +6,7 @@ import {
   mergeWishlists,
   parseWishlist,
   removeItem,
+  replayChanges,
   restoreItem,
   toggleItem,
   WISHLIST_MAX,
@@ -81,6 +82,21 @@ describe('parse', () => {
     expect(parseWishlist('not json')).toEqual([]);
     expect(parseWishlist('{"a":1}')).toEqual([]);
     expect(parseWishlist(null)).toEqual([]);
+  });
+});
+
+describe('replayChanges', () => {
+  it('replays local saves and removals on the account list', () => {
+    const before = [item('b', 2), item('a', 1)];
+    const account = [item('c', 5), item('b', 2), item('a', 1)]; // c: saved on another device
+    expect(handles(replayChanges(before, removeItem(before, 'b'), account))).toEqual(['c', 'a']);
+    expect(handles(replayChanges(before, addItem(before, 'd', {}, at(9)), account))).toEqual([
+      'd',
+      'c',
+      'b',
+      'a',
+    ]);
+    expect(replayChanges(before, before, account)).toEqual(account);
   });
 });
 
