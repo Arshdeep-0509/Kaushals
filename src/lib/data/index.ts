@@ -1,7 +1,11 @@
 import 'server-only';
 
+import { cache } from 'react';
 import { cacheLife, cacheTag } from 'next/cache';
 
+import type { Customer, Order, OrdersPage, OrdersQuery } from '@/lib/account/types';
+import { getSession } from '@/lib/auth/server';
+import { readLastOrder } from '@/lib/cart/order';
 import { env } from '@/lib/env';
 import { DEFAULT_LISTING_STATE } from '@/lib/listing/state';
 import type {
@@ -22,7 +26,7 @@ import type {
 } from '@/lib/types';
 
 import { mockProvider } from './mock';
-import type { DataProvider } from './provider';
+import type { AccountContext, DataProvider } from './provider';
 import { shopifyProvider } from './shopify/client';
 
 /*
@@ -175,6 +179,35 @@ export async function getRecommendationsFor(
   cacheLife('hours');
   cacheTag(CACHE_TAGS.products);
   return provider().getRecommendationsFor(handles, limit);
+}
+
+/*
+ * The signed-in customer's account. These read the session cookie, so they are never cached
+ * across requests (React's cache() only shares one render's reads): call them inside
+ * <Suspense> or from a server action. Signed out, they return null.
+ */
+
+const accountContext = cache(async (): Promise<AccountContext | null> => {
+  const session = await getSession();
+  return session ? { session, lastOrder: env.USE_MOCK_DATA ? await readLastOrder() : null } : null;
+});
+
+/** Name, contact details, addresses and preferences. */
+export const getCustomer = cache(async (): Promise<Customer | null> => {
+  const context = await accountContext();
+  return context ? provider().getCustomer(context) : null;
+});
+
+/** The customer's orders, newest first, 10 at a time. */
+export async function getOrders(query: OrdersQuery = {}): Promise<OrdersPage | null> {
+  const context = await accountContext();
+  return context ? provider().getOrders(context, query) : null;
+}
+
+/** One order; also null when it belongs to somebody else. */
+export async function getOrder(id: string): Promise<Order | null> {
+  const context = await accountContext();
+  return context ? provider().getOrder(context, id) : null;
 }
 
 /*

@@ -26,6 +26,10 @@ export const shopifyProvider: DataProvider = {
   searchProducts: async () => notConfigured(),
   predictiveSearch: async () => notConfigured(),
   getRecommendationsFor: async () => notConfigured(),
+  // TODO(shopify): Customer Account API (see provider.ts).
+  getCustomer: async () => notConfigured(),
+  getOrders: async () => notConfigured(),
+  getOrder: async () => notConfigured(),
   // TODO(shopify): customer metafield custom.wishlist (see provider.ts).
   loadWishlist: async () => notConfigured(),
   syncWishlist: async () => notConfigured(),

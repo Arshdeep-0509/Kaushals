@@ -1,3 +1,6 @@
+import type { Customer, Order, OrdersPage, OrdersQuery } from '@/lib/account/types';
+import type { Session } from '@/lib/auth/types';
+import type { MockOrder } from '@/lib/cart/types';
 import type {
   Collection,
   CollectionNeighbours,
@@ -14,6 +17,13 @@ import type {
   WishlistItem,
   VariantLookup,
 } from '@/lib/types';
+
+/** Whose account, for the customer queries. */
+export type AccountContext = {
+  session: Session;
+  /** Mock only: the checkout preview's last order, kept in a cookie. Shopify ignores it. */
+  lastOrder: MockOrder | null;
+};
 
 /**
  * The contract every data source implements (mock/ now, shopify/ later).
@@ -51,6 +61,11 @@ export type DataProvider = {
    * (intent: RELATED) for the newest few saved products, merged and de-duplicated.
    */
   getRecommendationsFor(handles: string[], limit: number): Promise<ProductCardData[]>;
+  getCustomer(context: AccountContext): Promise<Customer | null>;
+  /** Newest first. */
+  getOrders(context: AccountContext, query: OrdersQuery): Promise<OrdersPage>;
+  /** Null when it does not exist or is not this customer's. */
+  getOrder(context: AccountContext, id: string): Promise<Order | null>;
   /** The signed-in customer's saved wishlist; null when none was ever saved. */
   loadWishlist(customerId: string): Promise<WishlistItem[] | null>;
   /** Replaces the signed-in customer's saved wishlist; returns what was stored. */
@@ -153,4 +168,23 @@ export { PAGE_SIZE as DEFAULT_PAGE_SIZE } from '@/lib/listing/pagination';
  *       value: JSON.stringify(items.map((i) => i.handle)) }
  * Both use the customer's access token (session cookie, lib/auth) in place of customerId;
  * they are never cached.
+ */
+
+/*
+ * getCustomer / getOrders / getOrder -> Shopify Customer Account API (a separate endpoint,
+ * called with the customer's access token from the session cookie; never cached)
+ *
+ *   getCustomer  query { customer { id firstName lastName emailAddress { emailAddress
+ *                marketingState } phoneNumber { phoneNumber } defaultAddress { id }
+ *                addresses(first: 20) { nodes { ... } } } }
+ *   getOrders    query($first: Int!, $after: String, $query: String) { customer {
+ *                orders(first: $first, after: $after, query: $query,
+ *                       sortKey: PROCESSED_AT, reverse: true) { nodes { ... } pageInfo } } }
+ *                filter -> query: "fulfillment_status:..." / "return_status:..."
+ *   getOrder     query($id: ID!) { order(id: $id) { ... } } (null unless the customer's own)
+ *
+ * - id is a gid ("gid://shopify/Order/123"): put only the number in /account/orders/[id].
+ * - fulfillmentStatus folds together Order.cancelledAt, returns and fulfillments[].status;
+ *   "Packed" needs a fulfillment event or tag, as Shopify has no such status.
+ * - Address: landmark and locality have no field; keep them in address2 or a metafield.
  */

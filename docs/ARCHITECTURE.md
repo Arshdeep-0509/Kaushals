@@ -39,7 +39,9 @@ src/
                             shows trending + categories, no matches the no-results state. noindex.
     cart/                   Bag page (reads the cart cookie in <Suspense>, seeds CartProvider) +
                             loading.tsx. The drawer lives in components/layout.
-    account/                Account home, login/, orders/[id]/.
+    account/                login/ (public), and (protected)/: layout.tsx (greeting + sidebar on lg,
+                            tabs on md, nothing on mobile), overview, orders/, orders/[id]/,
+                            addresses/, profile/, each with loading.tsx; error.tsx (retry).
     pages/contact/          Contact form page.
     pages/[handle]/         Content pages listed in INFO_PAGES (about, craft, careers, shipping, returns,
                             size-guide, faq, privacy, terms).
@@ -134,8 +136,12 @@ src/
                             wishlist-view.ts (pure: saved colour, price drop, back in stock, sort),
                             wishlist-skeleton. Layout animations load motion's domMax here only.
     auth/                   login-form (email step, code step, resend), code-input (six boxes:
-                            paste and one-time-code autofill), use-sign-out + sign-out-button.
-    account/                Account and order views. Later prompt.
+                            paste and one-time-code autofill), use-sign-out.
+    account/                account-nav (sidebar / tabs, SignOutLink), overview (mobile tiles and
+                            md+ summary cards), orders-list (md+ table, mobile cards with filter
+                            pills, load more), order-card, status-pill, wishlist-summary,
+                            account-parts (AccountPageTitle, AddressLines, NoOrders),
+                            account-skeletons.
   hooks/
     use-media-query.ts      SSR-safe matchMedia; useIsMobile / useIsTablet / useIsDesktop.
     use-scroll-direction.ts { direction, y }, rAF-throttled. For hide-on-scroll headers.
@@ -170,6 +176,8 @@ src/
                             memory; Shopify: customer metafield custom.wishlist) via
                             app/actions/wishlist.ts, which also has getWishlistCards,
                             getWishlistProducts (card + variants) and getWishlistRecommendations.
+    account/                types.ts (Customer, Address, Order… like Shopify's Customer Account API),
+                            format.ts (dates in India time, order summary, filter rules).
     auth/                   session.ts (signed JWT cookie; also used by proxy.ts), server.ts
                             (getSession, startSession, endSession), session-provider.tsx
                             (useSession), codes.ts (mock codes: limits, expiry), customer.ts (mock
@@ -291,6 +299,21 @@ components from their own file** (`@/components/common/product-card`). A barrel 
   (`lib/wishlist/account-sync.ts`). Signing out clears the device's copy.
 - **Shopify:** the Customer Account API (OAuth with PKCE) replaces the two actions and
   codes.ts; the mapping is in `app/actions/auth.ts`. The UI, cookie and proxy stay.
+
+## Account data
+
+- `getCustomer()`, `getOrders({ after, first, filter })` and `getOrder(id)` in `@/lib/data` read
+  the session themselves and return null when signed out. They are never cached, so call them
+  behind loading.tsx / `<Suspense>` or in a server action. `getOrder` is also null for somebody
+  else's order.
+- Account pages render nothing without a session instead of redirecting: signing out renders
+  them once more while the browser is already leaving. `src/proxy.ts` does the redirecting.
+- **Mock accounts** (`lib/data/mock/customer.ts`): any email gets two addresses and six orders,
+  one per status, dated back from today. `new…@` has none of either; `many…@` has 24 orders.
+  The checkout preview's last order is added for the customer who placed it (signed in, or by
+  email).
+- Filters run on the server, so pages of 10 stay right; "Returns" means Returned, and
+  cancelled orders show only under "All".
 
 ## Site chrome rules
 

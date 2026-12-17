@@ -1,5 +1,6 @@
 'use server';
 
+import { getSession } from '@/lib/auth/server';
 import { saveOrder } from '@/lib/cart/order';
 import { clearStoredCart, priceCart, readStoredCart } from '@/lib/cart/server';
 import type { MockOrder } from '@/lib/cart/types';
@@ -38,11 +39,13 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
     return { ok: false, error: 'A piece in your bag has sold out. Please review your bag.' };
   }
 
+  const session = await getSession();
   const isEmail = EMAIL.test(data.contact);
   const order: MockOrder = {
     id: crypto.randomUUID(),
     number: 1000 + Math.floor(Math.random() * 9000),
     createdAt: new Date().toISOString(),
+    ...(session && { customerId: session.customerId }),
     email: isEmail ? data.contact : null,
     phone: data.phone,
     firstName: data.firstName,

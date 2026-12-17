@@ -70,6 +70,8 @@ export type MockOrder = {
   /** Display number, e.g. 1042. */
   number: number;
   createdAt: string;
+  /** Set when it was placed signed in. */
+  customerId?: string;
   email: string | null;
   phone: string;
   firstName: string;

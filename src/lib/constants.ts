@@ -15,6 +15,9 @@ export const ROUTES = {
   thankYou: '/checkout/thank-you',
   account: '/account',
   login: '/account/login',
+  orders: '/account/orders',
+  addresses: '/account/addresses',
+  profile: '/account/profile',
   order: (id: string) => `/account/orders/${id}`,
   contact: '/pages/contact',
   page: (handle: InfoPageHandle) => `/pages/${handle}`,
@@ -210,6 +213,17 @@ export const QUICK_CATEGORY_CHIPS: (NavLink & { active?: boolean; sale?: boolean
   { label: 'Saree', href: ROUTES.collection('saree') },
   { label: 'New In', href: ROUTES.collection('new-arrivals') },
   { label: 'Sale', href: ROUTES.collection('sale'), sale: true },
+];
+
+/* ----------------------------------------------------------------- Account */
+
+/** The wishlist lives outside /account; the marker keeps Account active in the tab bar. */
+export const ACCOUNT_NAV: NavLink[] = [
+  { label: 'Overview', href: ROUTES.account },
+  { label: 'Orders', href: ROUTES.orders },
+  { label: 'Addresses', href: ROUTES.addresses },
+  { label: 'Profile', href: ROUTES.profile },
+  { label: 'Wishlist', href: `${ROUTES.wishlist}?from=account` },
 ];
 
 /* ------------------------------------------------------------- Route config */

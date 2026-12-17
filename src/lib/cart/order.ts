@@ -22,15 +22,20 @@ export async function saveOrder(order: MockOrder): Promise<void> {
   });
 }
 
-/** The saved order when its id matches, else null. */
-export async function readOrder(id: string | undefined): Promise<MockOrder | null> {
-  if (!id) return null;
+/** The order last placed in this browser, if any. */
+export async function readLastOrder(): Promise<MockOrder | null> {
   const raw = (await cookies()).get(ORDER_COOKIE)?.value;
   if (!raw) return null;
   try {
-    const order = JSON.parse(raw) as MockOrder;
-    return order && order.id === id ? order : null;
+    const order = JSON.parse(raw) as MockOrder | null;
+    return order?.id ? order : null;
   } catch {
     return null;
   }
+}
+
+/** The saved order when its id matches, else null. */
+export async function readOrder(id: string | undefined): Promise<MockOrder | null> {
+  const order = id ? await readLastOrder() : null;
+  return order && order.id === id ? order : null;
 }

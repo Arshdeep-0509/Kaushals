@@ -19,6 +19,7 @@ import { ROUTES, SEARCH_SUGGESTIONS } from '@/lib/constants';
 import { toCardData } from '../mappers';
 import type { DataProvider } from '../provider';
 import { mockCollections, publicCollection, type MockCollection } from './collections';
+import { getMockCustomer, getMockOrders, mockOrdersFor } from './customer';
 import { mockHome } from './home';
 import { mockProducts, type MockProduct } from './products';
 import { mockSizeCharts } from './size-charts';
@@ -298,6 +299,18 @@ export const mockProvider: DataProvider = {
       .sort((a, b) => b.score - a.score || a.item.salesRank - b.item.salesRank)
       .slice(0, limit)
       .map(({ item }) => item.card);
+  },
+
+  async getCustomer({ session }) {
+    return getMockCustomer(session);
+  },
+
+  async getOrders(context, query) {
+    return getMockOrders(context, query);
+  },
+
+  async getOrder(context, id) {
+    return mockOrdersFor(context).find((order) => order.id === id) ?? null;
   },
 
   async loadWishlist(customerId) {
