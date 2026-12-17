@@ -14,6 +14,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Sheet, SheetClose, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { useIsMobile } from '@/hooks/use-media-query';
 import { ROUTES } from '@/lib/constants';
+import { slugify } from '@/lib/listing/facets';
 import type { WishlistProduct } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
@@ -82,7 +83,7 @@ function SizeChips({
 export function WishlistCard({ product, view, readOnly, onRemove, onMove }: WishlistCardProps) {
   const { card } = product;
   const isMobile = useIsMobile();
-  const href = `${ROUTES.product(card.handle)}${view.colour ? `?colour=${encodeURIComponent(view.colour)}` : ''}`;
+  const href = `${ROUTES.product(card.handle)}${view.colour ? `?colour=${slugify(view.colour)}` : ''}`;
   const nameId = React.useId();
   const [chooser, setChooser] = React.useState<'size' | 'notify' | null>(null);
   const [selected, setSelected] = React.useState<string | null>(null);
@@ -166,7 +167,8 @@ export function WishlistCard({ product, view, readOnly, onRemove, onMove }: Wish
             decorative
           />
         </Link>
-        <div className="pointer-events-none absolute top-3 left-3 flex flex-col items-start gap-1.5">
+        {/* Mobile: tighter badges, so "Back in stock" clears the remove button. */}
+        <div className="pointer-events-none absolute top-2 left-2 flex flex-col items-start gap-1.5 md:top-3 md:left-3 max-md:[&>span]:px-1.5 max-md:[&>span]:text-[10px] max-md:[&>span]:tracking-[0.1em]">
           {view.soldOut ? (
             <ProductBadge badge="Sold out" />
           ) : (

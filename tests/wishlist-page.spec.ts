@@ -34,6 +34,16 @@ const bagLabel = (page: Page, mobile: boolean) =>
     ? page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: /^Bag, / })
     : page.getByRole('banner').getByRole('link', { name: /^Bag, / });
 
+/** The bag drawer opened: wait until it holds focus (Escape before that is lost), then close. */
+async function closeBag(page: Page) {
+  const drawer = page.getByRole('dialog', { name: /Your Bag/ });
+  await expect(drawer).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(1); // the size or bulk dialog has gone
+  await expect(drawer.getByRole('button', { name: 'Close bag' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(drawer).toBeHidden();
+}
+
 test.describe('wishlist page', () => {
   test('save 3, move the unsized one to the bag via the size picker, remove + Undo, empty state', async ({
     page,
@@ -63,20 +73,18 @@ test.describe('wishlist page', () => {
 
     await expect(page.getByText('Moved to bag')).toBeVisible();
     await expect(card(page, UNSIZED)).toHaveCount(0);
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('(2 pieces)');
     if (!mobile) {
-      // md+: the bag drawer opens with the piece.
-      await expect(page.getByRole('dialog', { name: /Your Bag/ })).toBeVisible();
-      await page.keyboard.press('Escape');
+      // md+: the bag drawer opens with the piece (and hides the page from the a11y tree).
+      await closeBag(page);
     }
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('(2 pieces)');
     await expect(bagLabel(page, mobile)).toHaveAccessibleName('Bag, 1 item');
 
     // A saved size moves straight to the bag (no picker).
     await card(page, SIZED).getByRole('button', { name: 'Move to bag' }).click();
     await expect(card(page, SIZED)).toHaveCount(0);
     if (!mobile) {
-      await expect(page.getByRole('dialog', { name: /Your Bag/ })).toBeVisible();
-      await page.keyboard.press('Escape');
+      await closeBag(page);
     }
     await expect(bagLabel(page, mobile)).toHaveAccessibleName('Bag, 2 items');
 
@@ -142,10 +150,59 @@ test.describe('wishlist page', () => {
     }
   });
 
+  test('bulk move: the dialog lists pieces needing a size and moves the rest', async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name === 'mobile', 'Bulk actions are md+');
+    await save(page, `/products/${UNSIZED}`);
+    await page.goto('/wishlist');
+    await page.getByRole('button', { name: 'Move all available to bag' }).click();
+    const none = page.getByRole('dialog', { name: 'Choose a size first' });
+    await expect(none).toContainText('[Product name] · Ivory');
+    await none.getByRole('button', { name: 'Close' }).first().click();
+
+    await save(page, `/products/${SIZED}?size=s`);
+    await page.goto('/wishlist');
+    await page.getByRole('button', { name: 'Move all available to bag' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Move 1 piece to your bag?' });
+    await expect(dialog.getByRole('listitem')).toHaveCount(1);
+    await dialog.getByRole('button', { name: 'Move 1 to bag' }).click();
+    await closeBag(page);
+    await expect(saved(page)).toHaveCount(1);
+    await expect(card(page, UNSIZED)).toHaveCount(1);
+  });
+
+  test('sold out: badge and Notify me form; links keep the saved colour', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() =>
+      localStorage.setItem(
+        'kaushals:wishlist',
+        JSON.stringify([
+          {
+            handle: 'kurti-brown-handloom-06',
+            colour: 'Ivory',
+            addedAt: '2026-12-01T10:00:00.000Z',
+          },
+        ]),
+      ),
+    );
+    await page.goto('/wishlist');
+    const piece = card(page, 'kurti-brown-handloom-06');
+    await expect(piece.getByText('Sold out')).toBeVisible();
+    await expect(piece.getByRole('heading').getByRole('link')).toHaveAttribute(
+      'href',
+      '/products/kurti-brown-handloom-06?colour=ivory',
+    );
+    await piece.getByRole('button', { name: 'Notify me' }).click();
+    await expect(page.getByRole('dialog').getByLabel('Email for restock alert')).toBeVisible();
+  });
+
   test('has no axe violations', async ({ page }) => {
     await save(page, `/products/${UNSIZED}`);
     await page.goto('/wishlist');
     await expect(saved(page)).toHaveCount(1);
+    // Cards fade in: half-transparent text would fail the contrast check.
+    await expect(saved(page).first().locator('xpath=ancestor::li')).toHaveCSS('opacity', '1');
     const { violations } = await new AxeBuilder({ page }).include('main').analyze();
     expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
   });

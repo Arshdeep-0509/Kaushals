@@ -43,7 +43,16 @@ export async function getWishlistProducts(handles: unknown): Promise<WishlistPro
           {
             card: toCardData(product),
             variants: product.variants.map(
-              ({ id, size, colour, available, quantityAvailable, price, compareAtPrice, image }) => ({
+              ({
+                id,
+                size,
+                colour,
+                available,
+                quantityAvailable,
+                price,
+                compareAtPrice,
+                image,
+              }) => ({
                 id,
                 size,
                 colour,

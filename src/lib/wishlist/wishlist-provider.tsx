@@ -4,6 +4,7 @@ import * as React from 'react';
 
 import { mergeAccountWishlist } from '@/app/actions/wishlist';
 import { useCart } from '@/components/cart/cart-provider';
+import { useMounted } from '@/hooks/use-mounted';
 import type { CartLinePreview } from '@/lib/cart/types';
 
 import {
@@ -147,8 +148,17 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
   return <WishlistContext value={value}>{children}</WishlistContext>;
 }
 
+/**
+ * The wishlist. Empty during a component's own hydration pass (as the server rendered it),
+ * then the real list: components inside <Suspense> can hydrate after the provider has
+ * already read localStorage, so the provider's empty server snapshot alone is not enough.
+ */
 export function useWishlist(): WishlistContextValue {
   const value = React.use(WishlistContext);
   if (!value) throw new Error('useWishlist must be used inside <WishlistProvider>');
-  return value;
+  const mounted = useMounted();
+  return React.useMemo(
+    () => (mounted ? value : { ...value, items: EMPTY, count: 0, has: () => false }),
+    [mounted, value],
+  );
 }

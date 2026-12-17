@@ -81,6 +81,30 @@ test.describe('wishlist', () => {
     await expect(heart(cards(page).first())).toHaveAttribute('aria-pressed', 'false');
   });
 
+  test('a saved piece causes no hydration mismatch on any page', async ({ page }) => {
+    const errors: string[] = [];
+    const record = (text: string) => {
+      if (/#418|#423|#425|[Hh]ydrat/.test(text))
+        errors.push(`${page.url()}: ${text.slice(0, 120)}`);
+    };
+    page.on('pageerror', (error) => record(error.message));
+    page.on('console', (message) => record(message.text()));
+    await page.addInitScript(() =>
+      localStorage.setItem(
+        'kaushals:wishlist',
+        JSON.stringify([{ handle: 'kurti-gold-tissue-05', addedAt: '2026-12-01T10:00:00.000Z' }]),
+      ),
+    );
+    for (const path of ['/', '/shop/kurti', '/wishlist', '/products/kurti-gold-tissue-05']) {
+      await page.goto(path);
+      // Filled hearts and cards only appear once the page has hydrated.
+      await expect(
+        page.getByRole('button', { name: 'Remove from wishlist', includeHidden: true }).first(),
+      ).toBeAttached();
+    }
+    expect(errors).toEqual([]);
+  });
+
   test('menus show the wishlist count', async ({ page }, info) => {
     test.skip(info.project.name === 'desktop', 'Menus are tablet and mobile');
     await openKurti(page);

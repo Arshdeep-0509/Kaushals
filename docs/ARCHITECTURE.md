@@ -126,6 +126,12 @@ src/
                             aria-pressed, pop on save, "Saved to wishlist · View" / "Removed ·
                             Undo" toasts), wishlist-badge (header / bag top bar count),
                             use-move-to-wishlist (bag page and drawer).
+                            /wishlist: wishlist-page (client body: toolbar, guest notice, animated
+                            grid, bulk move, empty state, recommendations; ?items=h1,h2 is a
+                            read-only shared list), wishlist-card (Move to bag asks for a size in a
+                            popover on md+ / sheet on mobile; Notify me when sold out),
+                            wishlist-view.ts (pure: saved colour, price drop, back in stock, sort),
+                            wishlist-skeleton. Layout animations load motion's domMax here only.
     account/                Account and order views. Later prompt.
   hooks/
     use-media-query.ts      SSR-safe matchMedia; useIsMobile / useIsTablet / useIsDesktop.
@@ -159,7 +165,8 @@ src/
                             storage event syncs tabs; moveToBag; mergeWithAccount for sign-in).
                             Account sync: loadWishlist / syncWishlist in lib/data (mock: in
                             memory; Shopify: customer metafield custom.wishlist) via
-                            app/actions/wishlist.ts, which also has getWishlistCards(handles).
+                            app/actions/wishlist.ts, which also has getWishlistCards,
+                            getWishlistProducts (card + variants) and getWishlistRecommendations.
     types.ts                Domain types mirroring the Shopify product CSV.
     schemas.ts              Zod schemas for server actions (server-only).
     validation.ts           Client-side form rules (no zod in the browser); keep in sync with schemas.

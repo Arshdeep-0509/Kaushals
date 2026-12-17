@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { AnimatePresence, LazyMotion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, LazyMotion, useIsPresent, useReducedMotion } from 'motion/react';
 import * as m from 'motion/react-m';
 import { Heart, Share2, X } from 'lucide-react';
 
@@ -49,6 +49,8 @@ import {
 
 /** Layout animations (cards closing up after a removal) need domMax; only this page loads it. */
 const loadMaxFeatures = () => import('motion/react').then((mod) => mod.domMax);
+
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 const NOTICE_KEY = 'kaushals:wishlist-notice-dismissed';
 
@@ -304,6 +306,27 @@ function Recommendations({ cards }: { cards: ProductCardData[] }) {
 
 /* ------------------------------------------------------------------------ Page */
 
+/** Matches --duration-base: a leaving card collapses and fades. */
+const LEAVE_MS = 300;
+
+/**
+ * Collapses a leaving card's height. Plain CSS, because popLayout pins the list item's own
+ * size, and a nested motion exit can stall and leave the card behind.
+ */
+function Collapse({ children }: { children: React.ReactNode }) {
+  const present = useIsPresent();
+  return (
+    <div
+      className={cn(
+        'transition-[height] duration-(--duration-base) ease-luxe motion-reduce:transition-none',
+        present ? 'h-full' : 'h-0 overflow-hidden',
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
 type WishlistPageProps = {
   /** Bestsellers for the empty state (server-rendered data). */
   bestsellers: ProductCardData[];
@@ -324,7 +347,7 @@ export function WishlistPage({ bestsellers, shared }: WishlistPageProps) {
   const reduce = useReducedMotion() ?? false;
   const [sort, setSort] = React.useState<WishlistSort>('recent');
   const [bulkOpen, setBulkOpen] = React.useState(false);
-  const regionRef = React.useRef<HTMLElement>(null);
+  const regionRef = React.useRef<HTMLDivElement>(null);
 
   const readOnly = shared !== null;
   const handles = shared ?? wishlist.items.map((i) => i.handle);
@@ -347,11 +370,26 @@ export function WishlistPage({ bestsellers, shared }: WishlistPageProps) {
   if (ready && firstBatch === null) setFirstBatch(new Set(rows.map((r) => r.product.card.handle)));
 
   const count = rows.length;
+
+  // Keep the grid mounted until the last card has finished leaving, then show the empty state.
+  const [gridShown, setGridShown] = React.useState(false);
+  if (ready && count > 0 && !gridShown) setGridShown(true);
+  React.useEffect(() => {
+    if (count > 0 || !gridShown) return;
+    const timer = window.setTimeout(() => setGridShown(false), reduce ? 0 : LEAVE_MS);
+    return () => window.clearTimeout(timer);
+  }, [count, gridShown, reduce]);
+
+  /** The focused button leaves with its card: keep focus on the page, without scrolling. */
+  const focusRegion = () => regionRef.current?.focus({ preventScroll: true });
+
   const countLabel = `${count} ${count === 1 ? 'piece' : 'pieces'}`;
 
   const remove = (handle: string) => {
     const removed = wishlist.remove(handle);
-    regionRef.current?.focus();
+    focusRegion();
+    // Undo brings it back at once, without its first-load stagger delay.
+    setFirstBatch((batch) => new Set([...(batch ?? [])].filter((h) => h !== handle)));
     if (removed) {
       notify('Removed from wishlist', {
         action: { label: 'Undo', onClick: () => wishlist.restore(removed) },
@@ -373,7 +411,7 @@ export function WishlistPage({ bestsellers, shared }: WishlistPageProps) {
       notify('Could not add to bag', { description: 'Please try again.' });
       return false;
     }
-    regionRef.current?.focus();
+    focusRegion();
     notify('Moved to bag', {
       description: `${product.card.title} · ${variant.colour} · ${variant.size}`,
       action: { label: 'View bag', onClick: () => router.push(ROUTES.cart) },
@@ -395,6 +433,10 @@ export function WishlistPage({ bestsellers, shared }: WishlistPageProps) {
         previewOf(row.product, row.view.direct!),
       );
       if (ok) moved += 1;
+    }
+    focusRegion();
+    if (moved < movable.length) {
+      notify('Some pieces could not be moved', { description: 'They are still in your wishlist.' });
     }
     if (moved) {
       notify(`Moved ${moved} ${moved === 1 ? 'piece' : 'pieces'} to bag`, {
@@ -424,7 +466,7 @@ export function WishlistPage({ bestsellers, shared }: WishlistPageProps) {
   const showToolbar = ready && count > 0 && !readOnly;
 
   return (
-    <div className="pb-16 md:pb-20 lg:pb-24">
+    <div ref={regionRef} tabIndex={-1} className="pb-16 outline-none md:pb-20 lg:pb-24">
       <div className="container-site pt-6 md:pt-8 lg:pt-10">
         {/* Header */}
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-8">
@@ -455,7 +497,8 @@ export function WishlistPage({ bestsellers, shared }: WishlistPageProps) {
                 className={cn(
                   'gap-2',
                   isMobile
-                    ? 'h-10 flex-1 rounded-full text-[11px] font-medium tracking-[0.16em] uppercase'
+                    ? // 40px pill; the pseudo-element keeps the tap target at 44px.
+                      'relative h-10 min-h-10 flex-1 rounded-full text-[11px] font-medium tracking-[0.16em] uppercase after:absolute after:inset-x-0 after:-inset-y-0.5'
                     : 'h-11 px-5',
                 )}
               >
@@ -482,7 +525,7 @@ export function WishlistPage({ bestsellers, shared }: WishlistPageProps) {
 
         {!ready ? (
           <WishlistGridSkeleton />
-        ) : count === 0 ? (
+        ) : count === 0 && !gridShown ? (
           readOnly ? (
             <p className="mt-10 text-center text-sm text-brown-soft">
               These pieces are no longer available.
@@ -491,13 +534,12 @@ export function WishlistPage({ bestsellers, shared }: WishlistPageProps) {
             <EmptyState bestsellers={bestsellers} />
           )
         ) : (
-          <section
-            ref={regionRef}
-            tabIndex={-1}
-            aria-label="Saved pieces"
-            className="mt-6 outline-none md:mt-8"
-          >
-            {!readOnly && movable.length > 0 ? (
+          <section aria-labelledby="wishlist-pieces" className="relative mt-6 md:mt-8">
+            {/* Card titles are h3. */}
+            <h2 id="wishlist-pieces" className="sr-only">
+              Saved pieces
+            </h2>
+            {!readOnly && movable.length + needSize.length > 0 ? (
               <div className="mb-5 hidden justify-end md:flex">
                 <button
                   type="button"
@@ -510,8 +552,9 @@ export function WishlistPage({ bestsellers, shared }: WishlistPageProps) {
               </div>
             ) : null}
             <LazyMotion features={loadMaxFeatures}>
-              <ul className={WISHLIST_GRID}>
-                <AnimatePresence mode="popLayout" initial={false}>
+              <ul className={cn(WISHLIST_GRID, 'relative')}>
+                {/* popLayout: the others close up while the leaving card collapses and fades. */}
+                <AnimatePresence mode="popLayout">
                   {rows.map((row, index) => {
                     const handle = row.product.card.handle;
                     const staggered = firstBatch?.has(handle) ?? false;
@@ -525,25 +568,26 @@ export function WishlistPage({ bestsellers, shared }: WishlistPageProps) {
                           y: 0,
                           transition: {
                             duration: reduce ? 0.01 : 0.6,
-                            ease: [0.22, 1, 0.36, 1],
+                            ease: EASE,
                             delay: staggered && !reduce ? Math.min(index * 0.06, 0.6) : 0,
                           },
                         }}
                         exit={{
                           opacity: 0,
-                          scale: reduce ? 1 : 0.96,
-                          transition: { duration: reduce ? 0.01 : 0.3, ease: [0.22, 1, 0.36, 1] },
+                          transition: { duration: reduce ? 0.01 : LEAVE_MS / 1000, ease: EASE },
                         }}
-                        transition={{ layout: { duration: 0.3, ease: [0.22, 1, 0.36, 1] } }}
+                        transition={{ layout: { duration: 0.3, ease: EASE } }}
                         className="min-w-0"
                       >
-                        <WishlistCard
-                          product={row.product}
-                          view={row.view}
-                          readOnly={readOnly}
-                          onRemove={() => remove(handle)}
-                          onMove={(variant) => move(row.product, variant)}
-                        />
+                        <Collapse>
+                          <WishlistCard
+                            product={row.product}
+                            view={row.view}
+                            readOnly={readOnly}
+                            onRemove={() => remove(handle)}
+                            onMove={(variant) => move(row.product, variant)}
+                          />
+                        </Collapse>
                       </m.li>
                     );
                   })}
@@ -559,10 +603,14 @@ export function WishlistPage({ bestsellers, shared }: WishlistPageProps) {
       <Dialog open={bulkOpen} onOpenChange={setBulkOpen}>
         <DialogContent className="max-w-[480px]">
           <DialogTitle className="font-display text-2xl font-normal text-brown">
-            Move {movable.length} {movable.length === 1 ? 'piece' : 'pieces'} to your bag?
+            {movable.length
+              ? `Move ${movable.length} ${movable.length === 1 ? 'piece' : 'pieces'} to your bag?`
+              : 'Choose a size first'}
           </DialogTitle>
           <DialogDescription className="text-sm text-brown-soft">
-            Pieces saved with a size go straight to your bag.
+            {movable.length
+              ? 'Pieces saved with a size go straight to your bag.'
+              : 'Use Move to bag on each piece to pick its size.'}
           </DialogDescription>
           {needSize.length ? (
             <div className="flex flex-col gap-2">
@@ -579,12 +627,14 @@ export function WishlistPage({ bestsellers, shared }: WishlistPageProps) {
           <div className="mt-2 flex flex-col gap-2.5 sm:flex-row sm:justify-end">
             <DialogClose asChild>
               <Button variant="outline" className="h-12 px-6">
-                Cancel
+                {movable.length ? 'Cancel' : 'Close'}
               </Button>
             </DialogClose>
-            <Button onClick={() => void moveAll()} className="h-12 px-6">
-              Move {movable.length} to bag
-            </Button>
+            {movable.length ? (
+              <Button onClick={() => void moveAll()} className="h-12 px-6">
+                Move {movable.length} to bag
+              </Button>
+            ) : null}
           </div>
         </DialogContent>
       </Dialog>
