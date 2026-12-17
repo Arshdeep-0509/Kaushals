@@ -186,6 +186,14 @@ export const INSTAGRAM_URL = INSTAGRAM_CONFIGURED
 /** Placeholder until the business number is confirmed: https://wa.me/<countrycode><number> */
 export const WHATSAPP_URL = 'https://wa.me/';
 
+/** Placeholder until the support address is confirmed. */
+export const SUPPORT_EMAIL: string = '[email]';
+
+/** "Email us" opens a mail once the address is real; until then, the contact page. */
+export const SUPPORT_EMAIL_HREF = SUPPORT_EMAIL.includes('@')
+  ? `mailto:${SUPPORT_EMAIL}`
+  : ROUTES.contact;
+
 export const SITE_NAME = "Kaushal's";
 
 export const BRAND_LINE = '[Brand line — one sentence about Kaushal’s indo-western craft]';
@@ -225,6 +233,20 @@ export const ACCOUNT_NAV: NavLink[] = [
   { label: 'Addresses', href: ROUTES.addresses },
   { label: 'Profile', href: ROUTES.profile },
   { label: 'Wishlist', href: `${ROUTES.wishlist}?from=account` },
+];
+
+/* -------------------------------------------------------------- Help pages */
+
+/** Sidebar (lg) and pills (below) on the content pages. `short` is the pill label. */
+export const HELP_NAV: (NavLink & { short?: string })[] = [
+  { label: 'About us', short: 'About', href: ROUTES.page('about') },
+  { label: 'Contact', href: ROUTES.contact },
+  { label: 'Shipping', href: ROUTES.page('shipping') },
+  { label: 'Returns & exchanges', short: 'Returns', href: ROUTES.page('returns') },
+  { label: 'Size guide', href: ROUTES.page('size-guide') },
+  { label: 'FAQ', href: ROUTES.page('faq') },
+  { label: 'Privacy policy', short: 'Privacy', href: ROUTES.page('privacy') },
+  { label: 'Terms', href: ROUTES.page('terms') },
 ];
 
 /* ------------------------------------------------------------- Route config */

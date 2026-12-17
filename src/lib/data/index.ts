@@ -16,6 +16,7 @@ import type { Session } from '@/lib/auth/types';
 import { readLastOrder } from '@/lib/cart/order';
 import { env } from '@/lib/env';
 import { DEFAULT_LISTING_STATE } from '@/lib/listing/state';
+import type { Page } from '@/lib/pages/types';
 import type {
   Collection,
   CollectionNeighbours,
@@ -50,6 +51,7 @@ export const CACHE_TAGS = {
   products: 'products',
   collections: 'collections',
   home: 'home',
+  page: (handle: string) => `page:${handle}`,
   product: (handle: string) => `product:${handle}`,
   collection: (handle: string) => `collection:${handle}`,
 } as const;
@@ -117,6 +119,14 @@ export async function getSizeChart(productType: ProductType): Promise<SizeChart 
   cacheLife('days');
   cacheTag(CACHE_TAGS.products);
   return provider().getSizeChart(productType);
+}
+
+/** A content page (about, policies, FAQ, size guide). Null for an unknown handle. */
+export async function getPage(handle: string): Promise<Page | null> {
+  'use cache';
+  cacheLife('days');
+  cacheTag(CACHE_TAGS.page(handle));
+  return provider().getPage(handle);
 }
 
 /**

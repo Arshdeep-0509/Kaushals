@@ -8,6 +8,7 @@ import type {
 } from '@/lib/account/types';
 import type { Session } from '@/lib/auth/types';
 import type { MockOrder } from '@/lib/cart/types';
+import type { Page } from '@/lib/pages/types';
 import type {
   Collection,
   CollectionNeighbours,
@@ -50,6 +51,11 @@ export type DataProvider = {
   getProduct(handle: string): Promise<ProductDetail | null>;
   getProductHandles(): Promise<string[]>;
   getSizeChart(productType: ProductType): Promise<SizeChart | null>;
+  /**
+   * A content page; null for an unknown handle. Shopify: page(handle:) { title body seo
+   * updatedAt }, plus a custom.blocks metafield of metaobjects for the richer blocks.
+   */
+  getPage(handle: string): Promise<Page | null>;
   /** Cards for the given handles, in that order; unknown handles are skipped. */
   getCardsByHandles(handles: string[]): Promise<ProductCardData[]>;
   /** Variants by id with their product's handle, title and type; unknown ids are skipped. */

@@ -30,6 +30,7 @@ import {
   updateMockCustomer,
 } from './customer';
 import { mockHome } from './home';
+import { mockPages } from './pages';
 import { mockProducts, type MockProduct } from './products';
 import { mockSizeCharts } from './size-charts';
 
@@ -253,6 +254,10 @@ export const mockProvider: DataProvider = {
 
   async getSizeChart(productType) {
     return mockSizeCharts[productType] ?? null;
+  },
+
+  async getPage(handle) {
+    return mockPages.find((page) => page.handle === handle) ?? null;
   },
 
   async getProductHandles() {

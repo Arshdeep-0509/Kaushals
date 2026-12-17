@@ -1,9 +1,11 @@
 'use client';
 
+import Link from 'next/link';
 import { Lock, RotateCcw, Sparkles } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import type { Cart } from '@/lib/cart/types';
+import { ROUTES } from '@/lib/constants';
 import { cn, formatINR } from '@/lib/utils';
 
 import { AnimatedValue } from './animated-value';
@@ -186,16 +188,21 @@ export function PriceDetails({ cart }: { cart: Cart }) {
 /** Mobile trust row: three icons. */
 export function TrustRow() {
   const items = [
-    { Icon: Lock, label: 'Secure payment' },
-    { Icon: RotateCcw, label: 'Easy returns' },
-    { Icon: Sparkles, label: 'Handcrafted' },
+    { Icon: Lock, label: 'Secure payment', href: ROUTES.page('faq') },
+    { Icon: RotateCcw, label: 'Easy returns', href: ROUTES.page('returns') },
+    { Icon: Sparkles, label: 'Handcrafted', href: ROUTES.page('craft') },
   ];
   return (
     <ul className="grid grid-cols-3 gap-2 pt-1 text-center text-[11px] text-brown-soft">
-      {items.map(({ Icon, label }) => (
-        <li key={label} className="flex flex-col items-center gap-1.5">
-          <Icon className="size-[22px] text-gold-deep" strokeWidth={1.3} aria-hidden />
-          {label}
+      {items.map(({ Icon, label, href }) => (
+        <li key={label}>
+          <Link
+            href={href}
+            className="flex min-h-11 flex-col items-center gap-1.5 hover:text-brown"
+          >
+            <Icon className="size-[22px] text-gold-deep" strokeWidth={1.3} aria-hidden />
+            {label}
+          </Link>
         </li>
       ))}
     </ul>

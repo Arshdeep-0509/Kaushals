@@ -47,7 +47,7 @@ src/
                             and error.tsx (retry).
     pages/contact/          Contact form page.
     pages/[handle]/         Content pages listed in INFO_PAGES (about, craft, careers, shipping, returns,
-                            size-guide, faq, privacy, terms).
+                            size-guide, faq, privacy, terms), all prerendered. See "Content pages".
     api/revalidate/         Shopify webhook → revalidateTag (stub, returns 200).
     actions/                Server actions ('use server') for client components: search.ts
                             (predictiveSearchAction for the overlay), newsletter.ts (signup stub),
@@ -140,6 +140,10 @@ src/
                             wishlist-skeleton. Layout animations load motion's domMax here only.
     auth/                   login-form (email step, code step, resend), code-input (six boxes:
                             paste and one-time-code autofill), use-sign-out.
+    pages/                  content-page (picks the template: default, faq, about, size-guide;
+                            HelpLayout), blocks (one component per content block), page-parts
+                            (PageHero, QuestionCallout, "On this page"), help-nav (sidebar / pills),
+                            faq-list (live search), size-tables, rich-text (classes for page HTML).
     account/                account-nav (sidebar / tabs, SignOutLink), overview (mobile tiles and
                             md+ summary cards), orders-list (md+ table, mobile cards with filter
                             pills, load more), order-card, status-pill, wishlist-summary,
@@ -200,7 +204,10 @@ src/
                             cost, discount rules, clamp, free-shipping remainder; client-safe),
                             server.ts (server-only cookie repository: read, price, write).
     last-listing.ts         sessionStorage key for the last listing URL (product back button).
-    sanitize-html.ts        Allow-list sanitiser for product descriptions (p, ul, ol, li, strong, em, br).
+    sanitize-html.ts        Allow-list sanitisers: sanitizeHtml (product descriptions: text and lists),
+                            sanitizePageHtml (pages: also h2, h3 and safe links), htmlToText.
+    pages/                  types.ts (Page and its Block union), content.ts (prepareBody: safe HTML,
+                            heading ids and table of contents; matchesFaq).
     product-json-ld.ts      schema.org Product with one Offer per variant.
     design-tokens.ts        JS mirror of the CSS tokens, plus product swatch colours.
   styles/                   Reserved. Global CSS stays in app/globals.css.
@@ -329,6 +336,20 @@ components from their own file** (`@/components/common/product-card`). A barrel 
   Shopify app; this page is a courtesy copy.
 - Filters run on the server, so pages of 10 stay right; "Returns" means Returned, and
   cancelled orders show only under "All".
+
+## Content pages
+
+- `getPage(handle)` returns a `Page` with a `body` of typed blocks. Mock pages live in
+  `lib/data/mock/pages.ts`; every sentence in [brackets] is for the client to replace.
+- To add a page: add it to the mock (later: Shopify), add its handle to `INFO_PAGES`, and to
+  `HELP_NAV` if it belongs in the sidebar. To add a block: extend `Block` and `PageBlock`.
+- Page HTML is always sanitised by `prepareBody` before rendering. It gives each h2 an id and
+  builds "On this page" from them (sidebar from xl, a disclosure below). Anchored headings use
+  `anchorOffset`, so they land below the sticky header.
+- **Shopify:** policies are `page.body` (one richtext block). FAQ groups, image + text, stats,
+  quotes and size tables come from metaobjects in a `custom.blocks` page metafield.
+- Placeholders to fill in `constants.ts`: SUPPORT_EMAIL ("Email us" opens the contact page
+  until it is real) and WHATSAPP_URL.
 
 ## Site chrome rules
 

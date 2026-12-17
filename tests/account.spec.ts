@@ -362,6 +362,7 @@ test.describe('account', () => {
   });
 
   test('has no axe violations', async ({ page }) => {
+    test.slow(); // signs in, then audits six pages
     await signIn(page);
     for (const path of [
       '/account',
