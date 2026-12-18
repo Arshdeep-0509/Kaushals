@@ -20,6 +20,7 @@ import { validateEmail } from '@/lib/validation';
 import { useWishlist } from '@/lib/wishlist/wishlist-provider';
 
 import { CodeInput } from './code-input';
+import { toast } from '@/lib/toast';
 
 const EMPTY = Array.from({ length: CODE_LENGTH }, () => '');
 const FAILED = 'Something went wrong. Please try again.';
@@ -127,6 +128,8 @@ export function LoginForm() {
     setPending(null);
     if (!result.ok) {
       setError(result.error);
+      // Correctable problems stay inline; a failed request also gets a toast.
+      if (result.error === FAILED) toast.error('We couldn’t send a code', result.error);
       return;
     }
     if (result.devCode) notify(`Development code: ${result.devCode}`);
@@ -159,6 +162,7 @@ export function LoginForm() {
     if (!result.ok) {
       setPending(null);
       setError(result.error);
+      if (result.error === FAILED) toast.error('We couldn’t sign you in', result.error);
       setNeedsNewCode(result.needsNewCode);
       setDigits(EMPTY);
       setShake(true);

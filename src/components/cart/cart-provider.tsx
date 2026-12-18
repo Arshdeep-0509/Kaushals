@@ -15,6 +15,7 @@ import { notify } from '@/components/ui/notify';
 import { useMounted } from '@/hooks/use-mounted';
 import { clampQuantity, emptyCart, withTotals } from '@/lib/cart/math';
 import type { Cart, CartActionResult, CartLinePreview } from '@/lib/cart/types';
+import { blockedOffline } from '@/lib/online';
 
 /*
  * Client cart: the server's cart (from the cart server actions) plus optimistic changes.
@@ -154,8 +155,10 @@ export function CartProvider({
   const queue = React.useRef<Promise<unknown>>(Promise.resolve());
 
   const run = React.useCallback(
-    (change: Optimistic | null, call: () => Promise<CartActionResult>) =>
-      new Promise<CartActionResult | null>((resolve) => {
+    (change: Optimistic | null, call: () => Promise<CartActionResult>) => {
+      // Offline: say so and change nothing (no optimistic update to roll back).
+      if (blockedOffline('bag')) return Promise.resolve(null);
+      return new Promise<CartActionResult | null>((resolve) => {
         setChangeId((n) => n + 1);
         startTransition(async () => {
           if (change) applyOptimistic(change);
@@ -172,7 +175,8 @@ export function CartProvider({
             resolve(null);
           }
         });
-      }),
+      });
+    },
     [applyOptimistic],
   );
 

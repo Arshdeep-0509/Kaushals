@@ -32,12 +32,14 @@ function usePrefetchOverlaysOnIntent() {
     const prefetch = () => {
       events.forEach((e) => window.removeEventListener(e, prefetch));
       const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 200));
+      // Best effort: offline, a chunk fails now and loads when the overlay first opens.
+      const warm = (load: () => Promise<unknown>) => void load().catch(() => {});
       idle(() => {
-        void loadTabletMenu();
-        void loadMobileMenu();
-        void loadSearchOverlay();
-        void loadCartDrawer();
-        void import('@/components/ui/sonner');
+        warm(loadTabletMenu);
+        warm(loadMobileMenu);
+        warm(loadSearchOverlay);
+        warm(loadCartDrawer);
+        warm(() => import('@/components/ui/sonner'));
       });
     };
     events.forEach((e) => window.addEventListener(e, prefetch, { once: true, passive: true }));

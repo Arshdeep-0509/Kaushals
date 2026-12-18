@@ -5,6 +5,7 @@ import { Check } from 'lucide-react';
 
 import { requestBackInStock } from '@/app/actions/back-in-stock';
 import { Button } from '@/components/ui/button';
+import { toast } from '@/lib/toast';
 import { validateEmail } from '@/lib/validation';
 import { cn } from '@/lib/utils';
 
@@ -57,9 +58,16 @@ export function NotifyMe({
     }
     setError(null);
     startTransition(async () => {
-      const result = await requestBackInStock(handle, variantId, value);
-      if (result.ok) setDone(true);
-      else setError(result.error);
+      const result = await requestBackInStock(handle, variantId, value).catch(() => ({
+        ok: false as const,
+        error: 'Please try again in a moment.',
+      }));
+      if (result.ok) {
+        setDone(true);
+      } else {
+        setError(result.error);
+        toast.error('We couldn’t save your request', result.error);
+      }
     });
   };
 

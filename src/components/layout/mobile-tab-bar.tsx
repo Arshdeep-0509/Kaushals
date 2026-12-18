@@ -16,6 +16,7 @@ import {
 import { cn } from '@/lib/utils';
 
 import { useUI } from './ui-provider';
+import { useBottomUi } from '@/lib/bottom-ui';
 
 const ICONS: Record<TabBarIcon, LucideIcon> = {
   Home,
@@ -46,11 +47,13 @@ export function MobileTabBar({ pathname }: { pathname: string }) {
   const count = useCartCount();
   const { session } = useSession();
   const hidden = isTabBarHidden(pathname);
+  const bottomUi = useBottomUi();
 
   if (hidden && !matches(TAB_BAR_RESTORABLE_ROUTES, pathname)) return null;
 
   return (
     <nav
+      ref={bottomUi}
       aria-label="Main"
       className={cn(
         'fixed inset-x-0 bottom-0 z-(--z-tabbar) grid grid-cols-5 border-t border-gold-soft bg-white px-1 pb-[env(safe-area-inset-bottom)] shadow-bar md:hidden',

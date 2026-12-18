@@ -298,7 +298,7 @@ test.describe('account', () => {
     await page.waitForLoadState('networkidle');
 
     await edited.getByRole('button', { name: /^Delete/ }).click();
-    const confirm = page.getByRole('dialog', { name: 'Delete this address?' });
+    const confirm = page.getByRole('alertdialog', { name: 'Delete this address?' });
     await expect(confirm).toContainText('9 Beach Road');
     await confirm.getByRole('button', { name: 'Delete address' }).click();
     await expect(cards).toHaveCount(2);

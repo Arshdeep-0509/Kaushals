@@ -1,4 +1,4 @@
-import { SkeletonCard } from '@/components/common/skeleton-card';
+import { SkeletonCard } from '@/components/common/skeletons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 

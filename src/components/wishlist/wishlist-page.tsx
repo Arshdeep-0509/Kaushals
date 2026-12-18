@@ -39,6 +39,9 @@ import { useWishlist } from '@/lib/wishlist/wishlist-provider';
 
 import { WishlistCard } from './wishlist-card';
 import { WISHLIST_GRID, WishlistGridSkeleton } from './wishlist-skeleton';
+import { blockedOffline } from '@/lib/online';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { toast } from '@/lib/toast';
 import {
   previewOf,
   sortRows,
@@ -228,7 +231,7 @@ async function shareList(handles: string[]) {
 
 /* ------------------------------------------------------------------ Empty state */
 
-function EmptyState({ bestsellers }: { bestsellers: ProductCardData[] }) {
+export function EmptyState({ bestsellers }: { bestsellers: ProductCardData[] }) {
   return (
     <div className="flex flex-col items-center pt-10 text-center md:pt-14">
       <Heart className="size-12 text-gold-deep" strokeWidth={1} aria-hidden />
@@ -342,6 +345,9 @@ type WishlistPageProps = {
  * mount: a skeleton until the store has hydrated and the products have loaded, then the
  * grid (staggered in on first load; cards close up with a layout animation on removal).
  */
+const toolbarLink =
+  'min-h-11 cursor-pointer text-xs font-medium tracking-[0.16em] text-brown uppercase underline decoration-gold underline-offset-4 hover:text-ink';
+
 export function WishlistPage({ bestsellers, shared, signedIn }: WishlistPageProps) {
   const wishlist = useWishlist();
   const ui = useUI();
@@ -350,6 +356,7 @@ export function WishlistPage({ bestsellers, shared, signedIn }: WishlistPageProp
   const reduce = useReducedMotion() ?? false;
   const [sort, setSort] = React.useState<WishlistSort>('recent');
   const [bulkOpen, setBulkOpen] = React.useState(false);
+  const [clearOpen, setClearOpen] = React.useState(false);
   const regionRef = React.useRef<HTMLDivElement>(null);
 
   const readOnly = shared !== null;
@@ -389,14 +396,13 @@ export function WishlistPage({ bestsellers, shared, signedIn }: WishlistPageProp
   const countLabel = `${count} ${count === 1 ? 'piece' : 'pieces'}`;
 
   const remove = (handle: string) => {
+    if (blockedOffline('wishlist')) return;
     const removed = wishlist.remove(handle);
     focusRegion();
     // Undo brings it back at once, without its first-load stagger delay.
     setFirstBatch((batch) => new Set([...(batch ?? [])].filter((h) => h !== handle)));
     if (removed) {
-      notify('Removed from wishlist', {
-        action: { label: 'Undo', onClick: () => wishlist.restore(removed) },
-      });
+      toast.removedWithUndo('Removed from wishlist', () => wishlist.restore(removed));
     }
   };
 
@@ -405,6 +411,7 @@ export function WishlistPage({ bestsellers, shared, signedIn }: WishlistPageProp
   };
 
   const move = async (product: WishlistProduct, variant: WishlistProduct['variants'][number]) => {
+    if (blockedOffline('bag')) return false;
     const ok = await wishlist.moveToBag(
       product.card.handle,
       variant.id,
@@ -428,6 +435,7 @@ export function WishlistPage({ bestsellers, shared, signedIn }: WishlistPageProp
   const needSize = rows.filter((r) => !r.view.direct && !r.view.soldOut);
   const moveAll = async () => {
     setBulkOpen(false);
+    if (blockedOffline('bag')) return;
     let moved = 0;
     for (const row of movable) {
       const ok = await wishlist.moveToBag(
@@ -449,7 +457,18 @@ export function WishlistPage({ bestsellers, shared, signedIn }: WishlistPageProp
     }
   };
 
+  const clearAll = () => {
+    setClearOpen(false);
+    if (blockedOffline('wishlist')) return;
+    const cleared = [...wishlist.items];
+    wishlist.clear();
+    toast.removedWithUndo('Wishlist cleared', () =>
+      [...cleared].reverse().forEach((item) => wishlist.restore(item)),
+    );
+  };
+
   const addAll = () => {
+    if (blockedOffline('wishlist')) return;
     const toAdd = rows.filter((r) => !wishlist.has(r.product.card.handle));
     for (const row of [...toAdd].reverse()) {
       wishlist.add(row.product.card.handle, {
@@ -542,16 +561,26 @@ export function WishlistPage({ bestsellers, shared, signedIn }: WishlistPageProp
             <h2 id="wishlist-pieces" className="sr-only">
               Saved pieces
             </h2>
-            {!readOnly && movable.length + needSize.length > 0 ? (
-              <div className="mb-5 hidden justify-end md:flex">
+            {!readOnly ? (
+              <div className="mb-3 flex justify-end gap-6 md:mb-5">
                 <button
                   type="button"
-                  onClick={() => setBulkOpen(true)}
+                  onClick={() => setClearOpen(true)}
                   aria-haspopup="dialog"
-                  className="min-h-11 cursor-pointer text-xs font-medium tracking-[0.16em] text-brown uppercase underline decoration-gold underline-offset-4 hover:text-ink"
+                  className={toolbarLink}
                 >
-                  Move all available to bag
+                  Clear wishlist
                 </button>
+                {movable.length + needSize.length > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => setBulkOpen(true)}
+                    aria-haspopup="dialog"
+                    className={cn(toolbarLink, 'hidden md:inline')}
+                  >
+                    Move all available to bag
+                  </button>
+                ) : null}
               </div>
             ) : null}
             <LazyMotion features={loadMaxFeatures}>
@@ -602,6 +631,20 @@ export function WishlistPage({ bestsellers, shared, signedIn }: WishlistPageProp
       </div>
 
       {!readOnly && ready && count > 0 ? <Recommendations cards={recommendations} /> : null}
+
+      <ConfirmDialog
+        open={clearOpen}
+        onOpenChange={setClearOpen}
+        title="Clear your wishlist?"
+        description={`All ${countLabel} will be removed. You can undo this straight after.`}
+        cancelLabel="Keep them"
+        confirmLabel="Clear wishlist"
+        onConfirm={clearAll}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          focusRegion();
+        }}
+      />
 
       <Dialog open={bulkOpen} onOpenChange={setBulkOpen}>
         <DialogContent className="max-w-[480px]">

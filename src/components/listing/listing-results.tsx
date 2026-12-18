@@ -6,7 +6,7 @@ import { LoaderCircle } from 'lucide-react';
 
 import { loadMoreProducts } from '@/app/actions/listing';
 import { ProductCard } from '@/components/common/product-card';
-import { SkeletonCard } from '@/components/common/skeleton-card';
+import { SkeletonCard } from '@/components/common/skeletons';
 import { Stagger, StaggerItem } from '@/components/motion/stagger';
 import { Button } from '@/components/ui/button';
 import type { FilterGroup } from '@/lib/listing/filters';

@@ -35,9 +35,15 @@ export default async function ProductNotFound() {
           ))}
         </ProductGrid>
       ) : null}
-      <Button asChild variant="outline" className="mt-10 h-[50px] px-8">
-        <Link href={ROUTES.shop}>Browse all products</Link>
-      </Button>
+      {/* Same actions as the site 404: the catalogue, then home as the primary. */}
+      <div className="mt-10 flex w-full flex-col gap-2.5 md:w-auto md:flex-row md:gap-3">
+        <Button asChild variant="outline" className="h-12 px-[26px]">
+          <Link href={ROUTES.shop}>Browse all products</Link>
+        </Button>
+        <Button asChild className="h-12 px-[26px]">
+          <Link href={ROUTES.home}>Back to home</Link>
+        </Button>
+      </div>
     </div>
   );
 }

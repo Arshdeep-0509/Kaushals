@@ -16,7 +16,6 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { fieldClasses, Input } from '@/components/ui/input';
-import { notify } from '@/components/ui/notify';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Textarea } from '@/components/ui/textarea';
 import { CONTACT } from '@/lib/constants';
@@ -35,6 +34,8 @@ import {
 } from '@/lib/contact';
 import { cn } from '@/lib/utils';
 import { validateEmail, validatePhone } from '@/lib/validation';
+import { FormAlert } from '@/components/ui/form-alert';
+import { toast } from '@/lib/toast';
 
 type Values = {
   name: string;
@@ -111,6 +112,7 @@ export function ContactForm({
   const [chosenTopic, message] = useWatch({ control: form.control, name: ['topic', 'message'] });
   const bridal = chosenTopic === 'bridal';
   const [sent, setSent] = React.useState(false);
+  const [serverError, setServerError] = React.useState<string | null>(null);
   const panelRef = React.useRef<HTMLDivElement>(null);
   const headingRef = React.useRef<HTMLHeadingElement>(null);
 
@@ -131,6 +133,7 @@ export function ContactForm({
   }, [sent]);
 
   const onSubmit = async ({ eventDate, budget, method, ...values }: Values) => {
+    setServerError(null);
     const elapsed = await fillTime.settled();
     const result = await sendContactMessage({
       ...values,
@@ -148,9 +151,9 @@ export function ContactForm({
       form.setError(field as keyof Values, { message: text }, { shouldFocus: !focused });
       focused = true;
     }
-    notify('Your message was not sent', {
-      description: focused ? result.error : `${result.error} You can also use WhatsApp or email.`,
-    });
+    const detail = focused ? result.error : `${result.error} You can also use WhatsApp or email.`;
+    setServerError(`Your message was not sent. ${detail}`);
+    toast.error('Your message was not sent', detail);
   };
 
   const again = () => {
@@ -405,6 +408,7 @@ export function ContactForm({
           />
         </div>
 
+        <FormAlert message={serverError} />
         <Button
           type="submit"
           aria-disabled={isSubmitting || undefined}

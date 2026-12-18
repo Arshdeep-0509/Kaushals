@@ -12,6 +12,7 @@ import { useUI } from '@/components/layout/ui-provider';
 import { notify } from '@/components/ui/notify';
 import { ROUTES } from '@/lib/constants';
 import { LAST_LISTING_KEY } from '@/lib/last-listing';
+import { OfflineBanner } from '@/components/layout/offline-banner';
 
 const iconButton =
   'relative grid size-11 cursor-pointer place-items-center text-brown transition-opacity duration-(--duration-fast) hover:opacity-80';
@@ -80,6 +81,7 @@ export function ProductTopBar({ title, backLabel }: { title: string; backLabel: 
         <ShoppingBag className="size-5" strokeWidth={1.4} aria-hidden />
         <CartBadge className="top-1.5 right-1" />
       </Link>
+      <OfflineBanner />
     </div>
   );
 }

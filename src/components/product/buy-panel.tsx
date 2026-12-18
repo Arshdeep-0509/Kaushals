@@ -7,7 +7,6 @@ import { Check, ShoppingBag, X } from 'lucide-react';
 import { useCart } from '@/components/cart/cart-provider';
 import { useUI } from '@/components/layout/ui-provider';
 import { Button } from '@/components/ui/button';
-import { notify } from '@/components/ui/notify';
 import { Sheet, SheetClose, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { WishlistButton } from '@/components/wishlist/wishlist-button';
 import { useIsMobile } from '@/hooks/use-media-query';
@@ -21,6 +20,8 @@ import { ProductAccordions, ProductFacts } from './product-details';
 import { ColourPicker, SizePicker, type SizeOption } from './option-pickers';
 import { useProduct } from './product-provider';
 import { SizeGuide } from './size-guide';
+import { useBottomUi } from '@/lib/bottom-ui';
+import { toast } from '@/lib/toast';
 
 const ADDED_MS = 2000;
 /** md+: let the green "Added" register before the drawer covers the page. */
@@ -122,10 +123,7 @@ export function BuyPanel({
     setAdded(true);
     later(() => setAdded(false), ADDED_MS);
     if (isMobile) {
-      notify('Added to bag', {
-        description: `${product.title} · ${colour} · ${size}`,
-        action: { label: 'View bag', onClick: () => router.push(ROUTES.cart) },
-      });
+      toast.addedToBag(product, { colour, size }, () => router.push(ROUTES.cart));
     } else {
       later(() => ui.openOverlay('cart'), DRAWER_DELAY_MS);
     }
@@ -343,9 +341,11 @@ function StickyBuyBar({
   }, [actionsRef]);
 
   const shown = !actionsVisible && !footerVisible;
+  const bottomUi = useBottomUi(shown);
 
   return (
     <div
+      ref={bottomUi}
       aria-hidden={!shown || undefined}
       inert={!shown}
       className={cn(

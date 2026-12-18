@@ -7,7 +7,7 @@ import { ArrowLeft, Search, X } from 'lucide-react';
 
 import { ImagePlaceholder } from '@/components/common/image-placeholder';
 import { PriceTag } from '@/components/common/price-tag';
-import { SkeletonCard } from '@/components/common/skeleton-card';
+import { SkeletonCard } from '@/components/common/skeletons';
 import { Wordmark } from '@/components/common/wordmark';
 import {
   SearchNoResults,

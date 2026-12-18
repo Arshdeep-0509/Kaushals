@@ -14,6 +14,7 @@ import { CONTACT_LINKS } from '@/lib/contact';
 
 import { NewsletterForm } from './newsletter-form';
 import { SocialIcon } from './social-icon';
+import { CookiePreferencesButton } from './consent';
 
 const MOBILE_SOCIALS: { network: SocialNetwork; label: string; href: string }[] = [
   ...SOCIAL_LINKS.filter((s) => s.network !== 'youtube'),
@@ -117,6 +118,8 @@ export function MobileFooter() {
           >
             Terms
           </Link>
+          <span aria-hidden>·</span>
+          <CookiePreferencesButton className="inline-flex min-h-11 items-center text-ivory/85 hover:text-gold" />
         </p>
         <p>© 2026 Kaushal’s. All rights reserved.</p>
       </div>

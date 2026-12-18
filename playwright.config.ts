@@ -9,6 +9,35 @@ import { defineConfig, devices } from '@playwright/test';
 const PORT = Number(process.env.PORT ?? 3200);
 const baseURL = `http://localhost:${PORT}`;
 
+/*
+ * Every test starts with a stored cookie choice, so the consent banner (shown 1s after a
+ * first visit) never covers what a test is clicking. tests/system.spec.ts clears it to
+ * test the banner itself.
+ */
+const consentChosen = {
+  cookies: [
+    {
+      name: 'kaushals_consent',
+      value: encodeURIComponent(
+        JSON.stringify({
+          v: 1,
+          necessary: true,
+          analytics: false,
+          marketing: false,
+          at: '2026-01-01T00:00:00.000Z',
+        }),
+      ),
+      domain: 'localhost',
+      path: '/',
+      expires: -1,
+      httpOnly: false,
+      secure: false,
+      sameSite: 'Lax' as const,
+    },
+  ],
+  origins: [],
+};
+
 export default defineConfig({
   testDir: 'tests',
   timeout: 45_000,
@@ -20,6 +49,7 @@ export default defineConfig({
   use: {
     baseURL,
     trace: 'off',
+    storageState: consentChosen,
     ...(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}),
   },
   projects: [

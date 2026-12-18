@@ -14,6 +14,8 @@ import { accountCard, AddressLines } from './account-parts';
 import { BuyAgain } from './buy-again';
 import { OrderTracker } from './order-tracker';
 import { StatusPill } from './status-pill';
+import { BottomBar } from '@/components/layout/bottom-bar';
+import { OfflineBanner } from '@/components/layout/offline-banner';
 
 const lineLink =
   'inline-flex min-h-11 cursor-pointer items-center text-[13px] text-brown underline decoration-gold underline-offset-4 hover:text-ink lg:text-sm';
@@ -37,6 +39,7 @@ export function OrderFrame({ title, children }: { title: string; children: React
           <ChevronLeft className="size-[22px]" strokeWidth={1.4} aria-hidden />
         </Link>
         <h1 className="truncate text-center font-display text-[19px] text-brown">{title}</h1>
+        <OfflineBanner />
       </div>
       <div className="container-site pt-5 pb-8 md:pt-8 md:pb-16 lg:max-w-[1200px] lg:pt-10 lg:pb-24">
         <Link
@@ -247,7 +250,7 @@ export function OrderDetail({ order }: { order: Order }) {
       </div>
 
       {/* Mobile: fixed actions in place of the tab bar (hidden on this route). */}
-      <div className="fixed inset-x-0 bottom-0 z-(--z-tabbar) flex gap-2.5 border-t border-gold-soft bg-white px-4 pt-2.5 pb-[calc(env(safe-area-inset-bottom)+10px)] shadow-bar md:hidden">
+      <BottomBar className="fixed inset-x-0 bottom-0 z-(--z-tabbar) flex gap-2.5 border-t border-gold-soft bg-white px-4 pt-2.5 pb-[calc(env(safe-area-inset-bottom)+10px)] shadow-bar md:hidden">
         {returnable ? (
           <Button
             asChild
@@ -263,7 +266,7 @@ export function OrderDetail({ order }: { order: Order }) {
         >
           <Link href={helpHref}>Get help</Link>
         </Button>
-      </div>
+      </BottomBar>
     </OrderFrame>
   );
 }

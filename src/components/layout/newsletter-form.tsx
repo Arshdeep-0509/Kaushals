@@ -6,6 +6,7 @@ import { notify } from '@/components/ui/notify';
 import { subscribeToNewsletter } from '@/app/actions/newsletter';
 import { validateEmail } from '@/lib/validation';
 import { cn } from '@/lib/utils';
+import { toast } from '@/lib/toast';
 
 type NewsletterFormProps = {
   id: string;
@@ -37,10 +38,14 @@ export function NewsletterForm({ id, label, variant, labelClassName }: Newslette
     }
     setError(null);
     setPending(true);
-    const result = await subscribeToNewsletter(value);
+    const result = await subscribeToNewsletter(value).catch(() => ({
+      ok: false as const,
+      error: 'Please try again in a moment.',
+    }));
     setPending(false);
     if (!result.ok) {
       setError(result.error);
+      toast.error('You’re not subscribed yet', result.error);
       return;
     }
     setEmail('');

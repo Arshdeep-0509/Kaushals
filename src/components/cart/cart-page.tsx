@@ -31,6 +31,8 @@ import { FreeShippingProgress } from './free-shipping';
 import { OrderNote } from './order-note';
 import { WishlistBadge } from '@/components/wishlist/wishlist-badge';
 import { useMoveToWishlist } from '@/components/wishlist/use-move-to-wishlist';
+import { BottomBar } from '@/components/layout/bottom-bar';
+import { pieceLabel, toast } from '@/lib/toast';
 
 const CARD_SIZES = '(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw';
 
@@ -65,7 +67,7 @@ function BagTopBar({ count }: { count: number }) {
   );
 }
 
-function EmptyBag({ bestsellers }: { bestsellers: ProductCardData[] }) {
+export function EmptyBag({ bestsellers }: { bestsellers: ProductCardData[] }) {
   return (
     <div className="container-site flex flex-col items-center pt-12 pb-16 text-center md:pt-16 lg:pt-12 lg:pb-24">
       {/* The tab bar is hidden on /cart, except for an empty bag (nothing to check out). */}
@@ -128,13 +130,11 @@ export function CartPage({
       const result = await cart.removeLine(line.id);
       if (!result?.ok) return;
       const { variantId, ...preview } = line.merchandise;
-      notify('Removed', {
-        description: `${line.merchandise.title} · ${line.merchandise.colour} · ${line.merchandise.size}`,
-        action: {
-          label: 'Undo',
-          onClick: () => void cart.addToCart(variantId, line.quantity, preview),
-        },
-      });
+      toast.removedWithUndo(
+        'Removed',
+        () => void cart.addToCart(variantId, line.quantity, preview),
+        pieceLabel(line.merchandise, line.merchandise),
+      );
     });
 
   const moveToWishlist = useMoveToWishlist();
@@ -259,7 +259,7 @@ export function CartPage({
       </div>
 
       {/* Mobile: sticky checkout bar. */}
-      <div className="fixed inset-x-0 bottom-0 z-(--z-tabbar) border-t border-gold-soft bg-white px-4 pt-2.5 pb-[calc(env(safe-area-inset-bottom)+10px)] shadow-bar md:hidden">
+      <BottomBar className="fixed inset-x-0 bottom-0 z-(--z-tabbar) border-t border-gold-soft bg-white px-4 pt-2.5 pb-[calc(env(safe-area-inset-bottom)+10px)] shadow-bar md:hidden">
         {blocked ? (
           <p id="checkout-blocked-mobile" role="alert" className="pb-2 text-[13px] text-sale">
             {SOLD_OUT_MESSAGE}
@@ -282,7 +282,7 @@ export function CartPage({
             className={cn('h-[52px] flex-1 text-sm font-medium tracking-[0.2em] uppercase')}
           />
         </div>
-      </div>
+      </BottomBar>
     </>
   );
 }

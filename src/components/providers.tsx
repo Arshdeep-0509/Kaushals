@@ -8,6 +8,9 @@ import { UIProvider } from '@/components/layout/ui-provider';
 import { LazyToaster } from '@/components/ui/lazy-toaster';
 import { SessionProvider } from '@/lib/auth/session-provider';
 import { WishlistProvider } from '@/lib/wishlist/wishlist-provider';
+import { ConnectionWatcher } from '@/components/layout/offline-banner';
+import { RouteProgress } from '@/components/layout/route-progress';
+import { ConsentProvider } from '@/components/layout/consent';
 
 /**
  * App-wide client providers. Mounted once in the root layout.
@@ -30,7 +33,9 @@ export function Providers({
         <SessionProvider>
           <CartProvider checkoutPreview={checkoutPreview}>
             <WishlistProvider>
-              {children}
+              <ConsentProvider>{children}</ConsentProvider>
+              <RouteProgress />
+              <ConnectionWatcher />
               <LazyToaster />
             </WishlistProvider>
           </CartProvider>

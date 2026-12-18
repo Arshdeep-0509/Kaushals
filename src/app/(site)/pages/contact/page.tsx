@@ -5,7 +5,7 @@ import { JsonLd } from '@/components/common/json-ld';
 import { ContactForm } from '@/components/pages/contact-form';
 import { ContactOptions, StudioCard } from '@/components/pages/contact-options';
 import { PageHero } from '@/components/pages/page-parts';
-import { Skeleton } from '@/components/ui/skeleton';
+import { ContactFormSkeleton } from '@/components/pages/page-skeletons';
 import { CONTACT, ROUTES } from '@/lib/constants';
 import { contactJsonLd, contactPrefill } from '@/lib/contact';
 import { getCustomer } from '@/lib/data';
@@ -34,26 +34,6 @@ async function PrefilledForm({ searchParams }: PageProps<'/pages/contact'>) {
   );
 }
 
-function FormSkeleton() {
-  return (
-    <div
-      role="status"
-      aria-label="Loading the form"
-      className="flex flex-col gap-5 md:border md:border-gold-soft md:bg-white md:p-8 lg:p-10"
-    >
-      <Skeleton className="h-8 w-56" />
-      <div className="grid gap-5 md:grid-cols-2">
-        {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-[72px]" />
-        ))}
-      </div>
-      <Skeleton className="h-[72px]" />
-      <Skeleton className="h-44" />
-      <Skeleton className="h-[54px]" />
-    </div>
-  );
-}
-
 /**
  * Contact. lg: options and studio in a left column, the form beside them. md: three cards,
  * the form, then the studio row. Mobile: three tiles, the form, the studio card. One source
@@ -72,7 +52,7 @@ export default function ContactPage(props: PageProps<'/pages/contact'>) {
       <div className="container-site flex flex-col gap-5 pt-5 pb-8 md:gap-7 md:pt-10 md:pb-16 lg:grid lg:max-w-[1200px] lg:grid-cols-[minmax(320px,380px)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-14 lg:gap-y-3.5 lg:pt-16 lg:pb-24">
         <ContactOptions />
         <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          <Suspense fallback={<FormSkeleton />}>
+          <Suspense fallback={<ContactFormSkeleton />}>
             <PrefilledForm {...props} />
           </Suspense>
         </div>

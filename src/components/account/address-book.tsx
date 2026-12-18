@@ -5,15 +5,9 @@ import { Plus } from 'lucide-react';
 
 import { deleteAddress, setDefaultAddress, type AccountResult } from '@/app/actions/account';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { notify } from '@/components/ui/notify';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { FormAlert } from '@/components/ui/form-alert';
+import { toast } from '@/lib/toast';
 import type { Address } from '@/lib/account/types';
 import { cn } from '@/lib/utils';
 
@@ -94,6 +88,7 @@ export function AddressBook({ addresses, defaultId }: Book) {
     key: 0,
   });
   const [deleting, setDeleting] = React.useState<Address | null>(null);
+  const [failed, setFailed] = React.useState<string | null>(null);
   const openerRef = React.useRef<HTMLElement | null>(null);
   const addRef = React.useRef<HTMLButtonElement>(null);
 
@@ -116,10 +111,15 @@ export function AddressBook({ addresses, defaultId }: Book) {
     failure: string,
   ) =>
     startTransition(async () => {
+      setFailed(null);
       change(next);
       const result = await call().catch(() => ({ ok: false as const, error: 'Please try again.' }));
-      if (result.ok) notify(success);
-      else notify(failure, { description: result.error });
+      if (result.ok) {
+        toast.success(success);
+      } else {
+        setFailed(`${failure}. ${result.error}`);
+        toast.error(failure, result.error);
+      }
     });
 
   const makeDefault = (id: string) =>
@@ -162,6 +162,7 @@ export function AddressBook({ addresses, defaultId }: Book) {
 
   return (
     <>
+      <FormAlert message={failed} className="mb-4 text-sm" />
       {book.addresses.length ? (
         <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {book.addresses.map((address) => (
@@ -195,33 +196,20 @@ export function AddressBook({ addresses, defaultId }: Book) {
         returnFocus={returnFocus}
       />
 
-      <Dialog open={deleting !== null} onOpenChange={(open) => !open && setDeleting(null)}>
-        <DialogContent
-          className="max-w-[440px]"
-          onCloseAutoFocus={(event) => {
-            // The card (and its Delete button) may be gone.
-            event.preventDefault();
-            addRef.current?.focus();
-          }}
-        >
-          <DialogTitle className="font-display text-2xl font-normal text-brown">
-            Delete this address?
-          </DialogTitle>
-          <DialogDescription className="text-[15px] text-brown-soft">
-            {deleting ? `${deleting.address1}, ${deleting.city} ${deleting.zip}` : ''}
-          </DialogDescription>
-          <div className="mt-2 flex flex-col gap-2.5 sm:flex-row sm:justify-end">
-            <DialogClose asChild>
-              <Button variant="outline" className="h-12 px-6">
-                Keep it
-              </Button>
-            </DialogClose>
-            <Button onClick={confirmDelete} className="h-12 px-6">
-              Delete address
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDialog
+        open={deleting !== null}
+        onOpenChange={(open) => !open && setDeleting(null)}
+        title="Delete this address?"
+        description={deleting ? `${deleting.address1}, ${deleting.city} ${deleting.zip}` : ''}
+        cancelLabel="Keep it"
+        confirmLabel="Delete address"
+        onConfirm={confirmDelete}
+        onCloseAutoFocus={(event) => {
+          // The card (and its Delete button) may be gone.
+          event.preventDefault();
+          addRef.current?.focus();
+        }}
+      />
     </>
   );
 }

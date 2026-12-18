@@ -8,18 +8,26 @@ import {
   OctagonXIcon,
   TriangleAlertIcon,
 } from 'lucide-react';
-import { Toaster as Sonner, type ToasterProps } from 'sonner';
+import { Toaster as Sonner, toast, type ToasterProps } from 'sonner';
 
 import { useIsMobile } from '@/hooks/use-media-query';
 import { useMounted } from '@/hooks/use-mounted';
 
-/** Clears the mobile tab bar / buy bar. */
-const MOBILE_OFFSET = { bottom: 96, left: 16, right: 16 };
+/**
+ * Mobile: 12px above whichever bottom bar is mounted (tab bar, buy bar, checkout bar…),
+ * which publishes its height as --bottom-ui-height (lib/bottom-ui.ts), or 16px with none.
+ */
+const MOBILE_OFFSET = {
+  bottom:
+    'max(calc(var(--bottom-ui-height, 0px) + 12px), calc(env(safe-area-inset-bottom) + 16px))',
+  left: 16,
+  right: 16,
+};
 
 const iconProps = { className: 'size-[18px]', strokeWidth: 1.4, 'aria-hidden': true } as const;
 
 /**
- * Brand toaster: top-right on md+, bottom-centre 96px up on mobile.
+ * Brand toaster: top-right on md+, bottom-centre above any bottom bar on mobile.
  * Sonner's own styles use attribute selectors, so overrides need the `!` modifier.
  */
 function Toaster({ toastOptions, ...props }: ToasterProps) {
@@ -69,4 +77,4 @@ function Toaster({ toastOptions, ...props }: ToasterProps) {
   );
 }
 
-export { Toaster };
+export { Toaster, toast };

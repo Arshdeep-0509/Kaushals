@@ -28,6 +28,8 @@ import type { Cart } from '@/lib/cart/types';
 import { ROUTES } from '@/lib/constants';
 import { INDIAN_STATES, lookupPin } from '@/lib/india';
 import { cn, formatINR } from '@/lib/utils';
+import { FormAlert } from '@/components/ui/form-alert';
+import { toast } from '@/lib/toast';
 import {
   CHECKOUT_MESSAGES,
   digitsOnly,
@@ -105,6 +107,7 @@ export function CheckoutForm({
   const { reset } = useCart();
   const isMobile = useIsMobile();
   const [processing, setProcessing] = React.useState(false);
+  const [serverError, setServerError] = React.useState<string | null>(null);
   const form = useForm<Values>({
     defaultValues: { ...DEFAULTS, contact: email ?? '' },
     shouldUnregister: true,
@@ -132,8 +135,13 @@ export function CheckoutForm({
       payment: values.payment,
     };
     setProcessing(true);
+    setServerError(null);
     const [result] = await Promise.all([
-      placeOrder(payload),
+      placeOrder(payload).catch(() => ({
+        ok: false as const,
+        error: 'We couldn’t reach our checkout. Please try again.',
+        fieldErrors: undefined,
+      })),
       new Promise((resolve) => window.setTimeout(resolve, PROCESSING_MS)),
     ]);
     if (result.ok) {
@@ -146,7 +154,8 @@ export function CheckoutForm({
       const name = serverField(key, isMobile);
       if (name) form.setError(name, { message });
     }
-    notify(result.error);
+    setServerError(result.error);
+    toast.error('Your order was not placed', result.error);
   };
 
   const field = (name: keyof Values, text: string, input: React.ReactNode, hint?: string) => (
@@ -466,6 +475,7 @@ export function CheckoutForm({
           />
         </section>
 
+        <FormAlert message={serverError} />
         <Button
           type="submit"
           disabled={processing}

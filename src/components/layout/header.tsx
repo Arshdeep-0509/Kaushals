@@ -17,6 +17,7 @@ import { useWishlist } from '@/lib/wishlist/wishlist-provider';
 
 import { MEGA_MENU_ID, MegaMenuPanel, useMegaMenu } from './mega-menu';
 import { useUI } from './ui-provider';
+import { OfflineBanner } from './offline-banner';
 
 type HeaderProps = {
   /** Current route, for active states. Null while unknown (prerendered shell). */
@@ -188,6 +189,7 @@ export function Header({ pathname = null }: HeaderProps) {
             onClose={() => mega.close()}
           />
         </div>
+        <OfflineBanner />
       </header>
     </div>
   );

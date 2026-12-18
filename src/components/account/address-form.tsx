@@ -22,6 +22,7 @@ import { Sheet, SheetClose, SheetContent, SheetTitle } from '@/components/ui/she
 import type { Address, AddressInput } from '@/lib/account/types';
 import { INDIAN_STATES, lookupPin } from '@/lib/india';
 import { cn } from '@/lib/utils';
+import { toast } from '@/lib/toast';
 import {
   CHECKOUT_MESSAGES,
   digitsOnly,
@@ -155,6 +156,7 @@ function AddressForm({
       notify(address ? 'Address updated' : 'Address added');
       return;
     }
+    toast.error('Could not save the address', result.error);
     if ('fieldErrors' in result) {
       for (const [name, message] of Object.entries(result.fieldErrors ?? {})) {
         if (name in EMPTY) form.setError(name as keyof AddressInput, { message });

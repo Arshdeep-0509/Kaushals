@@ -9,7 +9,7 @@ import { ProductCard } from '@/components/common/product-card';
 import { ProductGrid } from '@/components/common/product-grid';
 import { ProductRail } from '@/components/common/product-rail';
 import { SectionHeading } from '@/components/common/section-heading';
-import { SkeletonCard } from '@/components/common/skeleton-card';
+import { SkeletonCard } from '@/components/common/skeletons';
 import { Wordmark } from '@/components/common/wordmark';
 import { ROUTES } from '@/lib/constants';
 import type { Money, ProductCardData } from '@/lib/types';

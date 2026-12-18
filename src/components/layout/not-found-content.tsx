@@ -23,8 +23,11 @@ export function NotFoundContent() {
       </p>
       <Ornament />
       <h1 className="text-h2 text-brown">This page has slipped away</h1>
-      <p className="text-[15px] leading-[1.65] text-brown md:text-base md:leading-[1.7]">
-        It may have moved. Try a search, or explore a collection.
+      <p className="text-[15px] leading-[1.65] text-brown md:text-base md:leading-[1.7] lg:max-w-[460px]">
+        <span className="lg:hidden">It may have moved. Try a search, or explore a collection.</span>
+        <span className="hidden lg:inline">
+          The page you’re looking for may have moved. Try a search, or explore our collections.
+        </span>
       </p>
       <SearchFieldButton className="lg:mt-2" />
       <div className="grid w-full grid-cols-3 gap-2 md:flex md:w-auto md:flex-wrap md:justify-center md:gap-2.5 lg:mt-4 lg:gap-3">

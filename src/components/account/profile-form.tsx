@@ -26,6 +26,8 @@ import { validatePhone, validateRequired } from '@/lib/validation';
 
 import { accountCard } from './account-parts';
 import { formInput, formLabel, PhoneInput } from './address-form';
+import { FormAlert } from '@/components/ui/form-alert';
+import { toast } from '@/lib/toast';
 
 const card = cn(accountCard, 'max-w-[640px] p-[18px] text-brown md:p-6 lg:p-8');
 const cardTitle = 'font-display text-xl';
@@ -44,7 +46,10 @@ function DetailsForm({ customer }: { customer: Customer }) {
   const form = useForm<Values>({ defaultValues: saved });
   const { isDirty, isSubmitting } = form.formState;
 
+  const [serverError, setServerError] = React.useState<string | null>(null);
+
   const onSubmit = async (values: Values) => {
+    setServerError(null);
     const result = await updateProfile(values).catch(() => RETRY);
     if (result.ok) {
       setSession(result.session); // "Hello, …" in the menus
@@ -55,7 +60,8 @@ function DetailsForm({ customer }: { customer: Customer }) {
     for (const [name, message] of Object.entries(result.fieldErrors ?? {})) {
       if (name in saved) form.setError(name as keyof Values, { message });
     }
-    notify('Could not save your profile', { description: result.error });
+    setServerError(`Your profile was not saved. ${result.error}`);
+    toast.error('Could not save your profile', result.error);
   };
 
   return (
@@ -134,6 +140,7 @@ function DetailsForm({ customer }: { customer: Customer }) {
             </FormItem>
           )}
         />
+        <FormAlert message={serverError} />
         <Button
           type="submit"
           disabled={!isDirty || isSubmitting}
@@ -169,13 +176,18 @@ function Preferences({ customer }: { customer: Customer }) {
     (current, change: Partial<Record<Preference, boolean>>) => ({ ...current, ...change }),
   );
   const [, startTransition] = React.useTransition();
+  const [failed, setFailed] = React.useState<string | null>(null);
 
   const toggle = (key: Preference, checked: boolean) =>
     startTransition(async () => {
+      setFailed(null);
       setValue({ [key]: checked });
       const result = await updateProfile({ [key]: checked }).catch(() => RETRY);
       if (result.ok) notify('Preferences saved');
-      else notify('Could not save your preferences', { description: result.error });
+      else {
+        setFailed(`Not saved. ${result.error}`);
+        toast.error('Could not save your preferences', result.error);
+      }
     });
 
   return (
@@ -195,6 +207,7 @@ function Preferences({ customer }: { customer: Customer }) {
           />
         </div>
       ))}
+      <FormAlert message={failed} />
     </section>
   );
 }

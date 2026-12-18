@@ -115,6 +115,18 @@
     }
   }
 
+  /* Route change bar: creeps towards 85% while the next page loads. Transform only. */
+  --animate-route-progress: route-progress 8s cubic-bezier(0.1, 0.7, 0.2, 1) both;
+
+  @keyframes route-progress {
+    from {
+      scale: 0 1;
+    }
+    to {
+      scale: 0.85 1;
+    }
+  }
+
   /* Bag badge after a change: 1 -> 1.2 -> 1. Transform only; use with motion-safe:. */
   --animate-badge-pop: badge-pop 0.3s var(--ease-luxe);
 

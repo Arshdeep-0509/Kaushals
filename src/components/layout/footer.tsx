@@ -7,6 +7,7 @@ import { BRAND_LINE, FOOTER_LINKS, PAYMENT_METHODS, ROUTES, SOCIAL_LINKS } from 
 
 import { NewsletterForm } from './newsletter-form';
 import { SocialIcon } from './social-icon';
+import { CookiePreferencesButton } from './consent';
 
 const columnHeading = 'mb-1 text-xs font-medium tracking-[0.22em] text-gold uppercase';
 const footerLink = 'link-underline self-start py-0.5 text-sm text-ivory hover:text-gold-soft';
@@ -81,6 +82,7 @@ export function Footer() {
             <Link href={ROUTES.page('terms')} className="text-ivory/85 hover:text-gold">
               Terms
             </Link>
+            <CookiePreferencesButton className="text-ivory/85 hover:text-gold" />
           </div>
         </div>
       </div>

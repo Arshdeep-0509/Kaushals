@@ -4,7 +4,6 @@ import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
-import { notify } from '@/components/ui/notify';
 import { WishlistButton } from '@/components/wishlist/wishlist-button';
 import { useCart } from '@/components/cart/cart-provider';
 import { useUI } from '@/components/layout/ui-provider';
@@ -18,6 +17,7 @@ import { ColorDots } from './color-dots';
 import { ImagePlaceholder } from './image-placeholder';
 import { PriceTag } from './price-tag';
 import { ProductBadge } from './product-badge';
+import { toast } from '@/lib/toast';
 
 export type QuickAddHandler = (product: ProductCardData, size: string) => void;
 
@@ -107,14 +107,10 @@ export function ProductCard({
       quantityAvailable: 10,
     });
     if (!result?.ok) return; // the cart already explained what went wrong
-    notify('Added to bag', {
-      description: `${[product.title, colour, size].filter(Boolean).join(' · ')}`,
-      action: {
-        label: 'View bag',
-        // md+: open the drawer. Mobile: the full bag page.
-        onClick: () => (isMobile ? router.push(ROUTES.cart) : ui.openOverlay('cart')),
-      },
-    });
+    // md+: open the drawer. Mobile: the full bag page.
+    toast.addedToBag(product, { colour, size }, () =>
+      isMobile ? router.push(ROUTES.cart) : ui.openOverlay('cart'),
+    );
   };
 
   return (

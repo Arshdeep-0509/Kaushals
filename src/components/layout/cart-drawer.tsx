@@ -24,6 +24,7 @@ import { MEGA_MENU, ROUTES } from '@/lib/constants';
 import { cn, formatINR } from '@/lib/utils';
 
 import { useUI } from './ui-provider';
+import { blockedOffline } from '@/lib/online';
 
 const CATEGORY_LINKS = MEGA_MENU.columns[0]?.links.filter((l) => l.href !== ROUTES.shop) ?? [];
 /** Matches --duration-base: the row collapses before the line is removed. */
@@ -57,7 +58,8 @@ function CartLineRow({
     window.setTimeout(leave, reduced ? 0 : COLLAPSE_MS);
   };
 
-  const remove = () =>
+  const remove = () => {
+    if (blockedOffline('bag')) return;
     collapse(() => {
       void cart.removeLine(line.id);
       const { variantId, ...preview } = line.merchandise;
@@ -67,14 +69,17 @@ function CartLineRow({
         undo: () => void cart.addToCart(variantId, line.quantity, preview),
       });
     });
+  };
 
-  const move = () =>
+  const move = () => {
+    if (blockedOffline('bag')) return;
     collapse(() => {
       void moveToWishlist(line).then((undo) => {
         if (undo) onDeparted({ line, moved: true, undo });
         else setLeaving(false); // the bag could not change: show the row again
       });
     });
+  };
 
   return (
     // Height to 0 via grid rows (the one allowed height animation: a user-driven collapse).
