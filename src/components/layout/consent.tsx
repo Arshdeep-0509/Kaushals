@@ -134,7 +134,7 @@ export function ConsentCard({
         className,
       )}
     >
-      <p className="text-[14px] leading-relaxed md:text-[15px]">
+      <p className="text-14 leading-relaxed md:text-15">
         We use cookies to improve your experience and measure our store.{' '}
         <Link
           href={ROUTES.page('privacy')}
@@ -154,7 +154,7 @@ export function ConsentCard({
           variant="link"
           onClick={onPreferences}
           aria-haspopup="dialog"
-          className="min-h-11 w-full text-[14px] md:ml-1 md:w-auto"
+          className="min-h-11 w-full text-14 md:ml-1 md:w-auto"
         >
           Preferences
         </Button>

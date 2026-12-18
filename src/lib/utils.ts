@@ -8,7 +8,36 @@ import { extendTailwindMerge } from 'tailwind-merge';
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
-      text: ['display', 'h1', 'h2', 'h3', 'eyebrow', 'label', 'body', 'small', 'price', 'wordmark'],
+      text: [
+        ...['display', 'h1', 'h2', 'h3', 'eyebrow', 'label', 'body', 'small', 'price', 'wordmark'],
+        // The px-named size scale (globals.css): text-13 is a font size, not a colour.
+        ...[
+          '9',
+          '10',
+          '11',
+          '12',
+          '13',
+          '14',
+          '15',
+          '17',
+          '19',
+          '20',
+          '22',
+          '26',
+          '28',
+          '30',
+          '32',
+          '34',
+          '36',
+          '38',
+          '42',
+          '44',
+          '104',
+          '132',
+          '160',
+        ],
+        ...['fluid-26-36', 'fluid-28-38', 'fluid-30-48', 'fluid-32-44', 'fluid-34-52'],
+      ],
       font: ['display'],
       radius: ['input', 'pill', 'sheet'],
       shadow: ['drawer', 'drawer-left', 'bar', 'toast', 'menu'],

@@ -6,6 +6,7 @@ import { ContentPage } from '@/components/pages/content-page';
 import { ContentPageSkeleton } from '@/components/pages/page-skeletons';
 import { INFO_PAGES, ROUTES, type InfoPageHandle } from '@/lib/constants';
 import { getPage } from '@/lib/data';
+import { buildMetadata } from '@/lib/seo';
 
 type Props = PageProps<'/pages/[handle]'>;
 
@@ -17,11 +18,12 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = await getPage((await params).handle);
   if (!page) return {};
-  return {
+  return buildMetadata({
     title: page.seo.title,
     description: page.seo.description,
-    alternates: { canonical: ROUTES.page(page.handle as InfoPageHandle) },
-  };
+    path: ROUTES.page(page.handle as InfoPageHandle),
+    type: 'article',
+  });
 }
 
 async function InfoPageBody({ params }: Props) {

@@ -8,11 +8,16 @@ import { canCheckout } from '@/lib/cart/checkout';
 import { priceCart, readStoredCart } from '@/lib/cart/server';
 import { ROUTES } from '@/lib/constants';
 import { env } from '@/lib/env';
+import { buildMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Checkout',
-  robots: { index: false, follow: false },
-};
+export function generateMetadata(): Metadata {
+  return buildMetadata({
+    title: 'Checkout',
+    description: 'Delivery and payment for your order.',
+    path: ROUTES.checkout,
+    noindex: true,
+  });
+}
 
 /** Reads the cart (per request). An empty or blocked bag goes back to /cart. */
 async function CheckoutRoute() {

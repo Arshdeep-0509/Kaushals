@@ -26,7 +26,7 @@ export function OfflineBannerView({ className }: { className?: string }) {
       role="status"
       data-offline-banner=""
       className={cn(
-        'pointer-events-auto flex min-h-8 items-center justify-center gap-2 bg-brown px-4 py-1.5 text-center text-[13px] text-ivory',
+        'pointer-events-auto flex min-h-8 items-center justify-center gap-2 bg-brown px-4 py-1.5 text-center text-13 text-ivory',
         className,
       )}
     >

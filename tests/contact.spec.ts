@@ -44,10 +44,13 @@ test.describe('contact page', () => {
       if (info.project.name === 'mobile') expect(Math.round(first.height)).toBe(84);
     }
 
-    const data = JSON.parse(
-      (await main.locator('script[type="application/ld+json"]').textContent())!,
+    // The store, beside the breadcrumb trail's BreadcrumbList.
+    const blocks = (await main.locator('script[type="application/ld+json"]').allTextContents()).map(
+      (text) => JSON.parse(text) as Record<string, unknown>,
     );
-    expect(data['@type']).toBe('ClothingStore');
+    const data = blocks.find((b) => b['@type'] === 'ClothingStore')!;
+    expect(data).toBeTruthy();
+    expect(blocks.some((b) => b['@type'] === 'BreadcrumbList')).toBe(true);
     expect(JSON.stringify(data)).not.toContain('['); // no placeholders for search engines
   });
 

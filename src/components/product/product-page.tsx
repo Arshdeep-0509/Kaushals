@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 
 import { JsonLd } from '@/components/common/json-ld';
 import { OwnMobileHeader } from '@/components/layout/own-mobile-header';
-import { Breadcrumbs } from '@/components/listing/breadcrumbs';
+import { Breadcrumbs } from '@/components/common/breadcrumbs';
 import { getProduct, getSizeChart } from '@/lib/data';
 import { env } from '@/lib/env';
 import { productJsonLd } from '@/lib/product-json-ld';

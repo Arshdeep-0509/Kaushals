@@ -1,10 +1,16 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
+import { buildMetadata } from '@/lib/seo';
+import { ROUTES } from '@/lib/constants';
 
-export const metadata: Metadata = {
-  title: 'Styleguide · Error demo',
-  robots: { index: false, follow: false },
-};
+export function generateMetadata(): Metadata {
+  return buildMetadata({
+    title: 'Styleguide · Error demo',
+    description: 'Throws on purpose to show the error page.',
+    path: `${ROUTES.styleguide}/states/error-demo`,
+    noindex: true,
+  });
+}
 
 /*
  * Internal: /styleguide/states/error-demo?throw=1 throws while rendering, to see (and test)
@@ -14,7 +20,7 @@ async function MaybeThrow({ searchParams }: PageProps<'/styleguide/states/error-
   const params = await searchParams;
   if (params.throw) throw new Error('Forced error (styleguide demo)');
   return (
-    <p className="text-[15px] text-brown-soft">
+    <p className="text-15 text-brown-soft">
       Add <code>?throw=1</code> to the URL to throw while rendering this page.
     </p>
   );

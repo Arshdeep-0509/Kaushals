@@ -87,7 +87,7 @@ export function ImagePlaceholder({
       >
         <ImageIcon className="size-7" strokeWidth={1.2} aria-hidden />
         {caption ? (
-          <span className="text-[11px] leading-snug tracking-[0.18em] uppercase" aria-hidden>
+          <span className="text-11 leading-snug tracking-[0.18em] uppercase" aria-hidden>
             {caption}
           </span>
         ) : null}

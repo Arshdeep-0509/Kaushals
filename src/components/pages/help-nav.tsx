@@ -47,14 +47,14 @@ export function HelpNav({ current, pillsOnly }: { current: string; pillsOnly?: b
                 href={href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'relative flex h-[38px] items-center rounded-full border px-3.5 text-[13px] transition-colors duration-(--duration-fast) ease-luxe md:h-10 md:px-4 md:text-sm',
+                  'relative flex h-[38px] items-center rounded-full border px-3.5 text-13 transition-colors duration-(--duration-fast) ease-luxe md:h-10 md:px-4 md:text-sm',
                   // 44px tap target around the pill.
                   'after:absolute after:inset-x-0 after:-inset-y-1',
                   active
                     ? 'border-brown bg-brown text-ivory'
                     : 'border-line text-brown hover:border-brown',
                   !pillsOnly &&
-                    'lg:h-auto lg:min-h-11 lg:rounded-none lg:border-0 lg:border-l-2 lg:bg-transparent lg:px-3 lg:text-[15px] lg:text-brown lg:hover:text-ink',
+                    'lg:h-auto lg:min-h-11 lg:rounded-none lg:border-0 lg:border-l-2 lg:bg-transparent lg:px-3 lg:text-15 lg:text-brown lg:hover:text-ink',
                   !pillsOnly &&
                     (active ? 'lg:border-gold lg:font-medium' : 'lg:border-transparent'),
                 )}

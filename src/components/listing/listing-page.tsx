@@ -9,7 +9,7 @@ import type { Collection, CollectionNeighbours } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
 import { BackToTop } from './back-to-top';
-import { Breadcrumbs, type BreadcrumbItem } from './breadcrumbs';
+import { Breadcrumbs, type BreadcrumbItem } from '@/components/common/breadcrumbs';
 import { ExpandableText } from './expandable-text';
 import { FilterSidebar } from './filter-sidebar';
 import { ListingProvider } from './listing-provider';
@@ -140,7 +140,7 @@ export async function ListingPage({ handle, searchParams }: ListingPageProps) {
       <Breadcrumbs
         items={breadcrumbTrail(collection, collections)}
         siteUrl={env.NEXT_PUBLIC_SITE_URL}
-        className="text-xs md:text-[13px]"
+        className="text-xs md:text-13"
       />
 
       {collection.banner
@@ -169,18 +169,18 @@ export async function ListingPage({ handle, searchParams }: ListingPageProps) {
             <h1 className="text-h1">
               {collection.title}{' '}
               {/* "Kurti · 18 items" on mobile, "Kurti — 18 items" from md (the dot is CSS). */}
-              <span className="font-sans text-sm text-brown-soft max-md:before:content-['·_'] md:text-[15px]">
+              <span className="font-sans text-sm text-brown-soft max-md:before:content-['·_'] md:text-15">
                 <span className="max-md:hidden">— </span>
-                {result.total} {result.total === 1 ? 'item' : 'items'}
+                {result.total} {result.total === 1 ? 'piece' : 'pieces'}
               </span>
             </h1>
             {saleStrip ? (
-              <p className="self-start border border-sale/30 bg-white px-3 py-1.5 text-xs font-medium tracking-[0.18em] text-sale uppercase md:text-[13px]">
+              <p className="self-start border border-sale/30 bg-white px-3 py-1.5 text-xs font-medium tracking-[0.18em] text-sale uppercase md:text-13">
                 {saleStrip}
               </p>
             ) : null}
             {collection.description ? (
-              <ExpandableText className="max-w-[640px] text-sm leading-relaxed text-brown-soft md:text-[15px]">
+              <ExpandableText className="max-w-[640px] text-sm leading-relaxed text-brown-soft md:text-15">
                 <p>{collection.description}</p>
               </ExpandableText>
             ) : null}
@@ -225,7 +225,7 @@ function SeoBlock({ collection }: { collection: Collection }) {
       </h2>
       <ExpandableText
         lines={3}
-        className="mt-3 flex max-w-[760px] flex-col gap-3 text-sm leading-relaxed text-brown-soft md:text-[15px]"
+        className="mt-3 flex max-w-[760px] flex-col gap-3 text-sm leading-relaxed text-brown-soft md:text-15"
       >
         <p>
           [SEO copy about {collection.title.toLowerCase()} — the fabrics we choose, the handwork

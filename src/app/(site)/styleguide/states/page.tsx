@@ -25,11 +25,17 @@ import { WishlistSkeleton } from '@/components/wishlist/wishlist-skeleton';
 import { getCollection } from '@/lib/data';
 
 import { EmptyStates, ErrorPanels, Interactive } from './states-showcase';
+import { buildMetadata } from '@/lib/seo';
+import { ROUTES } from '@/lib/constants';
 
-export const metadata: Metadata = {
-  title: 'Styleguide · States',
-  robots: { index: false, follow: false },
-};
+export function generateMetadata(): Metadata {
+  return buildMetadata({
+    title: 'Styleguide · States',
+    description: 'Loading, empty, error, offline, consent and toast states.',
+    path: `${ROUTES.styleguide}/states`,
+    noindex: true,
+  });
+}
 
 /** A labelled frame around one state. */
 function Specimen({
@@ -95,7 +101,7 @@ export default async function StatesStyleguide() {
       <header className="flex flex-col gap-2">
         <p className="text-label text-gold-deep">Styleguide</p>
         <h1 className="text-h1 font-display text-brown">States</h1>
-        <p className="max-w-[640px] text-[15px] text-brown-soft">
+        <p className="max-w-[640px] text-15 text-brown-soft">
           Loading, empty, error, offline, consent and toast states. Resize the window to see each
           skeleton at mobile, tablet and desktop widths.
         </p>

@@ -61,7 +61,7 @@ function InstagramTile({ post, index }: { post: InstagramPost; index: number }) 
         aria-hidden
         className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center lg:bottom-5"
       >
-        <span className="bg-ivory/85 px-2 py-1 text-[10.5px] tracking-[0.16em] text-placeholder-ink uppercase lg:px-2.5 lg:text-[11px] lg:tracking-[0.18em]">
+        <span className="bg-ivory/85 px-2 py-1 text-11 tracking-[0.16em] text-placeholder-ink uppercase lg:px-2.5 lg:text-11 lg:tracking-[0.18em]">
           {name} · 9:16
         </span>
       </span>
@@ -165,7 +165,7 @@ export function InstagramStrip({ posts, label }: { posts: InstagramPost[]; label
           href={INSTAGRAM_URL}
           {...external(INSTAGRAM_URL)}
           aria-disabled={INSTAGRAM_CONFIGURED ? undefined : true}
-          className="flex h-[50px] items-center justify-center gap-2.5 border border-brown text-label text-brown transition-colors duration-(--duration-fast) hover:bg-brown hover:text-ivory"
+          className="flex h-13 items-center justify-center gap-2.5 border border-brown text-label text-brown transition-colors duration-(--duration-fast) hover:bg-brown hover:text-ivory"
         >
           <SocialIcon network="instagram" className="size-5" />
           Follow on Instagram

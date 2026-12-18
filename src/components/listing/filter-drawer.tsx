@@ -22,7 +22,7 @@ export function FilterDrawer({ sheet }: { sheet: FilterSheetController }) {
   const firstOpen = staged.groups.some((g) => g.id === sheet.initialGroup)
     ? sheet.initialGroup
     : staged.groups[0]?.id;
-  const items = `${staged.total} ${staged.total === 1 ? 'item' : 'items'}`;
+  const items = `${staged.total} ${staged.total === 1 ? 'piece' : 'pieces'}`;
 
   return (
     <Sheet open={sheet.open} onOpenChange={sheet.onOpenChange}>
@@ -45,7 +45,7 @@ export function FilterDrawer({ sheet }: { sheet: FilterSheetController }) {
               const count = selectedValues(staged.staged, group.id).length;
               return (
                 <AccordionItem key={group.id} value={group.id} className="border-gold-soft">
-                  <AccordionTrigger className="min-h-14 py-0 text-[13px] tracking-[0.18em]">
+                  <AccordionTrigger className="min-h-14 py-0 text-13 tracking-[0.18em]">
                     <span>
                       {group.label}
                       {count > 0 ? (
@@ -78,7 +78,7 @@ export function FilterDrawer({ sheet }: { sheet: FilterSheetController }) {
           className="px-6 pt-4 pb-6"
         >
           Show <AnimatedCount value={staged.total} counting={staged.counting} />{' '}
-          {staged.total === 1 ? 'item' : 'items'}
+          {staged.total === 1 ? 'piece' : 'pieces'}
         </SheetFooterActions>
       </SheetContent>
     </Sheet>

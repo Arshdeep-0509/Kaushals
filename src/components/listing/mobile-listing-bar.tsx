@@ -10,10 +10,10 @@ import { FilterCountBadge } from './listing-toolbar';
 import { useListing } from './listing-provider';
 import { SortSheet } from './sort-sheet';
 import { useFilterSheet, type FilterSheetSource } from './use-filter-sheet';
-import { useBottomUi } from '@/lib/bottom-ui';
+import { BottomBar } from '@/components/layout/bottom-bar';
 
 const half =
-  'flex h-14 cursor-pointer items-center justify-center gap-2.5 text-[13px] font-medium tracking-[0.18em] text-brown uppercase transition-colors duration-(--duration-fast) ease-luxe active:bg-sand';
+  'flex h-14 cursor-pointer items-center justify-center gap-2.5 text-13 font-medium tracking-[0.18em] text-brown uppercase transition-colors duration-(--duration-fast) ease-luxe active:bg-sand';
 
 /**
  * Mobile only: the fixed "Sort | Filter" bar at the bottom of listing pages (the site tab
@@ -27,14 +27,10 @@ export function MobileListingBar({ source }: { source: FilterSheetSource }) {
   const filters = useFilterSheet(source, filterRef);
   const [sortOpen, setSortOpen] = React.useState(false);
   const count = activeFilterCount(listing.state);
-  const bottomUi = useBottomUi();
 
   return (
     <>
-      <div
-        ref={bottomUi}
-        className="fixed inset-x-0 bottom-0 z-(--z-tabbar) grid grid-cols-2 border-t border-gold-soft bg-white pb-[env(safe-area-inset-bottom)] shadow-bar md:hidden"
-      >
+      <BottomBar layout="flush" className="grid grid-cols-2">
         <button
           type="button"
           ref={sortRef}
@@ -56,7 +52,7 @@ export function MobileListingBar({ source }: { source: FilterSheetSource }) {
           Filter
           <FilterCountBadge count={count} />
         </button>
-      </div>
+      </BottomBar>
 
       <SortSheet open={sortOpen} onOpenChange={setSortOpen} returnFocusRef={sortRef} />
       <FilterSheet sheet={filters} />

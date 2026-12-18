@@ -14,6 +14,7 @@ import { parseListingParams, type RawParams } from '@/lib/listing/url-state';
 
 import { SearchField } from './search-field';
 import { SearchNoResults, searchPill, searchSectionHeading } from './search-no-results';
+import { Breadcrumbs } from '@/components/common/breadcrumbs';
 
 /** The q param, trimmed; '' when missing. */
 export function queryParam(params: RawParams): string {
@@ -25,6 +26,12 @@ const CATEGORY_LINKS = MEGA_MENU.columns[0]?.links.filter((l) => l.href !== ROUT
 
 /** Brings the mobile tab bar back on /search when there is no Sort | Filter bar. */
 const ShowTabBar = () => <span hidden data-show-tab-bar="" />;
+
+/** Noindex: the trail without BreadcrumbList data. */
+const SEARCH_TRAIL = [
+  { label: 'Home', href: ROUTES.home },
+  { label: 'Search', href: ROUTES.search },
+];
 
 const frame = 'container-site pt-5 pb-8 md:pt-8 md:pb-16 lg:pb-24';
 
@@ -44,6 +51,7 @@ export async function SearchPage({ searchParams }: { searchParams: Promise<RawPa
     return (
       <div className={frame}>
         <ShowTabBar />
+        <Breadcrumbs items={SEARCH_TRAIL} className="mb-4 md:mb-5" />
         <SearchField defaultValue="" />
         <h1 className="mt-6 text-h1 md:mt-8">Search</h1>
         <section aria-labelledby="search-trending" className="mt-6 flex flex-col gap-3">
@@ -89,6 +97,7 @@ export async function SearchPage({ searchParams }: { searchParams: Promise<RawPa
     return (
       <div className={frame}>
         <ShowTabBar />
+        <Breadcrumbs items={SEARCH_TRAIL} className="mb-4 md:mb-5" />
         <SearchField defaultValue={query} />
         <SearchNoResults query={query} popular={popular} titleAs="h1" className="mt-8 md:mt-10" />
       </div>
@@ -100,15 +109,16 @@ export async function SearchPage({ searchParams }: { searchParams: Promise<RawPa
 
   return (
     <div className={frame}>
+      <Breadcrumbs items={SEARCH_TRAIL} className="mb-4 md:mb-5" />
       <SearchField defaultValue={query} />
       {/* Keyed by query: a new search starts a fresh listing (stagger, appended pages). */}
       <ListingProvider key={query} state={result.state}>
         <div className="mt-5 md:mt-7 md:mb-5 lg:mb-0 lg:flex lg:flex-wrap lg:items-end lg:justify-between lg:gap-x-8 lg:gap-y-4 lg:border-b lg:border-gold-soft lg:pb-5">
           <h1 className="text-h1">
             Results for &ldquo;{query}&rdquo;{' '}
-            <span className="font-sans text-sm text-brown-soft max-md:before:content-['·_'] md:text-[15px]">
+            <span className="font-sans text-sm text-brown-soft max-md:before:content-['·_'] md:text-15">
               <span className="max-md:hidden">— </span>
-              {result.total} {result.total === 1 ? 'item' : 'items'}
+              {result.total} {result.total === 1 ? 'piece' : 'pieces'}
             </span>
           </h1>
           <SortSelect className="hidden lg:flex" />

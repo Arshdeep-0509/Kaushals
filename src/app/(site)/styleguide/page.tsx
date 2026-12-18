@@ -8,11 +8,17 @@ import { Reveal } from '@/components/motion/reveal';
 import { CommonShowcase } from './common-showcase';
 import { MotionShowcase } from './motion-showcase';
 import { Primitives } from './primitives';
+import { buildMetadata } from '@/lib/seo';
+import { ROUTES } from '@/lib/constants';
 
-export const metadata: Metadata = {
-  title: "Styleguide · Kaushal's",
-  robots: { index: false, follow: false },
-};
+export function generateMetadata(): Metadata {
+  return buildMetadata({
+    title: 'Styleguide',
+    description: 'Design tokens and components.',
+    path: ROUTES.styleguide,
+    noindex: true,
+  });
+}
 
 /* WCAG 2.1 relative luminance and contrast ratio. */
 function luminance(hex: string): number {

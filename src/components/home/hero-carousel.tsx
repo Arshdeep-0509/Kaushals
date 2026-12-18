@@ -194,7 +194,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
             <div key={slide.id} className="flex flex-col gap-3.5 md:gap-4.5 lg:gap-5 short:gap-2">
               <p
                 className={cn(
-                  'text-[11px] font-medium tracking-[0.28em] uppercase md:text-xs md:tracking-[0.3em]',
+                  'text-11 font-medium tracking-[0.28em] uppercase md:text-xs md:tracking-[0.3em]',
                   rise(0),
                 )}
               >
@@ -202,7 +202,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
               </p>
               <h1
                 className={cn(
-                  'max-w-[560px] text-display lg:max-w-[640px] short:max-w-[520px] short:text-[34px]',
+                  'max-w-[560px] text-display lg:max-w-[640px] short:max-w-[520px] short:text-34',
                   rise(1),
                 )}
               >
@@ -210,7 +210,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
               </h1>
               <p
                 className={cn(
-                  'max-w-[460px] text-[15px] leading-[1.55] text-ivory/90 md:text-[17px] md:leading-[1.6] lg:max-w-[480px] short:hidden',
+                  'max-w-[460px] text-15 leading-[1.55] text-ivory/90 md:text-17 md:leading-[1.6] lg:max-w-[480px] short:hidden',
                   rise(2),
                 )}
               >
@@ -268,7 +268,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
                   <div className="flex items-center gap-3.5 lg:gap-5">
                     <span
                       aria-hidden
-                      className="font-display text-[15px] tracking-[0.08em] md:text-[17px] lg:text-lg"
+                      className="font-display text-15 tracking-[0.08em] md:text-17 lg:text-lg"
                     >
                       {pad(index + 1)} <span className="opacity-70">/ {pad(count)}</span>
                     </span>

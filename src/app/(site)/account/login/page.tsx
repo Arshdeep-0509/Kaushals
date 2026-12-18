@@ -2,11 +2,17 @@ import type { Metadata } from 'next';
 
 import { LoginForm } from '@/components/auth/login-form';
 import { ImagePlaceholder } from '@/components/common/image-placeholder';
+import { buildMetadata } from '@/lib/seo';
+import { ROUTES } from '@/lib/constants';
 
-export const metadata: Metadata = {
-  title: 'Sign in',
-  robots: { index: false, follow: true },
-};
+export function generateMetadata(): Metadata {
+  return buildMetadata({
+    title: 'Sign in',
+    description: 'Sign in with a one-time code sent to your email.',
+    path: ROUTES.login,
+    noindex: true,
+  });
+}
 
 /**
  * Sign in: email, then a 6-digit code. Signed-in visitors never get here (src/proxy.ts).

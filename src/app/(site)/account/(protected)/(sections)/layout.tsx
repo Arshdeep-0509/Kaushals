@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 
-import { AccountNav, RoutedAccountNav } from '@/components/account/account-nav';
+import { AccountBreadcrumbs, AccountNav, RoutedAccountNav } from '@/components/account/account-nav';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getCustomer } from '@/lib/data';
 
@@ -13,7 +13,7 @@ async function Greeting() {
   const customer = await getCustomer();
   if (!customer) return null;
   return (
-    <h1 className="font-display text-[38px] leading-tight break-words text-brown lg:text-[clamp(32px,3.4vw,44px)]">
+    <h1 className="font-display text-38 leading-tight break-words text-brown lg:text-fluid-32-44">
       Hello, <em className="italic">{customer.firstName}</em>
     </h1>
   );
@@ -27,6 +27,9 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
   return (
     <div className="container-site pt-7 pb-10 md:pt-10 md:pb-16 lg:pt-14 lg:pb-24">
       <div className="mb-7 hidden flex-col gap-2 md:flex lg:mb-10 lg:gap-2.5">
+        <Suspense fallback={<div className="h-6" />}>
+          <AccountBreadcrumbs className="mb-2" />
+        </Suspense>
         <p className="text-eyebrow text-brown-soft md:text-xs">My account</p>
         <Suspense fallback={<Skeleton className="h-[46px] w-64" />}>
           <Greeting />

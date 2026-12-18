@@ -3,11 +3,17 @@ import type { Metadata } from 'next';
 
 import { getCollection, getCollectionNeighbours } from '@/lib/data';
 import { parseListingParams, serializeListingState } from '@/lib/listing/url-state';
+import { buildMetadata } from '@/lib/seo';
+import { ROUTES } from '@/lib/constants';
 
-export const metadata: Metadata = {
-  title: 'Listing debug',
-  robots: { index: false, follow: false },
-};
+export function generateMetadata(): Metadata {
+  return buildMetadata({
+    title: 'Styleguide · Listing debug',
+    description: 'Raw listing data for a collection.',
+    path: `${ROUTES.styleguide}/listing-debug`,
+    noindex: true,
+  });
+}
 
 /*
  * Internal: dumps getCollection() for ?collection=<handle> (default kurti) and the listing

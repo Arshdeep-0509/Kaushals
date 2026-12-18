@@ -32,7 +32,7 @@ test.describe('wishlist', () => {
 
     const headerLink = page.getByRole('banner').getByRole('link', { name: /^Wishlist/ });
     if (info.project.name === 'desktop') {
-      await expect(headerLink).toHaveAccessibleName('Wishlist, 1 item');
+      await expect(headerLink).toHaveAccessibleName('Wishlist, 1 piece');
       await expect(headerLink).toHaveAttribute('href', '/wishlist');
       await expect(headerLink.getByText('1', { exact: true })).toBeVisible();
     }
@@ -42,7 +42,7 @@ test.describe('wishlist', () => {
     await page.reload();
     await expect(heart(cards(page).first())).toHaveAttribute('aria-pressed', 'true');
     if (info.project.name === 'desktop') {
-      await expect(headerLink).toHaveAccessibleName('Wishlist, 1 item');
+      await expect(headerLink).toHaveAccessibleName('Wishlist, 1 piece');
     }
 
     // Un-heart, then Undo.
@@ -53,7 +53,7 @@ test.describe('wishlist', () => {
     await page.getByRole('button', { name: 'Undo' }).click();
     await expect(heart(cards(page).first())).toHaveAttribute('aria-pressed', 'true');
     if (info.project.name === 'desktop') {
-      await expect(headerLink).toHaveAccessibleName('Wishlist, 1 item');
+      await expect(headerLink).toHaveAccessibleName('Wishlist, 1 piece');
     }
   });
 
@@ -133,7 +133,7 @@ test.describe('wishlist', () => {
     await expect(page.getByText('Moved to wishlist')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Your bag is empty' })).toBeVisible();
     await expect(
-      page.getByRole('banner').getByRole('link', { name: 'Wishlist, 1 item' }),
+      page.getByRole('banner').getByRole('link', { name: 'Wishlist, 1 piece' }),
     ).toBeVisible();
 
     await page.getByRole('button', { name: 'Undo' }).click();

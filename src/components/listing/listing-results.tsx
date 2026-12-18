@@ -23,6 +23,7 @@ import { cn } from '@/lib/utils';
 import { AppliedChips } from './applied-chips';
 import { CollectionEmpty, NoMatches } from './listing-empty';
 import { useListing } from './listing-provider';
+import { TrackedList } from '@/components/analytics/tracked-list';
 
 type ListingResultsProps = {
   /** The collection or search query being listed ("load more" fetches from it). */
@@ -117,118 +118,127 @@ export function ListingResults({
   }, [hasMore]);
 
   return (
-    <section
-      ref={regionRef}
-      tabIndex={-1}
-      aria-label={`${title} products`}
-      aria-busy={listing.isPending}
-      className="relative min-w-0 flex-1 outline-none"
+    <TrackedList
+      id={'search' in scope ? 'search' : scope.collection}
+      name={'search' in scope ? 'Search results' : title}
+      products={shown}
+      className="relative min-w-0 flex-1"
     >
-      <div aria-hidden className="absolute inset-x-0 -top-3 h-0.5 overflow-hidden">
-        {listing.isPending ? (
-          <div className="h-full w-2/5 animate-progress bg-gold motion-reduce:w-full motion-reduce:animate-none" />
-        ) : null}
-      </div>
-
-      {/* Card titles are h3: keep the outline whole where the sidebar (and its h2) is hidden. */}
-      <h2 className="sr-only">{title} products</h2>
-
-      <AppliedChips groups={filterGroups} fallbackFocus={regionRef} />
-
-      <div
-        className={cn(
-          'transition-opacity duration-150 ease-luxe',
-          listing.isPending && 'opacity-60',
-        )}
+      <section
+        ref={regionRef}
+        tabIndex={-1}
+        aria-label={`${title} products`}
+        aria-busy={listing.isPending}
+        className="relative min-w-0 flex-1 outline-none"
       >
-        {shown.length === 0 ? (
-          activeFilterCount(listing.state) > 0 ? (
-            <NoMatches
-              suggestion={suggestion}
-              onRemove={(chip) => {
-                listing.toggle(chip.group, chip.value);
-                regionRef.current?.focus();
-              }}
-              onClearAll={() => {
-                listing.clearAll();
-                regionRef.current?.focus();
-              }}
-            />
-          ) : (
-            <CollectionEmpty />
-          )
-        ) : (
-          <Stagger as="ul" count={staggered.size} className={GRID}>
-            {shown.map((product, index) => {
-              const card = (
-                <ProductCard
-                  product={product}
-                  variant="responsive"
-                  imageSlider
-                  showQuickAdd={false}
-                  priority={index < 3}
-                  sizes={CARD_SIZES}
-                />
-              );
-              return staggered.has(product.handle) ? (
-                <StaggerItem key={product.handle} as="li" className="min-w-0">
-                  {card}
-                </StaggerItem>
-              ) : (
-                <li key={product.handle} className="min-w-0">
-                  {card}
-                </li>
-              );
-            })}
-            {loading
-              ? LOADING_CARDS.map((visibility, index) => (
-                  <li key={`loading-${index}`} className={cn('min-w-0', visibility)}>
-                    <SkeletonCard />
-                  </li>
-                ))
-              : null}
-          </Stagger>
-        )}
-      </div>
+        <div aria-hidden className="absolute inset-x-0 -top-3 h-0.5 overflow-hidden">
+          {listing.isPending ? (
+            <div className="h-full w-2/5 animate-progress bg-gold motion-reduce:w-full motion-reduce:animate-none" />
+          ) : null}
+        </div>
 
-      {shown.length > 0 ? (
-        <div className="flex flex-col items-center gap-3 pt-8 md:gap-3.5 md:pt-10 lg:pt-14">
-          <p className="text-[13px] text-brown-soft" aria-live="polite">
-            Showing {shown.length} of {total}
-          </p>
-          <div aria-hidden className="h-0.5 w-[180px] bg-gold-soft md:w-[220px]">
-            <div
-              className="h-full origin-left bg-brown transition-[scale] duration-(--duration-base) ease-luxe"
-              style={{ scale: `${Math.min(1, shown.length / Math.max(1, total))} 1` }}
-            />
-          </div>
-          {hasMore ? (
-            <Button
-              variant="outline"
-              onClick={loadMore}
-              aria-disabled={loading || undefined}
-              className="mt-1 h-[50px] w-full px-11 md:h-[52px] md:w-auto"
-            >
-              {loading ? (
-                <>
-                  <LoaderCircle
-                    className="size-[18px] motion-safe:animate-spin"
-                    strokeWidth={1.4}
-                    aria-hidden
-                  />
-                  Loading…
-                </>
-              ) : (
-                'Load more'
-              )}
-            </Button>
+        {/* Card titles are h3: keep the outline whole where the sidebar (and its h2) is hidden. */}
+        <h2 className="sr-only">{title} products</h2>
+
+        <AppliedChips groups={filterGroups} fallbackFocus={regionRef} />
+
+        <div
+          className={cn(
+            'transition-opacity duration-(--duration-fast) ease-luxe',
+            listing.isPending && 'opacity-60',
+          )}
+        >
+          {shown.length === 0 ? (
+            activeFilterCount(listing.state) > 0 ? (
+              <NoMatches
+                suggestion={suggestion}
+                onRemove={(chip) => {
+                  listing.toggle(chip.group, chip.value);
+                  regionRef.current?.focus();
+                }}
+                onClearAll={() => {
+                  listing.clearAll();
+                  regionRef.current?.focus();
+                }}
+              />
+            ) : (
+              <CollectionEmpty />
+            )
           ) : (
-            <p ref={endRef} tabIndex={-1} className="text-[13px] text-brown outline-offset-4">
-              You’ve seen all {total} {total === 1 ? 'piece' : 'pieces'}
-            </p>
+            // amount 0: a 24-card grid is taller than a phone screen many times over, so any
+            // share of it (the default 15%) may never be on screen at once.
+            <Stagger as="ul" count={staggered.size} amount={0} className={GRID}>
+              {shown.map((product, index) => {
+                const card = (
+                  <ProductCard
+                    product={product}
+                    variant="responsive"
+                    imageSlider
+                    showQuickAdd={false}
+                    priority={index < 3}
+                    sizes={CARD_SIZES}
+                  />
+                );
+                return staggered.has(product.handle) ? (
+                  <StaggerItem key={product.handle} as="li" className="min-w-0">
+                    {card}
+                  </StaggerItem>
+                ) : (
+                  <li key={product.handle} className="min-w-0">
+                    {card}
+                  </li>
+                );
+              })}
+              {loading
+                ? LOADING_CARDS.map((visibility, index) => (
+                    <li key={`loading-${index}`} className={cn('min-w-0', visibility)}>
+                      <SkeletonCard />
+                    </li>
+                  ))
+                : null}
+            </Stagger>
           )}
         </div>
-      ) : null}
-    </section>
+
+        {shown.length > 0 ? (
+          <div className="flex flex-col items-center gap-3 pt-8 md:gap-3.5 md:pt-10 lg:pt-14">
+            <p className="text-13 text-brown-soft" aria-live="polite">
+              Showing {shown.length} of {total}
+            </p>
+            <div aria-hidden className="h-0.5 w-[180px] bg-gold-soft md:w-[220px]">
+              <div
+                className="h-full origin-left bg-brown transition-[scale] duration-(--duration-base) ease-luxe"
+                style={{ scale: `${Math.min(1, shown.length / Math.max(1, total))} 1` }}
+              />
+            </div>
+            {hasMore ? (
+              <Button
+                variant="outline"
+                onClick={loadMore}
+                aria-disabled={loading || undefined}
+                className="mt-1 h-13 w-full px-11 md:w-auto"
+              >
+                {loading ? (
+                  <>
+                    <LoaderCircle
+                      className="size-[18px] motion-safe:animate-spin"
+                      strokeWidth={1.4}
+                      aria-hidden
+                    />
+                    Loading…
+                  </>
+                ) : (
+                  'Load more'
+                )}
+              </Button>
+            ) : (
+              <p ref={endRef} tabIndex={-1} className="text-13 text-brown outline-offset-4">
+                You’ve seen all {total} {total === 1 ? 'piece' : 'pieces'}
+              </p>
+            )}
+          </div>
+        ) : null}
+      </section>
+    </TrackedList>
   );
 }

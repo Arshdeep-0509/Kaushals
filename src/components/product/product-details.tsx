@@ -49,7 +49,7 @@ export function ProductFacts({
     <dl className="grid grid-cols-2 gap-x-4 gap-y-3.5 border-y border-gold-soft py-4 text-sm md:gap-3 lg:gap-x-5 lg:gap-y-3.5 lg:py-[18px]">
       {rows.map((row) => (
         <div key={row.term} className="min-w-0">
-          <dt className="text-[11px] tracking-[0.18em] text-brown-soft uppercase lg:tracking-[0.2em]">
+          <dt className="text-11 tracking-[0.18em] text-brown-soft uppercase lg:tracking-[0.2em]">
             {row.term}
           </dt>
           <dd className="mt-1 break-words">{row.value}</dd>
@@ -61,8 +61,8 @@ export function ProductFacts({
 
 // The size here replaces text-label's, so its weight and case are restated.
 const trigger =
-  'min-h-14 py-0 text-[13px] font-medium uppercase tracking-[0.18em] md:min-h-[54px] md:text-xs lg:min-h-14 lg:text-[13px] lg:tracking-[0.2em]';
-const body = 'pb-4 text-[15px] leading-[1.7] lg:pb-5 lg:leading-[1.75]';
+  'min-h-14 py-0 text-13 font-medium uppercase tracking-[0.18em] md:min-h-13 md:text-xs lg:min-h-14 lg:text-13 lg:tracking-[0.2em]';
+const body = 'pb-4 text-15 leading-[1.7] lg:pb-5 lg:leading-[1.75]';
 const link = 'text-brown underline decoration-gold underline-offset-4 hover:text-ink';
 
 /**

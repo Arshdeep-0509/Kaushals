@@ -16,7 +16,7 @@ import {
 import { cn } from '@/lib/utils';
 
 import { useUI } from './ui-provider';
-import { useBottomUi } from '@/lib/bottom-ui';
+import { BottomBar } from './bottom-bar';
 
 const ICONS: Record<TabBarIcon, LucideIcon> = {
   Home,
@@ -47,16 +47,16 @@ export function MobileTabBar({ pathname }: { pathname: string }) {
   const count = useCartCount();
   const { session } = useSession();
   const hidden = isTabBarHidden(pathname);
-  const bottomUi = useBottomUi();
 
   if (hidden && !matches(TAB_BAR_RESTORABLE_ROUTES, pathname)) return null;
 
   return (
-    <nav
-      ref={bottomUi}
+    <BottomBar
+      as="nav"
+      layout="flush"
       aria-label="Main"
       className={cn(
-        'fixed inset-x-0 bottom-0 z-(--z-tabbar) grid grid-cols-5 border-t border-gold-soft bg-white px-1 pb-[env(safe-area-inset-bottom)] shadow-bar md:hidden',
+        'grid grid-cols-5 px-1',
         hidden && 'hidden max-md:[:root:has([data-show-tab-bar])_&]:grid',
       )}
     >
@@ -76,7 +76,7 @@ export function MobileTabBar({ pathname }: { pathname: string }) {
             key={item.label}
             href={item.href === ROUTES.account && !session ? ROUTES.login : item.href}
             aria-current={routeActive ? 'page' : undefined}
-            aria-label={isBag ? `Bag, ${count} ${count === 1 ? 'item' : 'items'}` : undefined}
+            aria-label={isBag ? `Bag, ${count} ${count === 1 ? 'piece' : 'pieces'}` : undefined}
             aria-haspopup={opensOverlay ? 'dialog' : undefined}
             onClick={(event) => {
               if (item.action === 'menu' || item.action === 'search') {
@@ -86,7 +86,7 @@ export function MobileTabBar({ pathname }: { pathname: string }) {
               // Bag on mobile navigates to /cart (no drawer).
             }}
             className={cn(
-              'relative flex h-16 flex-col items-center justify-center gap-1 border-t-2 text-[10.5px] tracking-[0.08em]',
+              'relative flex h-16 flex-col items-center justify-center gap-1 border-t-2 text-11 tracking-[0.08em]',
               active
                 ? 'border-gold font-medium text-brown'
                 : 'border-transparent text-brown-soft hover:text-brown',
@@ -101,6 +101,6 @@ export function MobileTabBar({ pathname }: { pathname: string }) {
           </Link>
         );
       })}
-    </nav>
+    </BottomBar>
   );
 }

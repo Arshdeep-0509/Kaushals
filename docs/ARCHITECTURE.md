@@ -24,6 +24,9 @@ src/
                             checkout/thank-you/ (mock order). In production these are Shopify's
                             checkout and order status page; see docs/SHOPIFY_CHECKOUT_BRANDING.md.
     sitemap.ts, robots.ts   sitemap.xml (data layer + content pages) and robots.txt.
+    og-default.png/         Route handler: the 1200×630 brand share card (next/og), the Open Graph /
+                            Twitter fallback. Every route's metadata comes from buildMetadata()
+                            (lib/seo.ts); metadata.test.ts checks each route.
     icon.tsx                Placeholder "K" favicon generated from the design tokens.
     globals.css             Design tokens (@theme), shadcn semantic vars, base layer, type/layout utilities.
     fonts.ts                next/font: Playfair Display (--font-playfair), Jost (--font-jost).
@@ -61,9 +64,18 @@ src/
   components/
     ui/                     shadcn primitives, restyled to the brand. Keep shadcn file names.
     providers.tsx           Client providers mounted once: LazyMotion (async features), UIProvider,
-                            CartProvider, WishlistProvider, LazyToaster (Sonner mounts on the first notify()).
+                            CartProvider, WishlistProvider, ConsentProvider (+ AnalyticsBridge,
+                            VendorScripts, the ?debug=analytics overlay), RouteProgress,
+                            ConnectionWatcher, LazyToaster (Sonner mounts on the first notify()).
     common/                 Shared building blocks: ImagePlaceholder, SectionHeading, Ornament, Container,
-                            PriceTag, ColorDots, ProductCard, Wordmark.
+                            PriceTag, ColorDots, ProductCard, Wordmark, Breadcrumbs (+ BreadcrumbList
+                            JSON-LD when given siteUrl), EmptyState, ErrorState, skeletons.
+    analytics/              tracked-list (view_item_list once visible; the list context for
+                            select_item), analytics-bridge (page_view, consent changes),
+                            analytics-debug (?debug=analytics, dev and mock stores only),
+                            vendor-scripts (GA4 / Meta Pixel slots, after consent). The layer
+                            itself is lib/analytics.ts: track() pushes GA4-shaped events to
+                            window.dataLayer only with analytics consent.
     layout/                 Site chrome: AnnouncementBar, Header, MegaMenu, MobileMenu, TabletMenu,
                             SearchOverlay, CartDrawer, Footer, MobileFooter, MobileTabBar, SiteShell.
                             ui-provider.tsx holds overlay state (menu | search | cart | mega) and
@@ -100,8 +112,8 @@ src/
                             filter-group-view (one group's controls, by type; shared by every layout)
                             + filter-options / price-filter (renderers, `density` sidebar | touch),
                             filter-sidebar (lg+, instant), sort-select, applied-chips,
-                            listing-results (grid, load more), breadcrumbs (+ BreadcrumbList
-                            JSON-LD), listing-skeleton.
+                            listing-results (grid, load more), listing-skeleton. Breadcrumbs
+                            come from common/.
                             Below lg: listing-toolbar (tablet sticky bar / mobile sub-chips),
                             sub-category-chips, filter-drawer (tablet), filter-sheet (mobile,
                             two panes), sort-sheet, mobile-listing-bar (fixed Sort | Filter),
@@ -377,7 +389,12 @@ components from their own file** (`@/components/common/product-card`). A barrel 
 - Body has bottom padding below md for the fixed tab bar (64px + 1px border + safe area).
 - Overlays (menus, search, cart drawer) are code-split in `routed.tsx` and mount on first open;
   never import them statically from a page or barrel.
-- Toasts: call `notify()` from `@/components/ui/notify`, not `toast` from 'sonner'.
+- Toasts: the presets in `@/lib/toast` (or `notify()` from `@/components/ui/notify`), never
+  `toast` from 'sonner'.
+- Mobile bars: fixed bottom bars render `<BottomBar>` and mobile page headers `<MobileTopBar>`
+  (`components/layout`); empty states render `<EmptyState>`. See docs/CONSISTENCY.md.
+- Analytics: call `track()` from `@/lib/analytics` with a GA4 event name; it is a no-op
+  without analytics consent. Product lists are wrapped in `<TrackedList>`.
 
 ## Performance rules
 

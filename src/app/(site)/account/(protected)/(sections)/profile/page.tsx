@@ -3,11 +3,17 @@ import type { Metadata } from 'next';
 import { AccountPageTitle } from '@/components/account/account-parts';
 import { ProfileSettings } from '@/components/account/profile-form';
 import { getCustomer } from '@/lib/data';
+import { buildMetadata } from '@/lib/seo';
+import { ROUTES } from '@/lib/constants';
 
-export const metadata: Metadata = {
-  title: 'Profile',
-  robots: { index: false, follow: true },
-};
+export function generateMetadata(): Metadata {
+  return buildMetadata({
+    title: 'Profile',
+    description: 'Your name, contact details and preferences.',
+    path: ROUTES.profile,
+    noindex: true,
+  });
+}
 
 export default async function ProfilePage() {
   const customer = await getCustomer();

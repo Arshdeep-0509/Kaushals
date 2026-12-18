@@ -41,7 +41,7 @@ export function ContactFormSkeleton() {
       </div>
       <Skeleton className="h-[72px]" />
       <Skeleton className="h-44" />
-      <Skeleton className="h-[54px]" />
+      <Skeleton className="h-13" />
     </div>
   );
 }

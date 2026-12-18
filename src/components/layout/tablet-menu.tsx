@@ -56,7 +56,7 @@ export function TabletMenu({ open }: { open: boolean }) {
                 decorative
                 className="w-15 shrink-0 [&_svg]:hidden"
               />
-              <span className="flex-1 font-display text-[26px]">{link.label}</span>
+              <span className="flex-1 font-display text-26">{link.label}</span>
               <ChevronRight className="size-5" strokeWidth={1.4} aria-hidden />
             </Link>
           ))}
@@ -74,7 +74,7 @@ export function TabletMenu({ open }: { open: boolean }) {
                     key={link.href}
                     href={link.href}
                     className={cn(
-                      'flex min-h-10 items-center text-[15px]',
+                      'flex min-h-10 items-center text-15',
                       link.href === ROUTES.collection('sale') ? 'text-sale' : 'text-brown',
                     )}
                   >
@@ -93,7 +93,7 @@ export function TabletMenu({ open }: { open: boolean }) {
           </Link>
         ) : null}
 
-        <div className="mt-auto flex flex-col border-t border-gold-soft px-7 pt-4 pb-7 text-[15px]">
+        <div className="mt-auto flex flex-col border-t border-gold-soft px-7 pt-4 pb-7 text-15">
           <Link
             href={session ? ROUTES.account : ROUTES.login}
             className="flex min-h-11 items-center text-brown"
@@ -111,7 +111,7 @@ export function TabletMenu({ open }: { open: boolean }) {
             href={INSTAGRAM_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex min-h-11 items-center text-[13px] text-brown-soft"
+            className="flex min-h-11 items-center text-13 text-brown-soft"
           >
             Follow {INSTAGRAM_HANDLE}
           </a>

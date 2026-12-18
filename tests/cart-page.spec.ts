@@ -88,7 +88,7 @@ test.describe('cart page', () => {
     await expect(
       mobile
         ? page.getByRole('heading', { level: 1, name: /Your Bag \(1\)/ })
-        : page.getByRole('link', { name: /^Bag, 1 item/ }).first(),
+        : page.getByRole('link', { name: /^Bag, 1 piece/ }).first(),
     ).toBeAttached();
 
     const note = page

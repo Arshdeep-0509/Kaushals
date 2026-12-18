@@ -29,7 +29,7 @@ export function SortSelect({ label = 'Sort by', className, triggerClassName }: S
 
   return (
     <div className={cn('flex items-center gap-2.5', className)}>
-      <label id={labelId} htmlFor={id} className="text-[13px] whitespace-nowrap text-brown-soft">
+      <label id={labelId} htmlFor={id} className="text-13 whitespace-nowrap text-brown-soft">
         {label}
       </label>
       <Select value={state.sort} onValueChange={(value) => setSort(value as SortKey)}>

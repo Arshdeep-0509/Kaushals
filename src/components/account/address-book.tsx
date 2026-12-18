@@ -149,7 +149,7 @@ export function AddressBook({ addresses, defaultId }: Book) {
       aria-haspopup="dialog"
       onClick={() => openSheet(null)}
       className={cn(
-        'flex w-full cursor-pointer items-center justify-center gap-2.5 border border-dashed border-line text-[15px] text-brown transition-colors duration-(--duration-fast) ease-luxe hover:border-brown hover:bg-white',
+        'flex w-full cursor-pointer items-center justify-center gap-2.5 border border-dashed border-line text-15 text-brown transition-colors duration-(--duration-fast) ease-luxe hover:border-brown hover:bg-white',
         book.addresses.length
           ? 'h-full min-h-24 flex-col p-6 md:min-h-[220px]'
           : 'mx-auto min-h-13 max-w-[300px] px-6',
@@ -179,7 +179,7 @@ export function AddressBook({ addresses, defaultId }: Book) {
         </ul>
       ) : (
         <div className={cn(accountCard, 'flex flex-col gap-5 px-6 py-12 text-center text-brown')}>
-          <p className="font-display text-[22px]">No saved addresses yet</p>
+          <p className="font-display text-22">No saved addresses yet</p>
           {addTile}
         </div>
       )}

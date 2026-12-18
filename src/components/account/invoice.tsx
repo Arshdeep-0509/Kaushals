@@ -8,7 +8,7 @@ import { AddressLines } from './account-parts';
 import { PrintButton } from './print-button';
 
 const cell = 'border-b border-gold-soft py-3 align-top';
-const head = 'border-b border-brown py-2.5 text-[11px] font-medium tracking-[0.16em] uppercase';
+const head = 'border-b border-brown py-2.5 text-11 font-medium tracking-[0.16em] uppercase';
 
 /**
  * Printable invoice: plain HTML on an A4-wide sheet. The browser's own print dialog saves it
@@ -49,7 +49,7 @@ export function Invoice({ order }: { order: Order }) {
         </header>
 
         <section className="mt-8">
-          <h2 className="text-[11px] font-medium tracking-[0.16em] uppercase">Deliver to</h2>
+          <h2 className="text-11 font-medium tracking-[0.16em] uppercase">Deliver to</h2>
           <AddressLines address={billTo} className="mt-1.5 text-sm leading-relaxed" />
         </section>
 

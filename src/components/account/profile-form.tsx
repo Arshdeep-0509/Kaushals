@@ -145,7 +145,7 @@ function DetailsForm({ customer }: { customer: Customer }) {
           type="submit"
           disabled={!isDirty || isSubmitting}
           aria-busy={isSubmitting || undefined}
-          className="mt-1 h-[52px] px-9 max-md:w-full md:self-start"
+          className="mt-1 h-13 px-9 max-md:w-full md:self-start"
         >
           {isSubmitting ? (
             <LoaderCircle
@@ -197,7 +197,7 @@ function Preferences({ customer }: { customer: Customer }) {
       </h2>
       {PREFERENCES.map(({ key, label }) => (
         <div key={key} className="flex min-h-13 items-center justify-between gap-5">
-          <label htmlFor={`${id}-${key}`} className="cursor-pointer py-2 text-[15px]">
+          <label htmlFor={`${id}-${key}`} className="cursor-pointer py-2 text-15">
             {label}
           </label>
           <Switch
@@ -223,7 +223,7 @@ function SignOutEverywhere() {
       <h2 id="profile-security" className={cardTitle}>
         Security
       </h2>
-      <p className="text-[15px] text-brown-soft">
+      <p className="text-15 text-brown-soft">
         Used a shared or lost device? Sign out, then sign in again with a new code.
       </p>
       <Button
@@ -231,7 +231,7 @@ function SignOutEverywhere() {
         onClick={signOut}
         disabled={pending}
         aria-busy={pending || undefined}
-        className="h-12 px-6 max-md:w-full md:self-start"
+        className="h-13 px-6 max-md:w-full md:self-start"
       >
         Sign out of all devices
       </Button>

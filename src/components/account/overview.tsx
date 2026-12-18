@@ -86,7 +86,7 @@ function OverviewCards({ customer, orders }: OverviewProps) {
         {latest ? (
           <>
             <StatusPill status={latest.fulfillmentStatus} />
-            <p className="text-[15px] leading-[1.7]">
+            <p className="text-15 leading-[1.7]">
               <span className="font-medium">Order #{latest.number}</span>
               <br />
               {formatDate(latest.processedAt)} · {itemsLabel(latest.itemCount)}
@@ -95,7 +95,7 @@ function OverviewCards({ customer, orders }: OverviewProps) {
             </p>
           </>
         ) : (
-          <p className="text-[15px]">No orders yet</p>
+          <p className="text-15">No orders yet</p>
         )}
       </SummaryCard>
 
@@ -107,7 +107,7 @@ function OverviewCards({ customer, orders }: OverviewProps) {
         {address ? (
           <AddressLines address={address} />
         ) : (
-          <p className="text-[15px]">No address saved yet.</p>
+          <p className="text-15">No address saved yet.</p>
         )}
       </SummaryCard>
 
@@ -127,7 +127,7 @@ function OverviewCards({ customer, orders }: OverviewProps) {
           { label: 'Contact us', href: ROUTES.contact },
         ]}
       >
-        <p className="text-[15px] leading-[1.7]">Returns, exchanges and order questions.</p>
+        <p className="text-15 leading-[1.7]">Returns, exchanges and order questions.</p>
       </SummaryCard>
     </div>
   );
@@ -147,9 +147,9 @@ const HELP = [
   { label: 'Returns & exchanges', href: ROUTES.page('returns') },
 ];
 
-const mobileHeading = 'font-display text-[22px] leading-tight text-brown';
+const mobileHeading = 'font-display text-22 leading-tight text-brown';
 const helpRow =
-  'flex min-h-[52px] w-full items-center justify-between border-b border-gold-soft text-left text-[15px]';
+  'flex min-h-13 w-full items-center justify-between border-b border-gold-soft text-left text-15';
 
 /** Mobile: greeting, four tiles, the last three orders, default address, help and sign out. */
 function OverviewMobile({ customer, orders }: OverviewProps) {
@@ -159,15 +159,15 @@ function OverviewMobile({ customer, orders }: OverviewProps) {
       <div className="flex items-center gap-4">
         <span
           aria-hidden
-          className="grid size-14 shrink-0 place-items-center rounded-full bg-brown font-display text-[22px] text-ivory"
+          className="grid size-14 shrink-0 place-items-center rounded-full bg-brown font-display text-22 text-ivory"
         >
           {customer.firstName.charAt(0).toUpperCase()}
         </span>
         <div className="min-w-0">
-          <h1 className="font-display text-[26px] leading-tight break-words">
+          <h1 className="font-display text-26 leading-tight break-words">
             Hello, <em className="italic">{customer.firstName}</em>
           </h1>
-          <p className="truncate text-[13px] text-brown-soft">{customer.email}</p>
+          <p className="truncate text-13 text-brown-soft">{customer.email}</p>
         </div>
       </div>
 
@@ -179,7 +179,7 @@ function OverviewMobile({ customer, orders }: OverviewProps) {
             className={cn(accountCard, 'flex min-h-24 flex-col justify-between p-4')}
           >
             <Icon className="size-[22px] text-gold-deep" strokeWidth={1.4} aria-hidden />
-            <span className="text-[15px] font-medium">
+            <span className="text-15 font-medium">
               {label} {label === 'Wishlist' ? <WishlistCount /> : null}
             </span>
           </Link>
@@ -218,7 +218,7 @@ function OverviewMobile({ customer, orders }: OverviewProps) {
           {address ? (
             <AddressLines address={address} />
           ) : (
-            <p className="text-[15px]">No address saved yet.</p>
+            <p className="text-15">No address saved yet.</p>
           )}
         </div>
         <Link href={ROUTES.addresses} className={cn(accountLink, 'self-start')}>

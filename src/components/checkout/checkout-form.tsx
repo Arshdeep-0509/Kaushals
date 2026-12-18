@@ -73,8 +73,8 @@ const DEFAULTS: Values = {
   payment: 'online',
 };
 
-const sectionTitle = 'font-display text-[22px] text-brown lg:text-2xl';
-const label = 'text-[13px] font-normal tracking-normal normal-case text-brown';
+const sectionTitle = 'font-display text-22 text-brown lg:text-2xl';
+const label = 'text-13 font-normal tracking-normal normal-case text-brown';
 const card =
   'flex min-h-14 cursor-pointer items-center gap-3 border border-line bg-white px-4 py-3 text-sm has-[[data-state=checked]]:border-brown has-[[data-state=checked]]:bg-ivory';
 
@@ -182,7 +182,7 @@ export function CheckoutForm({
                 type="button"
                 variant="outline"
                 onClick={() => notify('Express checkout appears on Shopify’s checkout.')}
-                className="h-12 tracking-normal normal-case"
+                className="h-13 tracking-normal normal-case"
               >
                 {wallet}
               </Button>
@@ -251,7 +251,7 @@ export function CheckoutForm({
               id="co-country"
               autoComplete="country-name"
               defaultValue="India"
-              className="h-[52px] rounded-input border border-line bg-white px-3 text-base text-brown"
+              className="h-13 rounded-input border border-line bg-white px-3 text-base text-brown"
             >
               <option>India</option>
             </select>
@@ -387,7 +387,7 @@ export function CheckoutForm({
                   <FormControl>
                     <select
                       autoComplete="address-level1"
-                      className="h-[52px] rounded-input border border-line bg-white px-3 text-base text-brown aria-invalid:border-sale"
+                      className="h-13 rounded-input border border-line bg-white px-3 text-base text-brown aria-invalid:border-sale"
                       {...f}
                     >
                       <option value="">Select</option>
@@ -409,7 +409,7 @@ export function CheckoutForm({
                 'phone',
                 'Phone',
                 <div className="flex">
-                  <span className="grid h-[52px] place-items-center border border-r-0 border-line bg-sand px-3 text-base text-brown-soft">
+                  <span className="grid h-13 place-items-center border border-r-0 border-line bg-sand px-3 text-base text-brown-soft">
                     +91
                   </span>
                   <FormControl>
@@ -448,7 +448,7 @@ export function CheckoutForm({
           <h2 id="co-payment" className={sectionTitle}>
             Payment
           </h2>
-          <p className="-mt-1.5 flex items-center gap-1.5 text-[13px] text-brown-soft">
+          <p className="-mt-1.5 flex items-center gap-1.5 text-13 text-brown-soft">
             <Lock className="size-3.5" strokeWidth={1.4} aria-hidden />
             All transactions are secure and encrypted.
           </p>

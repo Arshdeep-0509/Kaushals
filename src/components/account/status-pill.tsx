@@ -21,7 +21,7 @@ export function StatusPill({
   return (
     <span
       className={cn(
-        'inline-block self-start px-2 py-[3px] text-[11px] tracking-[0.08em] whitespace-nowrap md:px-2.5 md:py-1 md:text-xs',
+        'inline-block self-start px-2 py-[3px] text-11 tracking-[0.08em] whitespace-nowrap md:px-2.5 md:py-1 md:text-xs',
         TONES[status],
         className,
       )}

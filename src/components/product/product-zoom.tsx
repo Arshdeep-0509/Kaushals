@@ -120,7 +120,7 @@ export function ProductZoom({
 
           {/* Counter + close: a top bar below lg, the right column (close on top) on lg. */}
           <div className="row-start-1 flex items-center justify-between pr-2 pl-4 md:pr-3 md:pl-5 lg:col-start-3 lg:flex-col-reverse lg:px-0 lg:py-5">
-            <span className="text-sm tabular-nums lg:text-[13px]" aria-live="polite">
+            <span className="text-sm tabular-nums lg:text-13" aria-live="polite">
               {index + 1} / {images.length}
             </span>
             <DialogPrimitive.Close

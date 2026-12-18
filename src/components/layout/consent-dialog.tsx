@@ -51,7 +51,7 @@ export function ConsentDialog({
         <DialogTitle className="font-display text-2xl font-normal text-brown">
           Cookie preferences
         </DialogTitle>
-        <DialogDescription className="text-[15px] text-brown-soft">
+        <DialogDescription className="text-15 text-brown-soft">
           Choose which cookies we may use. You can change this any time from the footer.
         </DialogDescription>
         <ul className="flex flex-col divide-y divide-gold-soft border-y border-gold-soft">
@@ -60,7 +60,7 @@ export function ConsentDialog({
             return (
               <li key={id} className="flex items-start justify-between gap-5 py-4">
                 <div className="flex flex-col gap-1">
-                  <label htmlFor={switchId} className="text-[15px] font-medium text-brown">
+                  <label htmlFor={switchId} className="text-15 font-medium text-brown">
                     {title}
                   </label>
                   <p id={`${switchId}-body`} className="text-sm text-brown-soft">
@@ -82,10 +82,10 @@ export function ConsentDialog({
           })}
         </ul>
         <div className="flex flex-col gap-2.5 sm:flex-row sm:justify-end">
-          <Button variant="outline" onClick={() => onSave(choice)} className="h-12 px-6">
+          <Button variant="outline" onClick={() => onSave(choice)} className="h-13 px-6">
             Save choices
           </Button>
-          <Button onClick={() => onSave(ALL)} className="h-12 px-6">
+          <Button onClick={() => onSave(ALL)} className="h-13 px-6">
             Accept all
           </Button>
         </div>

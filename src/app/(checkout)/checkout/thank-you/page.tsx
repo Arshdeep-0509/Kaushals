@@ -11,17 +11,22 @@ import { readOrder } from '@/lib/cart/order';
 import { ROUTES } from '@/lib/constants';
 import { env } from '@/lib/env';
 import { formatINR } from '@/lib/utils';
+import { buildMetadata } from '@/lib/seo';
 
 /*
  * Thank-you PREVIEW (USE_MOCK_DATA only). In production this is Shopify's order status page,
- * branded in Shopify admin: logo, background ivory #F8F4E6, buttons brown #5B3A1E, accents
- * gold #D4AF37, headings Playfair Display, body Jost. See docs/SHOPIFY_CHECKOUT_BRANDING.md.
+ * branded in Shopify admin to match the tokens (ivory background, brown buttons, gold accents,
+ * Playfair Display headings, Jost body). Values: docs/SHOPIFY_CHECKOUT_BRANDING.md.
  */
 
-export const metadata: Metadata = {
-  title: 'Order confirmed',
-  robots: { index: false, follow: false },
-};
+export function generateMetadata(): Metadata {
+  return buildMetadata({
+    title: 'Order confirmed',
+    description: 'Thank you for your order.',
+    path: ROUTES.thankYou,
+    noindex: true,
+  });
+}
 
 const card = 'flex flex-col gap-3 border border-gold-soft bg-white p-5 md:p-6';
 const cardTitle = 'text-xs font-medium tracking-[0.2em] uppercase';
@@ -41,10 +46,10 @@ async function ThankYou({
       <div className="flex flex-col gap-6 lg:flex-[3_1_0%]">
         <div className="flex flex-col items-start gap-3">
           <CircleCheck className="size-12 text-gold" strokeWidth={1.2} aria-hidden />
-          <h1 className="font-display text-[30px] leading-tight text-brown md:text-[36px]">
+          <h1 className="font-display text-30 leading-tight text-brown md:text-36">
             Thank you, {order.firstName}
           </h1>
-          <p className="text-[15px]">
+          <p className="text-15">
             Order <strong className="font-medium">#{order.number}</strong> is confirmed.
           </p>
           <p className="text-sm text-brown-soft">
@@ -57,7 +62,7 @@ async function ThankYou({
           <h2 id="ty-address" className={cardTitle}>
             Delivery address
           </h2>
-          <address className="text-[15px] leading-relaxed not-italic">
+          <address className="text-15 leading-relaxed not-italic">
             {address.name}
             <br />
             {address.address1}
@@ -78,10 +83,10 @@ async function ThankYou({
         </section>
 
         <div className="flex flex-col gap-2.5 md:flex-row md:gap-3">
-          <Button asChild className="h-[52px] md:px-8">
+          <Button asChild className="h-13 md:px-8">
             <Link href={ROUTES.shop}>Continue shopping</Link>
           </Button>
-          <Button asChild variant="outline" className="h-[52px] md:px-8">
+          <Button asChild variant="outline" className="h-13 md:px-8">
             <Link href={ROUTES.order(order.id)}>View order</Link>
           </Button>
         </div>

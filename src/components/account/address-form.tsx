@@ -45,7 +45,7 @@ const EMPTY: AddressInput = {
   state: '',
 };
 
-export const formLabel = 'text-[13px] font-normal tracking-normal normal-case text-brown';
+export const formLabel = 'text-13 font-normal tracking-normal normal-case text-brown';
 /** 16px everywhere (no zoom on iOS), white on the ivory sheet. */
 export const formInput = 'bg-white md:text-base';
 
@@ -53,7 +53,7 @@ export const formInput = 'bg-white md:text-base';
 export function PhoneInput(props: React.ComponentProps<typeof Input>) {
   return (
     <div className="flex">
-      <span className="grid h-[52px] place-items-center border border-r-0 border-line bg-sand px-3 text-base text-brown-soft">
+      <span className="grid h-13 place-items-center border border-r-0 border-line bg-sand px-3 text-base text-brown-soft">
         +91
       </span>
       <FormControl>
@@ -102,7 +102,7 @@ export function AddressSheet({
         className="w-full max-w-none bg-ivory md:w-[480px]"
       >
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-gold-soft pr-2 pl-5 md:h-18 md:pl-7">
-          <SheetTitle className="font-display text-[22px] font-normal text-brown md:text-2xl">
+          <SheetTitle className="font-display text-22 font-normal text-brown md:text-2xl">
             {address ? 'Edit address' : 'Add new address'}
           </SheetTitle>
           <SheetClose className="grid size-11 cursor-pointer place-items-center text-brown transition-colors hover:bg-sand">
@@ -274,7 +274,7 @@ function AddressForm({
                     <select
                       autoComplete="address-level1"
                       {...field}
-                      className="h-[52px] w-full min-w-0 rounded-input border border-line bg-white px-3 text-base text-brown aria-invalid:border-sale"
+                      className="h-13 w-full min-w-0 rounded-input border border-line bg-white px-3 text-base text-brown aria-invalid:border-sale"
                     >
                       <option value="">Select</option>
                       {INDIAN_STATES.map((state) => (
@@ -306,15 +306,10 @@ function AddressForm({
         </div>
 
         <div className="flex shrink-0 flex-col gap-2.5 border-t border-gold-soft bg-white px-5 pt-3 pb-[calc(env(safe-area-inset-bottom)+12px)] md:px-7 md:py-5">
-          <p role="alert" className="text-[13px] text-sale empty:hidden">
+          <p role="alert" className="text-13 text-sale empty:hidden">
             {form.formState.errors.root?.message}
           </p>
-          <Button
-            type="submit"
-            size="full"
-            aria-disabled={saving || undefined}
-            className="h-[52px]"
-          >
+          <Button type="submit" size="full" aria-disabled={saving || undefined} className="h-13">
             {saving ? (
               <LoaderCircle
                 className="size-[18px] motion-safe:animate-spin"

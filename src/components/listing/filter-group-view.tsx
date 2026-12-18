@@ -81,10 +81,7 @@ export function AvailabilitySwitch({
         density === 'touch' && 'min-h-12 md:min-h-11',
       )}
     >
-      <label
-        htmlFor={id}
-        className={cn('cursor-pointer', labelClassName ?? 'text-sm md:text-[15px]')}
-      >
+      <label htmlFor={id} className={cn('cursor-pointer', labelClassName ?? 'text-sm md:text-15')}>
         {option.label}
       </label>
       <Switch

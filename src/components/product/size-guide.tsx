@@ -54,7 +54,7 @@ export function UnitToggle({
           aria-pressed={unit === value}
           onClick={() => onChange(value)}
           className={cn(
-            'h-11 cursor-pointer px-5 text-[13px] tracking-[0.14em] uppercase transition-colors duration-(--duration-fast) ease-luxe md:h-10',
+            'h-11 cursor-pointer px-5 text-13 tracking-[0.14em] uppercase transition-colors duration-(--duration-fast) ease-luxe md:h-10',
             unit === value ? 'bg-brown text-ivory' : 'bg-transparent text-brown hover:bg-sand',
           )}
         >
@@ -85,7 +85,7 @@ export function SizeGuideTable({ chart, unit }: { chart: SizeChart; unit: SizeUn
           <tr className="bg-brown text-ivory">
             <th
               scope="col"
-              className="px-1.5 py-3 text-[11px] font-medium tracking-[0.12em] uppercase md:px-3 md:py-3.5 md:text-xs md:tracking-[0.14em]"
+              className="px-1.5 py-3 text-11 font-medium tracking-[0.12em] uppercase md:px-3 md:py-3.5 md:text-xs md:tracking-[0.14em]"
             >
               Size
             </th>
@@ -93,7 +93,7 @@ export function SizeGuideTable({ chart, unit }: { chart: SizeChart; unit: SizeUn
               <th
                 key={column.key}
                 scope="col"
-                className="px-1.5 py-3 text-[11px] font-medium tracking-[0.12em] uppercase md:px-3 md:py-3.5 md:text-xs md:tracking-[0.14em]"
+                className="px-1.5 py-3 text-11 font-medium tracking-[0.12em] uppercase md:px-3 md:py-3.5 md:text-xs md:tracking-[0.14em]"
               >
                 {column.label}
               </th>
@@ -155,7 +155,7 @@ export function SizeGuide({ chart, open, onOpenChange }: SizeGuideProps) {
 
   const heading = (
     <div className="flex flex-col gap-1 md:gap-2">
-      <p className="text-[11px] font-medium tracking-[0.24em] text-brown-soft uppercase md:text-xs md:tracking-[0.26em]">
+      <p className="text-11 font-medium tracking-[0.24em] text-brown-soft uppercase md:text-xs md:tracking-[0.26em]">
         {chart.productType}
       </p>
     </div>
@@ -173,7 +173,7 @@ export function SizeGuide({ chart, open, onOpenChange }: SizeGuideProps) {
           <div className="flex items-center justify-between">
             <div>
               {heading}
-              <SheetTitle className="mt-0.5 font-display text-[26px]">Size Guide</SheetTitle>
+              <SheetTitle className="mt-0.5 font-display text-26">Size Guide</SheetTitle>
             </div>
             <SheetClose className="grid size-11 cursor-pointer place-items-center text-brown">
               <X className="size-5" strokeWidth={1.4} aria-hidden />
@@ -184,7 +184,7 @@ export function SizeGuide({ chart, open, onOpenChange }: SizeGuideProps) {
           <SizeGuideTable chart={chart} unit={unit} />
           <HowToMeasure unit={unit} />
           <SheetClose asChild>
-            <Button className="h-[52px] w-full">Got it</Button>
+            <Button className="h-13 w-full">Got it</Button>
           </SheetClose>
         </SheetContent>
       </Sheet>
@@ -200,7 +200,7 @@ export function SizeGuide({ chart, open, onOpenChange }: SizeGuideProps) {
         <div className="flex items-start justify-between gap-4">
           <div>
             {heading}
-            <DialogTitle className="mt-2 font-display text-[32px] leading-tight">
+            <DialogTitle className="mt-2 font-display text-32 leading-tight">
               Size Guide
             </DialogTitle>
             <DialogDescription className="sr-only">

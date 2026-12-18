@@ -11,7 +11,7 @@ import { SearchNoResults } from '@/components/search/search-no-results';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { FormAlert } from '@/components/ui/form-alert';
-import { EmptyState as WishlistEmpty } from '@/components/wishlist/wishlist-page';
+import { WishlistEmpty } from '@/components/wishlist/wishlist-page';
 import { ROUTES } from '@/lib/constants';
 import { toast } from '@/lib/toast';
 import type { ProductCardData } from '@/lib/types';

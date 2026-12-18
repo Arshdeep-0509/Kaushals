@@ -118,7 +118,7 @@ function PriceSlider({
         onValueCommit={commit}
         thumbLabels={['Minimum price', 'Maximum price']}
       />
-      <div className="-mx-2 mt-1 flex items-center gap-2 text-[13px] text-brown-soft">
+      <div className="-mx-2 mt-1 flex items-center gap-2 text-13 text-brown-soft">
         <output className="flex h-9 flex-1 items-center border border-line bg-white px-2.5 text-brown">
           {formatINR(values[0])}
         </output>

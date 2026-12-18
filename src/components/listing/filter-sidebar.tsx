@@ -50,7 +50,7 @@ export function FilterSidebar({ groups, className }: FilterSidebarProps) {
           id="filters-heading"
           ref={headingRef}
           tabIndex={-1}
-          className="text-[13px] font-medium tracking-[0.22em] uppercase outline-offset-4"
+          className="text-13 font-medium tracking-[0.22em] uppercase outline-offset-4"
         >
           Filters
         </h2>

@@ -58,7 +58,7 @@ test.describe('wishlist page', () => {
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
     await expect(page.getByRole('heading', { level: 1 })).toContainText('(3 pieces)');
     await expect(saved(page)).toHaveCount(3);
-    await expect(bagLabel(page, mobile)).toHaveAccessibleName('Bag, 0 items');
+    await expect(bagLabel(page, mobile)).toHaveAccessibleName('Bag, 0 pieces');
 
     // Move to bag without a saved size: the size picker opens first.
     await card(page, UNSIZED).getByRole('button', { name: 'Move to bag' }).click();
@@ -78,7 +78,7 @@ test.describe('wishlist page', () => {
       await closeBag(page);
     }
     await expect(page.getByRole('heading', { level: 1 })).toContainText('(2 pieces)');
-    await expect(bagLabel(page, mobile)).toHaveAccessibleName('Bag, 1 item');
+    await expect(bagLabel(page, mobile)).toHaveAccessibleName('Bag, 1 piece');
 
     // A saved size moves straight to the bag (no picker).
     await card(page, SIZED).getByRole('button', { name: 'Move to bag' }).click();
@@ -86,7 +86,7 @@ test.describe('wishlist page', () => {
     if (!mobile) {
       await closeBag(page);
     }
-    await expect(bagLabel(page, mobile)).toHaveAccessibleName('Bag, 2 items');
+    await expect(bagLabel(page, mobile)).toHaveAccessibleName('Bag, 2 pieces');
 
     // Remove, then Undo.
     await card(page, THIRD).getByRole('button', { name: 'Remove from wishlist' }).click();

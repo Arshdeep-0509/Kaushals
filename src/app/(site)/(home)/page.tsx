@@ -15,24 +15,21 @@ import { TransparentHeader } from '@/components/layout/transparent-header';
 import { INSTAGRAM_CONFIGURED, INSTAGRAM_URL, ROUTES, SITE_NAME } from '@/lib/constants';
 import { getHomeContent } from '@/lib/data';
 import { env } from '@/lib/env';
+import { buildMetadata } from '@/lib/seo';
 
 const TITLE = "Kaushal's — Indo-western womenswear";
 const DESCRIPTION =
   '[Meta description — kurtis, lehengas and sarees, handcrafted in India. 150–160 characters.]';
 
-export const metadata: Metadata = {
-  // Absolute: the home title does not take the "%s · Kaushal's" template.
-  title: { absolute: TITLE },
-  description: DESCRIPTION,
-  openGraph: {
-    type: 'website',
-    siteName: SITE_NAME,
+// Absolute: the home title does not take the "%s · Kaushal's" template.
+export function generateMetadata(): Metadata {
+  return buildMetadata({
     title: TITLE,
+    absoluteTitle: true,
     description: DESCRIPTION,
-    url: '/',
-    locale: 'en_IN',
-  },
-};
+    path: ROUTES.home,
+  });
+}
 
 /* <TransparentHeader /> makes the site header overlay the hero until 80px of scroll. */
 export default async function HomePage() {

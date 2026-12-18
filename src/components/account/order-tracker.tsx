@@ -23,7 +23,7 @@ function EndedBanner({ order }: { order: Order }) {
     >
       <Icon className="mt-0.5 size-5 shrink-0 text-brown-soft" strokeWidth={1.4} aria-hidden />
       <div className="flex flex-col gap-1">
-        <p className="text-[15px] font-medium">
+        <p className="text-15 font-medium">
           This order was {cancelled ? 'cancelled' : 'returned'}
           {at ? ` on ${formatDay(at)}` : ''}
         </p>
@@ -90,14 +90,14 @@ export function OrderTracker({ order }: { order: Order }) {
               <span className="flex flex-col gap-0.5 pb-3 md:gap-1 md:px-1 md:pb-0">
                 <span
                   className={cn(
-                    'text-[15px] leading-tight md:text-sm lg:text-[15px]',
+                    'text-15 leading-tight md:text-sm lg:text-15',
                     index === current && 'font-medium',
                   )}
                 >
                   {step}
                   <span className="sr-only">{done ? ', done' : ', not yet'}</span>
                 </span>
-                <span className="text-xs text-brown-soft lg:text-[13px]">
+                <span className="text-xs text-brown-soft lg:text-13">
                   {at
                     ? formatDayTime(at)
                     : step === 'Delivered' && tracking
@@ -111,7 +111,7 @@ export function OrderTracker({ order }: { order: Order }) {
       </ol>
 
       {tracking ? (
-        <div className="flex flex-col gap-2.5 border-t border-sand pt-3.5 text-sm md:flex-row md:items-center md:justify-between md:gap-3 md:pt-3 lg:text-[15px]">
+        <div className="flex flex-col gap-2.5 border-t border-sand pt-3.5 text-sm md:flex-row md:items-center md:justify-between md:gap-3 md:pt-3 lg:text-15">
           <p>
             {deliveredAt ? 'Delivered on ' : 'Expected by '}
             <strong className="font-medium">
@@ -124,7 +124,7 @@ export function OrderTracker({ order }: { order: Order }) {
             target="_blank"
             rel="noopener noreferrer"
             className={cn(
-              'font-medium max-md:grid max-md:h-12 max-md:place-items-center max-md:bg-brown max-md:text-[13px] max-md:tracking-[0.18em] max-md:text-ivory max-md:uppercase',
+              'font-medium max-md:grid max-md:h-12 max-md:place-items-center max-md:bg-brown max-md:text-13 max-md:tracking-[0.18em] max-md:text-ivory max-md:uppercase',
               'md:inline-flex md:min-h-11 md:items-center md:underline md:underline-offset-4 md:hover:text-ink',
             )}
           >

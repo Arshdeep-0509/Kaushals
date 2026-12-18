@@ -44,10 +44,11 @@ test.describe('content pages', () => {
     await expect(search).toBeFocused();
     await expect(page.getByRole('heading', { name: 'Orders & shipping' })).toBeVisible();
 
-    const data = JSON.parse(
-      (await page.locator('main script[type="application/ld+json"]').textContent())!,
-    );
-    expect(data['@type']).toBe('FAQPage');
+    const blocks = (
+      await page.locator('main').locator('script[type="application/ld+json"]').allTextContents()
+    ).map((text) => JSON.parse(text) as Record<string, unknown>);
+    const data = blocks.find((b) => b['@type'] === 'FAQPage')!;
+    expect(data).toBeTruthy();
     expect(data.mainEntity).toHaveLength(7);
 
     // The current page is marked, and on mobile scrolled into view in the pill row.
@@ -106,7 +107,8 @@ test.describe('content pages', () => {
     await expect(table).toContainText('5.5 m');
     await expect(table.getByRole('row').nth(1)).toContainText('81.3'); // the unit carries over
     await expect(page.getByRole('heading', { name: 'How to measure' })).toBeVisible();
-    await expect(page.locator('main ol > li')).toHaveCount(4);
+    // The measuring steps (the breadcrumb trail is an <ol> too).
+    await expect(page.locator('main :not(nav) > ol > li')).toHaveCount(4);
   });
 
   test('every page: title, no sideways scroll, no axe violations', async ({ page }) => {

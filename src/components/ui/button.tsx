@@ -26,10 +26,11 @@ const buttonVariants = cva(
         icon: 'bg-transparent text-brown hover:bg-sand hover:text-brown',
       },
       size: {
-        sm: 'h-10 px-4',
-        default: 'h-12 px-7',
+        // Three heights only: 44 (compact, inline), 52 (every page action), 56 (hero / buy).
+        sm: 'h-11 px-4',
+        default: 'h-13 px-7',
         lg: 'h-14 px-9',
-        full: 'h-12 w-full px-7',
+        full: 'h-13 w-full px-7',
       },
     },
     compoundVariants: [

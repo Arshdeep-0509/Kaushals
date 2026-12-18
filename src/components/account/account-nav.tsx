@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import { useSignOut } from '@/components/auth/use-sign-out';
 import { ACCOUNT_NAV, ROUTES } from '@/lib/constants';
 import { cn } from '@/lib/utils';
+import { Breadcrumbs } from '@/components/common/breadcrumbs';
 
 /** "Sign out" as a row, tab or link: the styling comes from where it sits. */
 export function SignOutLink({ className }: { className?: string }) {
@@ -32,7 +33,7 @@ const isCurrent = (href: string, pathname: string | null) =>
     : pathname === href || pathname.startsWith(`${href}/`));
 
 const item =
-  'flex min-h-[52px] items-center text-[13px] tracking-[0.16em] whitespace-nowrap uppercase lg:border-b lg:border-gold-soft lg:text-sm lg:tracking-[0.14em]';
+  'flex min-h-13 items-center text-13 tracking-[0.16em] whitespace-nowrap uppercase lg:border-b lg:border-gold-soft lg:text-sm lg:tracking-[0.14em]';
 
 /**
  * Account sections: tabs with a gold underline on tablet, a sidebar with a gold left border
@@ -77,4 +78,22 @@ export function AccountNav({ pathname = null }: { pathname?: string | null }) {
 /** Reads the pathname, so render it inside <Suspense> with <AccountNav /> as the fallback. */
 export function RoutedAccountNav() {
   return <AccountNav pathname={usePathname()} />;
+}
+
+/** "Home / My account / Orders" for the account sections (no structured data: noindex). */
+export function AccountBreadcrumbs({ className }: { className?: string }) {
+  const pathname = usePathname();
+  const section = ACCOUNT_NAV.find(
+    ({ href }) => href !== ROUTES.account && isCurrent(href, pathname),
+  );
+  return (
+    <Breadcrumbs
+      items={[
+        { label: 'Home', href: ROUTES.home },
+        { label: 'My account', href: ROUTES.account },
+        ...(section ? [section] : []),
+      ]}
+      className={className}
+    />
+  );
 }

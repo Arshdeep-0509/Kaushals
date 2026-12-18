@@ -4,11 +4,20 @@ import { notFound } from 'next/navigation';
 
 import { Invoice } from '@/components/account/invoice';
 import { getOrder } from '@/lib/data';
+import { buildMetadata } from '@/lib/seo';
+import { ROUTES } from '@/lib/constants';
 
-export const metadata: Metadata = {
-  title: 'Invoice',
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata({
+  params,
+}: PageProps<'/account/orders/[id]/invoice'>): Promise<Metadata> {
+  const { id } = await params;
+  return buildMetadata({
+    title: `Invoice ${id}`,
+    description: 'A printable invoice for your order.',
+    path: ROUTES.invoice(id),
+    noindex: true,
+  });
+}
 
 type Props = PageProps<'/account/orders/[id]/invoice'>;
 

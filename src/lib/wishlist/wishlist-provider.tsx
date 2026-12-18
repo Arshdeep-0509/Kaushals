@@ -9,6 +9,7 @@ import { useSession } from '@/lib/auth/session-provider';
 import type { CartLinePreview } from '@/lib/cart/types';
 
 import { createAccountSync } from './account-sync';
+import { commerce, CURRENCY, track } from '@/lib/analytics';
 import {
   addItem,
   hasItem,
@@ -123,6 +124,13 @@ const WishlistContext = React.createContext<WishlistContextValue | null>(null);
  * copy: they are brought together at sign-in and on each page load, and each change here is
  * saved to the account.
  */
+function trackSaved(handle: string, options?: WishlistOptions) {
+  track(
+    'add_to_wishlist',
+    commerce([{ item_id: handle, price: options?.price, quantity: 1, currency: CURRENCY }]),
+  );
+}
+
 export function WishlistProvider({ children }: { children: React.ReactNode }) {
   const items = React.useSyncExternalStore(subscribe, read, serverSnapshot);
   // A ref, so a cart change does not re-render every heart on the page.
@@ -163,9 +171,13 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
       toggle: (handle, options) => {
         const result = toggleItem(read(), handle, options);
         write(result.items);
+        if (result.saved) trackSaved(handle, options);
         return result.saved;
       },
-      add: (handle, options) => update((current) => addItem(current, handle, options)),
+      add: (handle, options) => {
+        if (!hasItem(read(), handle)) trackSaved(handle, options);
+        update((current) => addItem(current, handle, options));
+      },
       remove: (handle) => {
         const removed = read().find((item) => item.handle === handle) ?? null;
         if (removed) update((current) => removeItem(current, handle));

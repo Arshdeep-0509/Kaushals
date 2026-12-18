@@ -37,7 +37,7 @@ export function WishlistSummary() {
 
   return (
     <>
-      <p className="text-[15px] text-brown">
+      <p className="text-15 text-brown">
         {count ? `${count} ${count === 1 ? 'piece' : 'pieces'} saved` : 'Nothing saved yet.'}
       </p>
       {count ? (
@@ -51,7 +51,7 @@ export function WishlistSummary() {
                   sizes="64px"
                   label="3:4"
                   decorative
-                  className="[&_span]:text-[9px] [&_svg]:hidden"
+                  className="[&_span]:text-9 [&_svg]:hidden"
                 />
               ) : null}
             </li>

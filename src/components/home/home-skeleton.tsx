@@ -13,7 +13,7 @@ export function HomeSkeleton() {
         <div className="absolute inset-x-0 bottom-0 container-site flex flex-col gap-3.5 pb-7 md:gap-4.5 md:pb-12 lg:pb-18">
           <Skeleton className="h-3 w-28 bg-ivory/60" />
           <Skeleton className="h-10 w-4/5 max-w-[560px] bg-ivory/60 md:h-14" />
-          <Skeleton className="h-[50px] w-40 bg-ivory/60" />
+          <Skeleton className="h-13 w-40 bg-ivory/60" />
         </div>
       </div>
 

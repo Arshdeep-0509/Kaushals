@@ -20,7 +20,7 @@ export default function CheckoutLayout({ children }: LayoutProps<'/'>) {
       <header className="border-b border-gold-soft">
         <div className="mx-auto grid h-16 max-w-[1200px] grid-cols-[44px_1fr_44px] items-center px-2 md:flex md:h-21 md:justify-between md:px-[clamp(16px,3vw,40px)]">
           <span aria-hidden className="md:hidden" />
-          <Wordmark className="justify-self-center [font-size:20px]! md:[font-size:26px]!" />
+          <Wordmark size="checkout" className="justify-self-center" />
           <Link
             href={ROUTES.cart}
             aria-label="Back to bag"

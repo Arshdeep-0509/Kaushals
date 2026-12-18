@@ -39,17 +39,15 @@ export function ConfirmDialog({
       >
         <DialogTitle className="font-display text-2xl font-normal text-brown">{title}</DialogTitle>
         {description ? (
-          <DialogDescription className="text-[15px] text-brown-soft">
-            {description}
-          </DialogDescription>
+          <DialogDescription className="text-15 text-brown-soft">{description}</DialogDescription>
         ) : null}
         <div className="mt-2 flex flex-col gap-2.5 sm:flex-row sm:justify-end">
           <DialogClose asChild>
-            <Button variant="outline" className="h-12 px-6">
+            <Button variant="outline" className="h-13 px-6">
               {cancelLabel}
             </Button>
           </DialogClose>
-          <Button onClick={onConfirm} className="h-12 px-6">
+          <Button onClick={onConfirm} className="h-13 px-6">
             {confirmLabel}
           </Button>
         </div>

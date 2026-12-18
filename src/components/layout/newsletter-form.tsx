@@ -7,6 +7,7 @@ import { subscribeToNewsletter } from '@/app/actions/newsletter';
 import { validateEmail } from '@/lib/validation';
 import { cn } from '@/lib/utils';
 import { toast } from '@/lib/toast';
+import { track } from '@/lib/analytics';
 
 type NewsletterFormProps = {
   id: string;
@@ -48,6 +49,7 @@ export function NewsletterForm({ id, label, variant, labelClassName }: Newslette
       toast.error('You’re not subscribed yet', result.error);
       return;
     }
+    track('generate_lead', { lead_source: 'newsletter' });
     setEmail('');
     notify('Thank you — you’re on the list.', { description: 'Look out for our next collection.' });
   };
@@ -80,7 +82,7 @@ export function NewsletterForm({ id, label, variant, labelClassName }: Newslette
             variant === 'light'
               ? 'text-brown placeholder:text-placeholder-ink'
               : 'text-ivory placeholder:text-ivory/70',
-            variant === 'underline' ? 'py-3 text-base md:text-sm' : 'h-[50px] px-3.5 text-base',
+            variant === 'underline' ? 'py-3 text-base md:text-sm' : 'h-13 px-3.5 text-base',
           )}
         />
         <button
@@ -90,8 +92,8 @@ export function NewsletterForm({ id, label, variant, labelClassName }: Newslette
           className={cn(
             'grid shrink-0 cursor-pointer place-items-center focus-visible:outline-gold',
             variant === 'underline' && 'size-11 text-ivory hover:text-gold',
-            variant === 'boxed' && 'h-[50px] w-13 bg-ivory text-brown hover:bg-white',
-            variant === 'light' && 'h-[50px] w-13 bg-brown text-ivory hover:bg-ink',
+            variant === 'boxed' && 'h-13 w-13 bg-ivory text-brown hover:bg-white',
+            variant === 'light' && 'h-13 w-13 bg-brown text-ivory hover:bg-ink',
           )}
         >
           <ArrowRight className="size-5" strokeWidth={1.4} aria-hidden />

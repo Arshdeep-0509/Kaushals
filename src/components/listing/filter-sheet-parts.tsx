@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 
 /* Pieces shared by the tablet filter drawer, the mobile filter sheet and the sort sheet. */
 
-export const sheetTitleClasses = 'text-[13px] font-medium tracking-[0.22em] text-brown uppercase';
+export const sheetTitleClasses = 'text-13 font-medium tracking-[0.22em] text-brown uppercase';
 
 /** Title bar: uppercase title on the left, 44px close button on the right. */
 export function SheetTopBar({
@@ -70,7 +70,7 @@ export function SheetFooterActions({
   busy: boolean;
   className?: string;
 }) {
-  const label = 'h-[52px] flex-1 px-3 text-[13px] font-medium tracking-[0.2em] uppercase';
+  const label = 'h-13 flex-1 px-3 text-13 font-medium tracking-[0.2em] uppercase';
   return (
     <div className={cn('flex shrink-0 gap-3 border-t border-gold-soft bg-white', className)}>
       <Button variant="outline" onClick={onClear} className={cn(label, 'bg-white')}>

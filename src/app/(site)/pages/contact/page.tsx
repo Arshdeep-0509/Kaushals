@@ -10,13 +10,16 @@ import { CONTACT, ROUTES } from '@/lib/constants';
 import { contactJsonLd, contactPrefill } from '@/lib/contact';
 import { getCustomer } from '@/lib/data';
 import { env } from '@/lib/env';
+import { buildMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Contact us',
-  description:
-    'Write, call or message us about an order, a size, or a custom or bridal piece. Or visit the studio.',
-  alternates: { canonical: ROUTES.contact },
-};
+export function generateMetadata(): Metadata {
+  return buildMetadata({
+    title: 'Contact us',
+    description:
+      'Write, call or message us about an order, a size, or a custom or bridal piece. Or visit the studio.',
+    path: ROUTES.contact,
+  });
+}
 
 /** Prefilled from the link (?order=, ?topic=) and the signed-in customer. */
 async function PrefilledForm({ searchParams }: PageProps<'/pages/contact'>) {
@@ -48,6 +51,7 @@ export default function ContactPage(props: PageProps<'/pages/contact'>) {
         title="Contact Us"
         italic="Us"
         intro={`We reply within ${CONTACT.replyTime}, ${CONTACT.hours}.`}
+        path={ROUTES.contact}
       />
       <div className="container-site flex flex-col gap-5 pt-5 pb-8 md:gap-7 md:pt-10 md:pb-16 lg:grid lg:max-w-[1200px] lg:grid-cols-[minmax(320px,380px)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-14 lg:gap-y-3.5 lg:pt-16 lg:pb-24">
         <ContactOptions />

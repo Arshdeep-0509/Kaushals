@@ -16,6 +16,7 @@ import { useMounted } from '@/hooks/use-mounted';
 import { clampQuantity, emptyCart, withTotals } from '@/lib/cart/math';
 import type { Cart, CartActionResult, CartLinePreview } from '@/lib/cart/types';
 import { blockedOffline } from '@/lib/online';
+import { commerce, itemFromMerchandise, track } from '@/lib/analytics';
 
 /*
  * Client cart: the server's cart (from the cart server actions) plus optimistic changes.
@@ -189,15 +190,49 @@ export function CartProvider({
       count: optimistic?.totalQuantity ?? cookieCount,
       isUpdating,
       changeId,
-      addToCart: (variantId, quantity = 1, preview) =>
-        run({ type: 'add', variantId, quantity, preview }, () =>
+      addToCart: async (variantId, quantity = 1, preview) => {
+        const result = await run({ type: 'add', variantId, quantity, preview }, () =>
           addToCartAction(variantId, quantity),
-        ),
-      updateLine: (lineId, quantity, variantId) =>
-        run({ type: 'update', lineId, quantity, variantId }, () =>
+        );
+        const merchandise =
+          preview ??
+          result?.cart.lines.find((l) => l.merchandise.variantId === variantId)?.merchandise;
+        if (result?.ok && merchandise) {
+          track('add_to_cart', commerce([itemFromMerchandise(merchandise, quantity)]));
+        }
+        return result;
+      },
+      updateLine: async (lineId, quantity, variantId) => {
+        const before = optimistic?.lines.find((l) => l.id === lineId);
+        const result = await run({ type: 'update', lineId, quantity, variantId }, () =>
           updateLineAction(lineId, quantity, variantId),
-        ),
-      removeLine: (lineId) => run({ type: 'remove', lineId }, () => removeLineAction(lineId)),
+        );
+        // Quantity steps count as adds / removes; a size change is neither.
+        const delta = before ? quantity - before.quantity : 0;
+        if (
+          result?.ok &&
+          before &&
+          delta !== 0 &&
+          (!variantId || variantId === before.merchandise.variantId)
+        ) {
+          track(
+            delta > 0 ? 'add_to_cart' : 'remove_from_cart',
+            commerce([itemFromMerchandise(before.merchandise, Math.abs(delta))]),
+          );
+        }
+        return result;
+      },
+      removeLine: async (lineId) => {
+        const before = optimistic?.lines.find((l) => l.id === lineId);
+        const result = await run({ type: 'remove', lineId }, () => removeLineAction(lineId));
+        if (result?.ok && before) {
+          track(
+            'remove_from_cart',
+            commerce([itemFromMerchandise(before.merchandise, before.quantity)]),
+          );
+        }
+        return result;
+      },
       applyDiscountCode: (code) => run(null, () => applyDiscountCodeAction(code)),
       removeDiscountCode: (code) => run(null, () => removeDiscountCodeAction(code)),
       updateNote: (note) => run(null, () => updateNoteAction(note)),

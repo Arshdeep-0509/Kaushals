@@ -36,6 +36,7 @@ import { cn } from '@/lib/utils';
 import { validateEmail, validatePhone } from '@/lib/validation';
 import { FormAlert } from '@/components/ui/form-alert';
 import { toast } from '@/lib/toast';
+import { track } from '@/lib/analytics';
 
 type Values = {
   name: string;
@@ -50,10 +51,10 @@ type Values = {
   trap: string;
 };
 
-const label = 'text-[13px] font-normal tracking-normal normal-case text-brown';
+const label = 'text-13 font-normal tracking-normal normal-case text-brown';
 /** White on the ivory page (mobile), ivory on the white card (md+). 16px everywhere. */
 const input = 'bg-white md:bg-ivory md:text-base';
-const select = cn(fieldClasses, input, 'h-[52px] px-3 aria-invalid:border-sale');
+const select = cn(fieldClasses, input, 'h-13 px-3 aria-invalid:border-sale');
 
 /** Choosing WhatsApp or a call only makes sense with a number to use. */
 const needsPhone = (values: Pick<Values, 'topic' | 'method'>) =>
@@ -142,6 +143,7 @@ export function ContactForm({
     }).catch(() => ({ ok: false as const, error: 'Please try again.', fieldErrors: undefined }));
 
     if (result.ok) {
+      track('generate_lead', { lead_source: 'contact', topic: values.topic });
       setSent(true);
       return;
     }
@@ -172,10 +174,10 @@ export function ContactForm({
         className="flex flex-col items-start gap-4 bg-success-bg p-6 text-brown outline-none md:p-8 lg:p-10"
       >
         <CircleCheck className="size-9 text-success" strokeWidth={1.3} aria-hidden />
-        <h2 className="font-display text-[22px] leading-snug md:text-[26px]">
+        <h2 className="font-display text-22 leading-snug md:text-26">
           Thank you — we’ll reply within {CONTACT.replyTime}.
         </h2>
-        <Button variant="outline" onClick={again} className="h-12 px-7">
+        <Button variant="outline" onClick={again} className="h-13 px-7">
           Send another message
         </Button>
       </div>
@@ -216,7 +218,7 @@ export function ContactForm({
           ref={headingRef}
           id="contact-form-title"
           tabIndex={-1}
-          className="mt-1 font-display text-[22px] leading-tight outline-none md:mt-0 md:text-[26px] lg:text-[28px]"
+          className="mt-1 font-display text-22 leading-tight outline-none md:mt-0 md:text-26 lg:text-28"
         >
           Send us a message
         </h2>
@@ -350,7 +352,7 @@ export function ContactForm({
                     {CONTACT_METHODS.map(({ value, label: title }) => (
                       <label
                         key={value}
-                        className="flex min-h-11 cursor-pointer items-center gap-2.5 text-[15px]"
+                        className="flex min-h-11 cursor-pointer items-center gap-2.5 text-15"
                       >
                         <RadioGroupItem value={value} />
                         {title}
@@ -412,7 +414,7 @@ export function ContactForm({
         <Button
           type="submit"
           aria-disabled={isSubmitting || undefined}
-          className="h-[54px] px-10 max-lg:w-full lg:self-start"
+          className="h-13 px-10 max-lg:w-full lg:self-start"
         >
           {isSubmitting ? (
             <LoaderCircle

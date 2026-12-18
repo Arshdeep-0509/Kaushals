@@ -8,6 +8,8 @@ import { CONTACT, ROUTES } from '@/lib/constants';
 import { CONTACT_LINKS } from '@/lib/contact';
 import type { TocEntry } from '@/lib/pages/content';
 import { cn } from '@/lib/utils';
+import { Breadcrumbs } from '@/components/common/breadcrumbs';
+import { env } from '@/lib/env';
 
 /* Server-rendered pieces shared by the content pages (and the contact page). */
 
@@ -20,21 +22,34 @@ export function PageHero({
   title,
   italic,
   intro,
+  path,
 }: {
   eyebrow: string;
   title: string;
   italic?: string;
   intro?: string;
+  /** The page's own path: shows "Home / Title" above the eyebrow, with BreadcrumbList data. */
+  path?: string;
 }) {
   return (
     <div className="border-b border-gold-soft bg-white">
       <div className="mx-auto flex max-w-[900px] flex-col items-center gap-2.5 px-5 pt-9 pb-7 text-center md:gap-3 md:px-8 md:pt-14 md:pb-10 lg:gap-3.5 lg:pt-18 lg:pb-14">
+        {path ? (
+          <Breadcrumbs
+            items={[
+              { label: 'Home', href: ROUTES.home },
+              { label: title, href: path },
+            ]}
+            siteUrl={env.NEXT_PUBLIC_SITE_URL}
+            className="mb-1 [&_ol]:justify-center"
+          />
+        ) : null}
         <p className="text-eyebrow text-brown-soft md:text-xs">{eyebrow}</p>
-        <h1 className="font-display text-[32px] leading-[1.15] text-brown md:text-[42px] lg:text-[clamp(34px,3.8vw,52px)]">
+        <h1 className="font-display text-32 leading-[1.15] text-brown md:text-42 lg:text-fluid-34-52">
           <ItalicTitle title={title} italic={italic} />
         </h1>
         {intro ? (
-          <p className="text-sm text-brown-soft md:text-[15px] lg:text-base">{intro}</p>
+          <p className="text-sm text-brown-soft md:text-15 lg:text-base">{intro}</p>
         ) : (
           <Ornament />
         )}
@@ -45,14 +60,14 @@ export function PageHero({
 
 /** "Still have a question?": a row on md+; mobile leads with WhatsApp and email. */
 export function QuestionCallout() {
-  const action = 'h-[50px] text-[13px] font-medium tracking-[0.18em] uppercase';
+  const action = 'h-13 text-13 font-medium tracking-[0.18em] uppercase';
   return (
     <section
       aria-labelledby="still-a-question"
       className="flex flex-col gap-3 border border-gold-soft bg-white p-[22px] text-brown md:flex-row md:items-center md:justify-between md:gap-5 md:p-7 lg:p-8"
     >
       <div className="flex flex-col gap-1.5">
-        <h2 id="still-a-question" className="font-display text-xl md:text-[22px]">
+        <h2 id="still-a-question" className="font-display text-xl md:text-22">
           Still have a question?
         </h2>
         <p className="text-sm text-brown-soft">
@@ -98,7 +113,7 @@ function TocLinks({ entries }: { entries: TocEntry[] }) {
   );
 }
 
-const tocTitle = 'text-[11px] font-medium tracking-[0.2em] text-brown uppercase';
+const tocTitle = 'text-11 font-medium tracking-[0.2em] text-brown uppercase';
 
 /** "On this page" as a closed disclosure, until there is room for the sidebar (xl). */
 export function TocDisclosure({ entries }: { entries: TocEntry[] }) {

@@ -13,9 +13,9 @@ import { chipText } from './applied-chips';
 /** Dashed box on md+ (desktop and tablet artboards); a plain block on mobile. */
 const frame =
   'flex flex-col items-center gap-2.5 py-6 text-center md:gap-3 md:border md:border-dashed md:border-line md:px-6 md:py-12';
-const title = 'font-display text-[22px] leading-tight text-brown md:text-2xl lg:text-[26px]';
+const title = 'font-display text-22 leading-tight text-brown md:text-2xl lg:text-26';
 const actions = 'mt-1.5 flex w-full flex-col gap-2.5 md:w-auto md:flex-row md:gap-3';
-const action = 'h-[50px] w-full px-6 md:w-auto';
+const action = 'h-13 w-full px-6 md:w-auto';
 
 /**
  * Filters leave nothing: name the single filter whose removal brings back the most pieces
@@ -36,12 +36,12 @@ export function NoMatches({
     <div className={frame}>
       <h2 className={title}>No pieces match these filters</h2>
       {suggestion ? (
-        <p className="text-sm text-brown-soft md:text-[15px]">
+        <p className="text-sm text-brown-soft md:text-15">
           Removing <strong className="font-medium text-brown">{label}</strong> would show{' '}
           {suggestion.total} {suggestion.total === 1 ? 'piece' : 'pieces'}.
         </p>
       ) : (
-        <p className="text-sm text-brown-soft md:text-[15px]">Try removing a filter or two.</p>
+        <p className="text-sm text-brown-soft md:text-15">Try removing a filter or two.</p>
       )}
       <div className={actions}>
         {suggestion ? (
@@ -62,7 +62,7 @@ export function CollectionEmpty({ className }: { className?: string }) {
   return (
     <div className={cn(frame, 'gap-4 md:gap-4', className)}>
       <h2 className={title}>New pieces arriving soon</h2>
-      <p className="max-w-[440px] text-sm text-brown-soft md:text-[15px]">
+      <p className="max-w-[440px] text-sm text-brown-soft md:text-15">
         This collection is being restocked. Explore everything else in the meantime, or hear first
         when it lands.
       </p>

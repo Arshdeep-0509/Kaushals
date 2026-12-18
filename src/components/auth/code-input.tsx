@@ -97,7 +97,7 @@ export function CodeInput({
           onKeyDown={(event) => onKeyDown(index, event)}
           onFocus={(event) => event.target.select()}
           className={cn(
-            'h-14 w-full min-w-0 rounded-none border bg-white text-center text-[22px] text-brown md:h-[58px]',
+            'h-14 w-full min-w-0 rounded-none border bg-white text-center text-22 text-brown md:h-[58px]',
             'transition-colors duration-(--duration-fast) ease-luxe',
             invalid ? 'border-sale' : digit ? 'border-brown' : 'border-line',
             'focus:border-[1.5px] focus:border-gold focus-visible:outline-offset-0',

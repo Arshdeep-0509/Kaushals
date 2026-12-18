@@ -15,10 +15,11 @@ import { BuyAgain } from './buy-again';
 import { OrderTracker } from './order-tracker';
 import { StatusPill } from './status-pill';
 import { BottomBar } from '@/components/layout/bottom-bar';
-import { OfflineBanner } from '@/components/layout/offline-banner';
+import { Breadcrumbs } from '@/components/common/breadcrumbs';
+import { MobileTopBar, topBarAction } from '@/components/layout/mobile-top-bar';
 
 const lineLink =
-  'inline-flex min-h-11 cursor-pointer items-center text-[13px] text-brown underline decoration-gold underline-offset-4 hover:text-ink lg:text-sm';
+  'inline-flex min-h-11 cursor-pointer items-center text-13 text-brown underline decoration-gold underline-offset-4 hover:text-ink lg:text-sm';
 const cardTitle = 'text-xs font-medium tracking-[0.2em] uppercase';
 const sideCard = cn(accountCard, 'p-[18px] text-brown md:p-[22px] lg:p-6');
 
@@ -30,25 +31,24 @@ export function OrderFrame({ title, children }: { title: string; children: React
   return (
     <>
       <OwnMobileHeader />
-      <div className="sticky top-0 z-(--z-header) grid h-14 grid-cols-[44px_1fr_44px] items-center border-b border-gold-soft bg-white px-1.5 md:hidden">
-        <Link
-          href={ROUTES.orders}
-          aria-label="All orders"
-          className="grid size-11 place-items-center text-brown"
-        >
-          <ChevronLeft className="size-[22px]" strokeWidth={1.4} aria-hidden />
-        </Link>
-        <h1 className="truncate text-center font-display text-[19px] text-brown">{title}</h1>
-        <OfflineBanner />
-      </div>
+      <MobileTopBar
+        start={
+          <Link href={ROUTES.orders} aria-label="All orders" className={topBarAction}>
+            <ChevronLeft className="size-[22px]" strokeWidth={1.4} aria-hidden />
+          </Link>
+        }
+        title={<h1 className="truncate text-center font-display text-19 text-brown">{title}</h1>}
+      />
       <div className="container-site pt-5 pb-8 md:pt-8 md:pb-16 lg:max-w-[1200px] lg:pt-10 lg:pb-24">
-        <Link
-          href={ROUTES.orders}
-          className="-ml-1 hidden min-h-11 items-center gap-1.5 text-sm text-brown hover:text-ink md:inline-flex"
-        >
-          <ChevronLeft className="size-[18px]" strokeWidth={1.4} aria-hidden />
-          All orders
-        </Link>
+        <Breadcrumbs
+          items={[
+            { label: 'Home', href: ROUTES.home },
+            { label: 'My account', href: ROUTES.account },
+            { label: 'Orders', href: ROUTES.orders },
+            { label: title, href: '#' },
+          ]}
+          className="hidden md:block"
+        />
         {children}
       </div>
     </>
@@ -58,7 +58,7 @@ export function OrderFrame({ title, children }: { title: string; children: React
 function Line({ line, returnable }: { line: OrderLine; returnable: boolean }) {
   const href = `${ROUTES.product(line.productHandle)}?colour=${slugify(line.colour)}`;
   const price = (
-    <span className="text-[15px] font-medium whitespace-nowrap lg:text-base">
+    <span className="text-15 font-medium whitespace-nowrap lg:text-base">
       {formatINR(line.price.amount * line.quantity)}
     </span>
   );
@@ -84,7 +84,7 @@ function Line({ line, returnable }: { line: OrderLine; returnable: boolean }) {
       </Link>
       <div className="flex min-w-0 flex-1 flex-col gap-1 lg:gap-1.5">
         {line.productType ? (
-          <span className="text-[11px] tracking-[0.2em] text-brown-soft uppercase max-md:hidden">
+          <span className="text-11 tracking-[0.2em] text-brown-soft uppercase max-md:hidden">
             {line.productType}
           </span>
         ) : null}
@@ -93,7 +93,7 @@ function Line({ line, returnable }: { line: OrderLine; returnable: boolean }) {
             {line.title}
           </Link>
         </h3>
-        <p className="text-[13px] text-brown-soft lg:text-sm">
+        <p className="text-13 text-brown-soft lg:text-sm">
           {line.colour} / {line.size} · Qty {line.quantity}
         </p>
         <span className="md:hidden">{price}</span>
@@ -117,7 +117,7 @@ function PaymentSummary({ order, children }: { order: Order; children?: React.Re
       <h2 id="order-payment" className={cardTitle}>
         Payment summary
       </h2>
-      <dl className="flex flex-col gap-2.5 text-[15px] [&>div]:flex [&>div]:justify-between [&>div]:gap-4">
+      <dl className="flex flex-col gap-2.5 text-15 [&>div]:flex [&>div]:justify-between [&>div]:gap-4">
         <div>
           <dt>Subtotal</dt>
           <dd>{formatINR(order.subtotal.amount)}</dd>
@@ -132,12 +132,12 @@ function PaymentSummary({ order, children }: { order: Order; children?: React.Re
           <dt>Shipping</dt>
           <dd>{order.shipping.amount ? formatINR(order.shipping.amount) : 'Free'}</dd>
         </div>
-        <div className="border-t border-gold-soft pt-2.5 font-medium lg:text-[17px]">
+        <div className="border-t border-gold-soft pt-2.5 font-medium lg:text-17">
           <dt>Total</dt>
           <dd>{formatINR(order.total.amount)}</dd>
         </div>
       </dl>
-      <p className="text-[13px] text-brown-soft">
+      <p className="text-13 text-brown-soft">
         {order.financialStatus === 'Pending'
           ? `To pay: ${order.paymentMethod.toLowerCase()}`
           : `Paid via ${order.paymentMethod}`}
@@ -154,7 +154,7 @@ export function OrderDetail({ order }: { order: Order }) {
   const invoice = { href: ROUTES.invoice(order.id), target: '_blank', rel: 'noopener' };
   const newTab = <span className="sr-only"> (opens in a new tab)</span>;
   const returnable = !['Cancelled', 'Returned'].includes(order.fulfillmentStatus);
-  const tabletAction = 'h-[52px] flex-1 px-2 text-[13px] font-medium tracking-[0.14em] uppercase';
+  const tabletAction = 'h-13 flex-1 px-2 text-13 font-medium tracking-[0.14em] uppercase';
 
   return (
     <OrderFrame title={`Order #${order.number}`}>
@@ -162,10 +162,10 @@ export function OrderDetail({ order }: { order: Order }) {
         <div className="flex items-center justify-between gap-4 md:items-end">
           <div className="min-w-0">
             {/* Mobile: the h1 is in the title bar. */}
-            <h1 className="hidden font-display text-4xl leading-tight text-brown md:block lg:text-[44px]">
+            <h1 className="hidden font-display text-4xl leading-tight text-brown md:block lg:text-44">
               Order #{order.number}
             </h1>
-            <p className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-brown-soft md:mt-1 md:text-sm lg:text-[15px]">
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-13 text-brown-soft md:mt-1 md:text-sm lg:text-15">
               <span>
                 Placed <span className="max-md:hidden">on </span>
                 {formatDate(order.processedAt)} · {itemsLabel(order.itemCount)}
@@ -178,13 +178,13 @@ export function OrderDetail({ order }: { order: Order }) {
           </div>
           <StatusPill
             status={order.fulfillmentStatus}
-            className="self-center text-xs md:self-end md:text-[13px] lg:hidden"
+            className="self-center text-xs md:self-end md:text-13 lg:hidden"
           />
           <div className="hidden shrink-0 gap-3 lg:flex">
-            <Button asChild variant="outline" className="h-12 px-[22px]">
+            <Button asChild variant="outline" className="h-13 px-[22px]">
               <a {...invoice}>Download invoice{newTab}</a>
             </Button>
-            <Button asChild className="h-12 px-[22px]">
+            <Button asChild className="h-13 px-[22px]">
               <Link href={helpHref}>Need help?</Link>
             </Button>
           </div>
@@ -194,10 +194,7 @@ export function OrderDetail({ order }: { order: Order }) {
 
         <div className="flex flex-col gap-6 md:gap-7 lg:flex-row lg:items-start lg:gap-10">
           <section aria-labelledby="order-items" className="min-w-0 lg:flex-[999_1_520px]">
-            <h2
-              id="order-items"
-              className="font-display text-[22px] text-brown md:text-2xl lg:text-[26px]"
-            >
+            <h2 id="order-items" className="font-display text-22 text-brown md:text-2xl lg:text-26">
               Items
             </h2>
             <ul>
@@ -250,19 +247,19 @@ export function OrderDetail({ order }: { order: Order }) {
       </div>
 
       {/* Mobile: fixed actions in place of the tab bar (hidden on this route). */}
-      <BottomBar className="fixed inset-x-0 bottom-0 z-(--z-tabbar) flex gap-2.5 border-t border-gold-soft bg-white px-4 pt-2.5 pb-[calc(env(safe-area-inset-bottom)+10px)] shadow-bar md:hidden">
+      <BottomBar className="flex gap-2.5">
         {returnable ? (
           <Button
             asChild
             variant="outline"
-            className="h-[50px] flex-1 px-2 text-xs font-medium tracking-[0.14em] uppercase"
+            className="h-13 flex-1 px-2 text-xs font-medium tracking-[0.14em] uppercase"
           >
             <Link href={returnsHref}>Return / exchange</Link>
           </Button>
         ) : null}
         <Button
           asChild
-          className="h-[50px] flex-1 px-2 text-xs font-medium tracking-[0.14em] uppercase"
+          className="h-13 flex-1 px-2 text-xs font-medium tracking-[0.14em] uppercase"
         >
           <Link href={helpHref}>Get help</Link>
         </Button>

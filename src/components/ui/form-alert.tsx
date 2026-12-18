@@ -15,7 +15,7 @@ export function FormAlert({
   className?: string;
 }) {
   return (
-    <p id={id} role="alert" className={cn('text-[13px] text-sale empty:hidden', className)}>
+    <p id={id} role="alert" className={cn('text-13 text-sale empty:hidden', className)}>
       {message}
     </p>
   );

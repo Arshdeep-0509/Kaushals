@@ -90,7 +90,7 @@ export function FilterSheet({ sheet }: { sheet: FilterSheetController }) {
           onClear={staged.clearAll}
           onApply={sheet.apply}
           busy={staged.counting}
-          announcement={`Apply, show ${staged.total} ${staged.total === 1 ? 'item' : 'items'}`}
+          announcement={`Apply, show ${staged.total} ${staged.total === 1 ? 'piece' : 'pieces'}`}
           className="px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+16px)]"
         >
           Apply
@@ -98,7 +98,7 @@ export function FilterSheet({ sheet }: { sheet: FilterSheetController }) {
             ·
           </span>
           <AnimatedCount value={staged.total} counting={staged.counting} />
-          <span className="sr-only">{staged.total === 1 ? 'item' : 'items'}</span>
+          <span className="sr-only">{staged.total === 1 ? 'piece' : 'pieces'}</span>
         </SheetFooterActions>
       </SheetContent>
     </Sheet>

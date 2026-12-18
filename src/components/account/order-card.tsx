@@ -25,21 +25,21 @@ export function OrderCard({ order }: { order: Order }) {
             sizes="64px"
             label="3:4"
             decorative
-            className="[&_span]:text-[9px] [&_svg]:hidden"
+            className="[&_span]:text-9 [&_svg]:hidden"
           />
         ) : (
           <ImagePlaceholder
             ratio="64/84"
             label="3:4"
             decorative
-            className="[&_span]:text-[9px] [&_svg]:hidden"
+            className="[&_span]:text-9 [&_svg]:hidden"
           />
         )}
       </div>
       <span className="flex min-w-0 flex-1 flex-col gap-1.5">
         <StatusPill status={order.fulfillmentStatus} />
-        <span className="text-[15px] font-medium">Order #{order.number}</span>
-        <span className="text-[13px] text-brown-soft">{orderSummary(order)}</span>
+        <span className="text-15 font-medium">Order #{order.number}</span>
+        <span className="text-13 text-brown-soft">{orderSummary(order)}</span>
       </span>
       <ChevronRight className="size-[18px] shrink-0" strokeWidth={1.4} aria-hidden />
     </Link>

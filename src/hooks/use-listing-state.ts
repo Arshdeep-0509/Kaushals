@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 import type { FilterGroupId, PriceRange } from '@/lib/listing/facets';
 import { DEFAULT_SORT, type SortKey } from '@/lib/listing/sort';
+import { track } from '@/lib/analytics';
 import {
   LISTING_PARAMS,
   clearAll,
@@ -32,6 +33,24 @@ import {
  * the collection's own default (New Arrivals: "new"), left out of URLs like any default.
  * Render the calling component inside <Suspense>: useSearchParams needs a boundary.
  */
+/** Filters present in `next` but not in `prev` (for filter_applied; removals are not sent). */
+function addedFilters(prev: ListingState, next: ListingState): { group: string; value: string }[] {
+  const added: { group: string; value: string }[] = [];
+  for (const [group, values] of Object.entries(next.filters)) {
+    const before = new Set(prev.filters[group as keyof ListingState['filters']] ?? []);
+    for (const value of values) if (!before.has(value)) added.push({ group, value });
+  }
+  const range = (r: ListingState['price']) => (r ? `${r.min ?? ''}-${r.max ?? ''}` : null);
+  if (next.price && range(next.price) !== range(prev.price)) {
+    added.push({ group: 'price', value: range(next.price)! });
+  }
+  if (next.discount !== null && next.discount !== prev.discount) {
+    added.push({ group: 'discount', value: String(next.discount) });
+  }
+  if (next.inStock && !prev.inStock) added.push({ group: 'instock', value: '1' });
+  return added;
+}
+
 export function useListingState(serverState: ListingState, defaultSort: SortKey = DEFAULT_SORT) {
   const router = useRouter();
   const pathname = usePathname();
@@ -56,12 +75,15 @@ export function useListingState(serverState: ListingState, defaultSort: SortKey 
   const update = useCallback(
     (change: (current: ListingState) => ListingState, history: 'push' | 'replace' = 'push') => {
       const next = change(state);
+      for (const { group, value } of addedFilters(state, next)) {
+        track('filter_applied', { group, value, item_list_id: pathname });
+      }
       startTransition(() => {
         setOptimisticState(next);
         router[history](hrefFor(next), { scroll: false });
       });
     },
-    [state, hrefFor, router, setOptimisticState],
+    [state, hrefFor, router, setOptimisticState, pathname],
   );
 
   return useMemo(

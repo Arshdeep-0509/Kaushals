@@ -47,11 +47,11 @@ export function Header({ pathname = null }: HeaderProps) {
   const overlayOpen = ui.open !== null;
   const solid = y > SOLID_AFTER || overlayOpen;
   const hidden = direction === 'down' && y > HIDE_AFTER && !overlayOpen;
-  const bagLabel = `Bag, ${count} ${count === 1 ? 'item' : 'items'}`;
+  const bagLabel = `Bag, ${count} ${count === 1 ? 'piece' : 'pieces'}`;
   const { session } = useSession();
   const wishlistCount = useWishlist().count;
   const wishlistLabel = wishlistCount
-    ? `Wishlist, ${wishlistCount} ${wishlistCount === 1 ? 'item' : 'items'}`
+    ? `Wishlist, ${wishlistCount} ${wishlistCount === 1 ? 'piece' : 'pieces'}`
     : 'Wishlist';
 
   return (

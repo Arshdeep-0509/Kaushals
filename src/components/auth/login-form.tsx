@@ -21,11 +21,12 @@ import { useWishlist } from '@/lib/wishlist/wishlist-provider';
 
 import { CodeInput } from './code-input';
 import { toast } from '@/lib/toast';
+import { track } from '@/lib/analytics';
 
 const EMPTY = Array.from({ length: CODE_LENGTH }, () => '');
 const FAILED = 'Something went wrong. Please try again.';
 
-const heading = 'font-display text-[32px] leading-tight text-brown md:text-4xl lg:text-[44px]';
+const heading = 'font-display text-32 leading-tight text-brown md:text-4xl lg:text-44';
 const fieldLabel = 'text-xs font-medium tracking-[0.18em] text-brown uppercase';
 const inlineLink = 'text-brown underline underline-offset-4 hover:text-ink';
 
@@ -169,6 +170,7 @@ export function LoginForm() {
       firstDigitRef.current?.focus();
       return;
     }
+    track('login', { method: 'email_code' });
     // Signed in. If this fails, the list is still on this device and syncs on the next page.
     await syncWithAccount(result.session.customerId);
     setSession(result.session);
@@ -187,7 +189,7 @@ export function LoginForm() {
   const errorId = `${id}-error`;
   // Always mounted, so screen readers announce a message that appears later.
   const errorLine = (
-    <p id={errorId} role="alert" className="text-[13px] text-sale empty:hidden">
+    <p id={errorId} role="alert" className="text-13 text-sale empty:hidden">
       {error}
     </p>
   );
@@ -221,7 +223,7 @@ export function LoginForm() {
                 <h1 className={heading}>
                   Welcome <em className="italic">back</em>
                 </h1>
-                <p className="text-[15px] leading-[1.7] text-brown">
+                <p className="text-15 leading-[1.7] text-brown">
                   Enter your email and we’ll send a 6-digit code. New here? This creates your
                   account.
                 </p>
@@ -247,7 +249,7 @@ export function LoginForm() {
                     }}
                     aria-invalid={error ? true : undefined}
                     aria-describedby={error ? errorId : undefined}
-                    className="h-[54px] md:text-base"
+                    className="h-13 md:text-base"
                   />
                   {errorLine}
                 </div>
@@ -255,7 +257,7 @@ export function LoginForm() {
                   type="submit"
                   size="full"
                   aria-disabled={pending !== null || undefined}
-                  className="h-[54px]"
+                  className="h-13"
                 >
                   {pending === 'send' ? <Spinner /> : null}
                   {pending === 'send' ? 'Sending…' : 'Send code'}
@@ -275,7 +277,7 @@ export function LoginForm() {
                 <h1 className={heading}>
                   Check your <em className="italic">inbox</em>
                 </h1>
-                <p className="text-[15px] leading-[1.7] text-brown">
+                <p className="text-15 leading-[1.7] text-brown">
                   We sent a code to{' '}
                   <strong className="font-medium break-words">{email.trim()}</strong>.{' '}
                   <button
@@ -311,7 +313,7 @@ export function LoginForm() {
                   size="full"
                   disabled={needsNewCode}
                   aria-disabled={pending !== null || undefined}
-                  className="h-[54px]"
+                  className="h-13"
                 >
                   {pending === 'verify' ? <Spinner /> : null}
                   {pending === 'verify' ? 'Signing in…' : 'Sign in'}
@@ -328,7 +330,7 @@ export function LoginForm() {
         </m.div>
       </AnimatePresence>
 
-      <p className="text-[13px] leading-[1.7] text-brown-soft max-md:text-center">
+      <p className="text-13 leading-[1.7] text-brown-soft max-md:text-center">
         By continuing you agree to our{' '}
         <Link href={ROUTES.page('terms')} className={inlineLink}>
           Terms

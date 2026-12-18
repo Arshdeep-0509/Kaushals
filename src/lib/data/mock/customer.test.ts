@@ -180,11 +180,11 @@ describe('account changes', () => {
 describe('order formatting', () => {
   it('uses the day in India', () => {
     expect(formatDate('2026-12-17T20:00:00.000Z')).toBe('18 Dec 2026');
-    expect(formatDate('2026-09-01T06:00:00.000Z')).toBe('01 Sep 2026');
+    expect(formatDate('2026-09-01T06:00:00.000Z')).toBe('1 Sep 2026');
   });
 
   it('summarises date, pieces and total', () => {
     const [order] = mockOrdersFor(context('ananya@example.com', placed({})), NOW);
-    expect(orderSummary(order!)).toMatch(/^17 Dec 2026 · 2 items · ₹.6,590$/);
+    expect(orderSummary(order!)).toMatch(/^17 Dec 2026 · 2 pieces · ₹.6,590$/);
   });
 });

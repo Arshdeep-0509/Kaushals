@@ -7,11 +7,17 @@ import { OwnMobileHeader } from '@/components/layout/own-mobile-header';
 import { priceCart, readStoredCart } from '@/lib/cart/server';
 import { getCollection } from '@/lib/data';
 import { createListingState } from '@/lib/listing/state';
+import { buildMetadata } from '@/lib/seo';
+import { ROUTES } from '@/lib/constants';
 
-export const metadata: Metadata = {
-  title: 'Your Bag',
-  robots: { index: false, follow: true },
-};
+export function generateMetadata(): Metadata {
+  return buildMetadata({
+    title: 'Your Bag',
+    description: 'The pieces in your bag.',
+    path: ROUTES.cart,
+    noindex: true,
+  });
+}
 
 /** Reads the cart cookie (per request) and the bestsellers for suggestions / empty state. */
 async function CartRoute() {

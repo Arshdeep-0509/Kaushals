@@ -19,7 +19,7 @@ export function Footer() {
       <div className="container-site flex flex-col gap-12 pt-18 pb-8">
         <Stagger className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-10" count={5}>
           <StaggerItem className="flex flex-col gap-4">
-            <Wordmark tone="ivory" className="self-start md:text-[26px] lg:text-[26px]" />
+            <Wordmark tone="ivory" className="self-start md:text-26 lg:text-26" />
             <p className="max-w-[260px] text-sm leading-[1.7] text-ivory/80">{BRAND_LINE}</p>
           </StaggerItem>
 
@@ -49,7 +49,7 @@ export function Footer() {
 
         <Ornament className="[&>span:not(:nth-child(2))]:flex-1 [&>span:not(:nth-child(2))]:bg-gold/60" />
 
-        <div className="flex flex-wrap items-center justify-between gap-6 text-[13px] text-ivory/85">
+        <div className="flex flex-wrap items-center justify-between gap-6 text-13 text-ivory/85">
           <ul className="flex gap-1" aria-label="Social media">
             {SOCIAL_LINKS.map((social) => (
               <li key={social.network}>
@@ -68,7 +68,7 @@ export function Footer() {
             {PAYMENT_METHODS.map((method) => (
               <li
                 key={method}
-                className="border border-ivory/50 px-2.5 py-1 text-[11px] tracking-[0.1em] text-ivory"
+                className="border border-ivory/50 px-2.5 py-1 text-11 tracking-[0.1em] text-ivory"
               >
                 {method}
               </li>

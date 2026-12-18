@@ -12,14 +12,25 @@ import { useReducedMotionSafe } from '@/components/motion/use-reduced-motion-saf
  * The very first page load is not animated, so the server-rendered HTML is visible
  * immediately (no blank page before hydration, no LCP penalty).
  */
-const session = { hasNavigated: false };
+const session = { hasNavigated: false, backOrForward: false };
+
+/*
+ * Back / forward (product -> listing): no fade. The router restores the scroll position, and
+ * an 8px slide-in from there would read as the page jumping.
+ */
+if (typeof window !== 'undefined') {
+  window.addEventListener('popstate', () => {
+    session.backOrForward = true;
+  });
+}
 
 export default function Template({ children }: { children: React.ReactNode }) {
   const { page } = useReducedMotionSafe();
-  const [animateIn] = React.useState(() => session.hasNavigated);
+  const [animateIn] = React.useState(() => session.hasNavigated && !session.backOrForward);
 
   React.useEffect(() => {
     session.hasNavigated = true;
+    session.backOrForward = false;
   }, []);
 
   return (

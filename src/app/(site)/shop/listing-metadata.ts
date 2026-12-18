@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { ROUTES } from '@/lib/constants';
 import { getCollection, getCollections } from '@/lib/data';
 import { parseListingParams, type RawParams } from '@/lib/listing/url-state';
+import { buildMetadata } from '@/lib/seo';
 
 /**
  * Metadata for /shop and /shop/[collection]. The canonical is the bare collection URL (no
@@ -24,10 +25,10 @@ export async function listingMetadata(
   const noun = handle === 'all' ? 'clothing' : collection.title.toLowerCase();
   const activeGroups = new Set(appliedChips.map((chip) => chip.group)).size;
 
-  return {
+  return buildMetadata({
     title: `${collection.title} — Indo-western ${noun} for women`,
     description: collection.description,
-    alternates: { canonical: handle === 'all' ? ROUTES.shop : ROUTES.collection(handle) },
-    ...(activeGroups > 1 && { robots: { index: false, follow: true } }),
-  };
+    path: handle === 'all' ? ROUTES.shop : ROUTES.collection(handle),
+    noindex: activeGroups > 1,
+  });
 }

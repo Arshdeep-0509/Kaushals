@@ -121,7 +121,7 @@ export function RouteProgress() {
           'h-full origin-left bg-gold',
           phase === 'loading'
             ? 'animate-route-progress motion-reduce:animate-none motion-reduce:opacity-60'
-            : 'opacity-0 transition-opacity delay-150 duration-200',
+            : 'opacity-0 transition-opacity delay-150 duration-(--duration-fast) ease-luxe',
         )}
       />
     </div>

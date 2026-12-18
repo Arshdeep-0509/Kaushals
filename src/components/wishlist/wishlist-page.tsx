@@ -42,6 +42,7 @@ import { WISHLIST_GRID, WishlistGridSkeleton } from './wishlist-skeleton';
 import { blockedOffline } from '@/lib/online';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { toast } from '@/lib/toast';
+import { EmptyState } from '@/components/common/empty-state';
 import {
   previewOf,
   sortRows,
@@ -192,7 +193,7 @@ function SortControl({
       <label
         id={`${id}-label`}
         htmlFor={id}
-        className={cn('text-[13px] whitespace-nowrap text-brown-soft', pill && 'sr-only')}
+        className={cn('text-13 whitespace-nowrap text-brown-soft', pill && 'sr-only')}
       >
         Sort by
       </label>
@@ -231,42 +232,20 @@ async function shareList(handles: string[]) {
 
 /* ------------------------------------------------------------------ Empty state */
 
-export function EmptyState({ bestsellers }: { bestsellers: ProductCardData[] }) {
+export function WishlistEmpty({ bestsellers }: { bestsellers: ProductCardData[] }) {
   return (
-    <div className="flex flex-col items-center pt-10 text-center md:pt-14">
-      <Heart className="size-12 text-gold-deep" strokeWidth={1} aria-hidden />
-      <h2 className="mt-4 font-display text-2xl text-brown">Your wishlist is empty</h2>
-      <p className="mt-2 text-sm text-brown-soft md:text-[15px]">
-        Tap the heart on any piece to save it here.
-      </p>
-      <Button asChild className="mt-6 h-[50px] px-8">
-        <Link href={ROUTES.collection('new-arrivals')}>Explore new arrivals</Link>
-      </Button>
-      {bestsellers.length ? (
-        <section aria-labelledby="wishlist-bestsellers" className="mt-14 w-full text-left md:mt-16">
-          <h2
-            id="wishlist-bestsellers"
-            className="mb-5 font-display text-2xl text-brown md:mb-6 md:text-center md:text-[28px]"
-          >
-            Bestsellers
-          </h2>
-          <ProductGrid
-            className="max-md:-mx-2"
-            itemClassName={(i) => (i === 3 ? 'md:max-lg:hidden' : undefined)}
-          >
-            {bestsellers.slice(0, 4).map((product) => (
-              <ProductCard
-                key={product.handle}
-                product={product}
-                variant="responsive"
-                showQuickAdd={false}
-                sizes="(min-width: 1024px) 22vw, (min-width: 768px) 30vw, 50vw"
-              />
-            ))}
-          </ProductGrid>
-        </section>
-      ) : null}
-    </div>
+    <EmptyState
+      icon={Heart}
+      title="Your wishlist is empty"
+      text="Tap the heart on any piece to save it here."
+      actions={
+        <Button asChild>
+          <Link href={ROUTES.collection('new-arrivals')}>Explore new arrivals</Link>
+        </Button>
+      }
+      products={{ heading: 'Bestsellers', items: bestsellers }}
+      className="pt-10 md:pt-14"
+    />
   );
 }
 
@@ -287,7 +266,7 @@ function Recommendations({ cards }: { cards: ProductCardData[] }) {
     <section aria-labelledby="wishlist-recommendations" className="mt-14 md:mt-20 lg:mt-24">
       <h2
         id="wishlist-recommendations"
-        className="container-site mb-5 font-display text-2xl text-brown md:mb-8 md:text-center md:text-[30px]"
+        className="container-site mb-5 font-display text-2xl text-brown md:mb-8 md:text-center md:text-30"
       >
         You May Also Like
       </h2>
@@ -499,13 +478,13 @@ export function WishlistPage({ bestsellers, shared, signedIn }: WishlistPageProp
             <h1 className="text-h1">
               {readOnly ? 'Shared wishlist' : 'Wishlist'}{' '}
               {ready && count > 0 ? (
-                <span className="font-sans text-[15px] text-brown-soft">({countLabel})</span>
+                <span className="font-sans text-15 text-brown-soft">({countLabel})</span>
               ) : null}
             </h1>
           </div>
           {readOnly ? (
             ready && count > 0 ? (
-              <Button onClick={addAll} className="h-12 px-7 max-md:w-full">
+              <Button onClick={addAll} className="h-13 px-7 max-md:w-full">
                 <Heart className="size-[18px]" strokeWidth={1.4} aria-hidden />
                 Add all to my wishlist
               </Button>
@@ -520,7 +499,7 @@ export function WishlistPage({ bestsellers, shared, signedIn }: WishlistPageProp
                   'gap-2',
                   isMobile
                     ? // 40px pill; the pseudo-element keeps the tap target at 44px.
-                      'relative h-10 min-h-10 flex-1 rounded-full text-[11px] font-medium tracking-[0.16em] uppercase after:absolute after:inset-x-0 after:-inset-y-0.5'
+                      'relative h-10 min-h-10 flex-1 rounded-full text-11 font-medium tracking-[0.16em] uppercase after:absolute after:inset-x-0 after:-inset-y-0.5'
                     : 'h-11 px-5',
                 )}
               >
@@ -553,7 +532,7 @@ export function WishlistPage({ bestsellers, shared, signedIn }: WishlistPageProp
               These pieces are no longer available.
             </p>
           ) : (
-            <EmptyState bestsellers={bestsellers} />
+            <WishlistEmpty bestsellers={bestsellers} />
           )
         ) : (
           <section aria-labelledby="wishlist-pieces" className="relative mt-6 md:mt-8">
@@ -672,12 +651,12 @@ export function WishlistPage({ bestsellers, shared, signedIn }: WishlistPageProp
           ) : null}
           <div className="mt-2 flex flex-col gap-2.5 sm:flex-row sm:justify-end">
             <DialogClose asChild>
-              <Button variant="outline" className="h-12 px-6">
+              <Button variant="outline" className="h-13 px-6">
                 {movable.length ? 'Cancel' : 'Close'}
               </Button>
             </DialogClose>
             {movable.length ? (
-              <Button onClick={() => void moveAll()} className="h-12 px-6">
+              <Button onClick={() => void moveAll()} className="h-13 px-6">
                 Move {movable.length} to bag
               </Button>
             ) : null}

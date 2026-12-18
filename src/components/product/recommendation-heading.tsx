@@ -7,7 +7,7 @@ export function RecommendationHeading({ id, title }: { id: string; title: string
     <Reveal className="container-site mb-4 flex flex-col gap-3.5 md:mb-6 md:items-center md:text-center lg:mb-10">
       <h2
         id={id}
-        className="font-display text-2xl leading-tight text-brown md:text-[30px] lg:text-[clamp(26px,2.6vw,36px)]"
+        className="font-display text-2xl leading-tight text-brown md:text-30 lg:text-fluid-26-36"
       >
         {title}
       </h2>

@@ -45,17 +45,17 @@ export function ErrorState({
       )}
     >
       <Ornament />
-      <Heading className="max-w-[560px] font-display text-[26px] leading-tight text-brown md:text-[32px]">
+      <Heading className="max-w-[560px] font-display text-26 leading-tight text-brown md:text-32">
         {title}
       </Heading>
-      <p className="max-w-[460px] text-[15px] leading-relaxed text-brown-soft">{message}</p>
+      <p className="max-w-[460px] text-15 leading-relaxed text-brown-soft">{message}</p>
       <div className="mt-2 flex w-full flex-col gap-2.5 md:w-auto md:flex-row md:gap-3">
         {retry ? (
-          <Button onClick={() => retry()} className="h-[50px] w-full px-7 md:w-auto">
+          <Button onClick={() => retry()} className="h-13 w-full px-7 md:w-auto">
             Try again
           </Button>
         ) : null}
-        <Button asChild variant="outline" className="h-[50px] w-full px-7 md:w-auto">
+        <Button asChild variant="outline" className="h-13 w-full px-7 md:w-auto">
           <Link href={secondary.href}>{secondary.label}</Link>
         </Button>
       </div>

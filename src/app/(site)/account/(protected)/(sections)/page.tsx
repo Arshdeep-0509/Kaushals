@@ -2,11 +2,17 @@ import type { Metadata } from 'next';
 
 import { AccountOverview } from '@/components/account/overview';
 import { getCustomer, getOrders } from '@/lib/data';
+import { buildMetadata } from '@/lib/seo';
+import { ROUTES } from '@/lib/constants';
 
-export const metadata: Metadata = {
-  title: 'My account',
-  robots: { index: false, follow: true },
-};
+export function generateMetadata(): Metadata {
+  return buildMetadata({
+    title: 'My account',
+    description: 'Your orders, addresses and details.',
+    path: ROUTES.account,
+    noindex: true,
+  });
+}
 
 /** Overview. Streams in behind loading.tsx (it reads the session). */
 export default async function AccountPage() {

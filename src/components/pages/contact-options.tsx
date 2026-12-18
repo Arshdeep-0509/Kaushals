@@ -67,7 +67,7 @@ export function ContactOptions() {
               aria-hidden
             />
             <span className="flex min-w-0 flex-col gap-0.5">
-              <span className="text-[13px] font-medium md:text-base">
+              <span className="text-13 font-medium md:text-base">
                 {short ? (
                   <>
                     <span className="md:hidden">{short}</span>
@@ -77,7 +77,7 @@ export function ContactOptions() {
                   title
                 )}
               </span>
-              <span className="text-[13px] break-words text-brown-soft max-md:hidden lg:text-sm">
+              <span className="text-13 break-words text-brown-soft max-md:hidden lg:text-sm">
                 {detail}
                 {note ? <span className="max-lg:hidden"> · {note}</span> : null}
               </span>
@@ -124,11 +124,11 @@ export function StudioCard() {
       <div className="flex flex-col gap-2 lg:gap-3">
         <h2
           id="studio-title"
-          className="font-display text-[19px] md:text-[22px] lg:font-sans lg:text-base lg:font-medium"
+          className="font-display text-19 md:text-22 lg:font-sans lg:text-base lg:font-medium"
         >
           Visit the studio
         </h2>
-        <address className="text-sm leading-[1.7] text-brown-soft not-italic md:text-[15px] lg:text-sm">
+        <address className="text-sm leading-[1.7] text-brown-soft not-italic md:text-15 lg:text-sm">
           {line1}
           <br />
           {line2}

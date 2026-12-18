@@ -17,7 +17,7 @@ import { OrderCard } from './order-card';
 import { StatusPill } from './status-pill';
 
 const th =
-  'px-4 py-3.5 text-[11px] font-medium tracking-[0.18em] text-brown-soft uppercase lg:px-5 lg:py-4';
+  'px-4 py-3.5 text-11 font-medium tracking-[0.18em] text-brown-soft uppercase lg:px-5 lg:py-4';
 const td = 'px-4 py-2.5 lg:px-5 lg:py-3';
 
 function OrdersTable({ orders }: { orders: Order[] }) {
@@ -88,7 +88,7 @@ function LoadMore({ loading, onClick }: { loading: boolean; onClick: () => void 
       variant="outline"
       onClick={onClick}
       aria-disabled={loading || undefined}
-      className="mt-5 h-[50px] w-full px-9 md:mx-auto md:flex md:w-auto"
+      className="mt-5 h-13 w-full px-9 md:mx-auto md:flex md:w-auto"
     >
       {loading ? (
         <LoaderCircle

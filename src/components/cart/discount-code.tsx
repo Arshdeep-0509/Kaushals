@@ -97,7 +97,7 @@ export function DiscountCodeForm({ cart, collapsible }: { cart: Cart; collapsibl
           </Button>
         </form>
         {error ? (
-          <p id={errorId} role="alert" className="text-[13px] text-sale">
+          <p id={errorId} role="alert" className="text-13 text-sale">
             {error}
           </p>
         ) : null}
@@ -107,7 +107,7 @@ export function DiscountCodeForm({ cart, collapsible }: { cart: Cart; collapsibl
               <li key={d.code}>
                 <span
                   className={cn(
-                    'inline-flex h-9 items-center gap-1 rounded-pill border pl-3 text-[13px]',
+                    'inline-flex h-9 items-center gap-1 rounded-pill border pl-3 text-13',
                     d.applicable
                       ? 'border-success/40 bg-success-bg text-success'
                       : 'border-line bg-white text-brown-soft line-through',

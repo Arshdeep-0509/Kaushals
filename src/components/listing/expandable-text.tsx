@@ -47,7 +47,7 @@ export function ExpandableText({ children, lines = 2, className }: ExpandableTex
           aria-expanded={open}
           aria-controls={id}
           onClick={() => setOpen((v) => !v)}
-          className="inline-flex min-h-11 cursor-pointer items-center text-[13px] font-medium text-brown underline decoration-gold underline-offset-4 md:hidden"
+          className="inline-flex min-h-11 cursor-pointer items-center text-13 font-medium text-brown underline decoration-gold underline-offset-4 md:hidden"
         >
           {open ? 'Read less' : 'Read more'}
         </button>

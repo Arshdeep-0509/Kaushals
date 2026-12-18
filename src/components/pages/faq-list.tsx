@@ -75,7 +75,7 @@ export function FaqList({ groups }: { groups: BlockOf<'faqGroup'>[] }) {
         <section key={group.title} aria-labelledby={`faq-${groupId(group.title)}`}>
           <h2
             id={`faq-${groupId(group.title)}`}
-            className="mb-1 font-display text-[22px] leading-tight text-brown md:mb-1.5 md:text-[26px] lg:mb-2"
+            className="mb-1 font-display text-22 leading-tight text-brown md:mb-1.5 md:text-26 lg:mb-2"
           >
             {group.title}
           </h2>
@@ -87,10 +87,10 @@ export function FaqList({ groups }: { groups: BlockOf<'faqGroup'>[] }) {
             {group.items.map((item) => (
               <AccordionItem key={item.q} value={item.q} className="border-gold-soft">
                 {/* The size replaces text-label's, so weight and case are restated. */}
-                <AccordionTrigger className="min-h-15 py-2 text-[15px] font-normal tracking-normal normal-case md:text-base">
+                <AccordionTrigger className="min-h-15 py-2 text-15 font-normal tracking-normal normal-case md:text-base">
                   {item.q}
                 </AccordionTrigger>
-                <AccordionContent className="text-[15px] leading-[1.7]">
+                <AccordionContent className="text-15 leading-[1.7]">
                   <div className={richText} dangerouslySetInnerHTML={{ __html: item.a }} />
                 </AccordionContent>
               </AccordionItem>
@@ -101,8 +101,8 @@ export function FaqList({ groups }: { groups: BlockOf<'faqGroup'>[] }) {
 
       {shown.length === 0 ? (
         <div className="flex flex-col items-start gap-2 text-brown">
-          <p className="font-display text-[22px]">No help topics match “{query.trim()}”</p>
-          <p className="text-[15px] text-brown-soft">
+          <p className="font-display text-22">No help topics match “{query.trim()}”</p>
+          <p className="text-15 text-brown-soft">
             Try another word, or{' '}
             <Link
               href={ROUTES.contact}

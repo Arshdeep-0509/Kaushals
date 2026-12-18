@@ -14,7 +14,7 @@ import { richText } from './rich-text';
 /* One component per content block that renders on its own (see lib/pages/types.ts). FAQ
  * groups and size tables are gathered by their templates instead. */
 
-const h2 = 'font-display text-[26px] leading-tight text-brown md:text-[32px] lg:text-4xl';
+const h2 = 'font-display text-26 leading-tight text-brown md:text-32 lg:text-4xl';
 
 /** Alternating rows: image and text side by side from lg, stacked below. */
 function ImageText({ block }: { block: BlockOf<'imageText'> }) {
@@ -40,7 +40,7 @@ function Quote({ block }: { block: BlockOf<'quote'> }) {
     <Reveal className="border-y border-gold-soft bg-white">
       <figure className="mx-auto flex max-w-[820px] flex-col items-center gap-5 px-5 py-12 text-center text-brown md:gap-6 md:px-8 md:py-16 lg:py-20">
         <Ornament />
-        <blockquote className="font-display text-[28px] leading-[1.35] italic lg:text-4xl lg:leading-[1.35]">
+        <blockquote className="font-display text-28 leading-[1.35] italic lg:text-4xl lg:leading-[1.35]">
           {block.text}
         </blockquote>
         <figcaption className="text-sm text-brown-soft">{block.cite}</figcaption>
@@ -60,8 +60,8 @@ function Stats({ block }: { block: BlockOf<'stats'> }) {
       >
         {block.items.map((item) => (
           <div key={item.label} className="flex flex-col-reverse gap-1.5">
-            <dt className="text-[13px] text-brown-soft md:text-sm">{item.label}</dt>
-            <dd className="font-display text-4xl md:text-[44px]">{item.value}</dd>
+            <dt className="text-13 text-brown-soft md:text-sm">{item.label}</dt>
+            <dd className="font-display text-4xl md:text-44">{item.value}</dd>
           </div>
         ))}
       </dl>
@@ -74,7 +74,7 @@ function Callout({ block }: { block: BlockOf<'callout'> }) {
     <Reveal className="container-site flex flex-col items-center gap-4 text-center text-brown">
       <h2 className={h2}>{block.title}</h2>
       <p className="max-w-[480px] text-body">{block.text}</p>
-      <Button asChild className="mt-1 h-[52px] px-9">
+      <Button asChild className="mt-1 h-13 px-9">
         <Link href={block.cta.href}>{block.cta.label}</Link>
       </Button>
     </Reveal>
@@ -95,7 +95,7 @@ function Steps({ block }: { block: BlockOf<'steps'> }) {
         className="w-[60%] max-w-[220px] md:w-full"
       />
       <div>
-        <h2 id="steps-title" className="font-display text-[22px] leading-tight md:text-[26px]">
+        <h2 id="steps-title" className="font-display text-22 leading-tight md:text-26">
           {block.title}
         </h2>
         <ol className="mt-4 flex flex-col gap-4">
@@ -103,13 +103,13 @@ function Steps({ block }: { block: BlockOf<'steps'> }) {
             <li key={item.title} className="flex gap-3.5">
               <span
                 aria-hidden
-                className="grid size-8 shrink-0 place-items-center rounded-full border border-line font-display text-[15px]"
+                className="grid size-8 shrink-0 place-items-center rounded-full border border-line font-display text-15"
               >
                 {index + 1}
               </span>
               <div>
-                <h3 className="text-[15px] font-medium">{item.title}</h3>
-                <p className="text-[15px] leading-[1.7]">{item.text}</p>
+                <h3 className="text-15 font-medium">{item.title}</h3>
+                <p className="text-15 leading-[1.7]">{item.text}</p>
               </div>
             </li>
           ))}
@@ -159,7 +159,7 @@ export function PageBlock({ block }: { block: Block & { id?: string } }) {
           id={block.id}
           className={cn(
             'font-display leading-tight text-brown',
-            block.level === 2 ? 'text-[22px] md:text-[26px]' : 'text-lg md:text-xl',
+            block.level === 2 ? 'text-22 md:text-26' : 'text-lg md:text-xl',
             anchorOffset,
           )}
         >

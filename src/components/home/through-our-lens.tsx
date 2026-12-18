@@ -20,7 +20,7 @@ export function ThroughOurLens({ copy, posts }: ThroughOurLensProps) {
         <h2 id="home-lens" className="text-h2 text-brown">
           {copy.title}
         </h2>
-        <p className="text-sm text-brown-soft md:text-[15px]">
+        <p className="text-sm text-brown-soft md:text-15">
           {copy.body ?? 'Follow us on'}{' '}
           <a
             href={INSTAGRAM_URL}

@@ -17,13 +17,13 @@ export function NotFoundContent() {
     <div className="mx-auto flex max-w-[720px] flex-col items-center gap-[18px] px-5 pt-16 pb-14 text-center md:max-w-[560px] md:gap-5 md:px-0 md:pt-24 md:pb-28 lg:max-w-[720px] lg:gap-[22px] lg:px-4 lg:pt-28 lg:pb-32">
       <p
         aria-hidden
-        className="font-display text-[104px] leading-none text-gold-deep italic md:text-[132px] lg:text-[160px]"
+        className="font-display text-104 leading-none text-gold-deep italic md:text-132 lg:text-160"
       >
         404
       </p>
       <Ornament />
       <h1 className="text-h2 text-brown">This page has slipped away</h1>
-      <p className="text-[15px] leading-[1.65] text-brown md:text-base md:leading-[1.7] lg:max-w-[460px]">
+      <p className="text-15 leading-[1.65] text-brown md:text-base md:leading-[1.7] lg:max-w-[460px]">
         <span className="lg:hidden">It may have moved. Try a search, or explore a collection.</span>
         <span className="hidden lg:inline">
           The page you’re looking for may have moved. Try a search, or explore our collections.
@@ -36,12 +36,12 @@ export function NotFoundContent() {
             key={c.href}
             asChild
             variant="outline"
-            className="h-12 px-2 tracking-[0.14em] md:px-[26px] md:tracking-[0.2em]"
+            className="h-13 px-2 tracking-[0.14em] md:px-[26px] md:tracking-[0.2em]"
           >
             <Link href={c.href}>{c.label}</Link>
           </Button>
         ))}
-        <Button asChild className="col-span-3 h-13 md:col-span-1 md:h-12 md:px-[26px]">
+        <Button asChild className="col-span-3 h-13 md:col-span-1 md:px-[26px]">
           <Link href={ROUTES.home}>Back to home</Link>
         </Button>
       </div>

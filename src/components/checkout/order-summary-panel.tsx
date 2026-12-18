@@ -28,7 +28,7 @@ function Lines({ cart }: { cart: Cart }) {
             ) : (
               <ImagePlaceholder ratio="3/4" label="" decorative />
             )}
-            <span className="absolute -top-2 -right-2 grid h-5 min-w-5 place-items-center rounded-full bg-brown px-1 text-[11px] text-ivory">
+            <span className="absolute -top-2 -right-2 grid h-5 min-w-5 place-items-center rounded-full bg-brown px-1 text-11 text-ivory">
               {line.quantity}
               <span className="sr-only"> ×</span>
             </span>
@@ -71,7 +71,7 @@ function Totals({ cart }: { cart: Cart }) {
           <dt>Shipping</dt>
           <dd>Free</dd>
         </div>
-        <div className="mt-1 flex items-baseline justify-between text-[17px] font-medium lg:text-xl">
+        <div className="mt-1 flex items-baseline justify-between text-17 font-medium lg:text-xl">
           <dt>Total</dt>
           <dd>
             <span className="mr-1.5 text-xs font-normal text-brown-soft">INR</span>
@@ -128,7 +128,7 @@ export function OrderSummaryToggle({ cart }: { cart: Cart }) {
             aria-hidden
           />
         </span>
-        <span className="text-[17px] font-medium tabular-nums">
+        <span className="text-17 font-medium tabular-nums">
           {formatINR(cart.cost.total.amount)}
         </span>
       </button>

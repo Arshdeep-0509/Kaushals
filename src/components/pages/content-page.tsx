@@ -26,7 +26,12 @@ export function HelpLayout({
 }) {
   return (
     <>
-      <PageHero eyebrow={page.eyebrow} title={page.title} italic={page.titleItalic} />
+      <PageHero
+        eyebrow={page.eyebrow}
+        title={page.title}
+        italic={page.titleItalic}
+        path={page.href}
+      />
       <div className="lg:container-site lg:flex lg:max-w-[1200px] lg:items-start lg:gap-12 lg:pt-14 lg:pb-24">
         <HelpNav current={page.href} />
         <div className="px-5 pt-6 pb-10 md:mx-auto md:max-w-[680px] md:px-0 md:pt-10 md:pb-16 lg:m-0 lg:max-w-none lg:min-w-0 lg:flex-1 lg:p-0">
@@ -90,7 +95,7 @@ function DefaultTemplate({ blocks, toc, updatedAt }: PreparedBody & { updatedAt:
   return (
     <div className="xl:flex xl:items-start xl:gap-12">
       <div className="flex min-w-0 flex-col gap-6 md:gap-7 lg:max-w-[680px] xl:flex-1">
-        <p className="text-[13px] text-brown-soft">
+        <p className="text-13 text-brown-soft">
           Last updated <time dateTime={updatedAt}>{formatDate(updatedAt)}</time>
         </p>
         <TocDisclosure entries={toc} />
@@ -110,7 +115,12 @@ function DefaultTemplate({ blocks, toc, updatedAt }: PreparedBody & { updatedAt:
 function AboutTemplate({ page, blocks }: { page: Page } & PreparedBody) {
   return (
     <>
-      <PageHero eyebrow={page.eyebrow} title={page.title} italic={page.titleItalic} />
+      <PageHero
+        eyebrow={page.eyebrow}
+        title={page.title}
+        italic={page.titleItalic}
+        path={hrefOf(page)}
+      />
       <HelpNav current={hrefOf(page)} pillsOnly />
       {page.band ? <ImageBand image={page.band} /> : null}
       <div className="flex flex-col gap-12 py-12 md:gap-16 md:py-16 lg:gap-24 lg:py-24">

@@ -87,7 +87,11 @@ test.describe('account', () => {
     await expect(page).toHaveURL(/\/account\/orders\/mock-1048$/);
     await expect(page.getByRole('heading', { name: 'Order #1048' })).toBeVisible();
 
-    await page.getByRole('link', { name: 'All orders' }).filter({ visible: true }).click();
+    await page
+      .getByRole('link', { name: /^(All orders|Orders)$/ })
+      .filter({ visible: true })
+      .first()
+      .click();
     await expect(page).toHaveURL(/\/account\/orders$/);
     if (mobile) await page.getByRole('link', { name: 'My account' }).click();
     await main(page).getByRole('button', { name: 'Sign out' }).click();

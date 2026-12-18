@@ -89,7 +89,7 @@ export function SortSheet({
                 onClick={() => choose(option.value)}
                 onKeyDown={(event) => onKeyDown(event, index)}
                 className={cn(
-                  'flex min-h-[54px] cursor-pointer items-center justify-between px-5 text-left text-[15px] text-brown outline-offset-[-2px]',
+                  'flex min-h-13 cursor-pointer items-center justify-between px-5 text-left text-15 text-brown outline-offset-[-2px]',
                   checked ? 'bg-ivory font-medium' : 'bg-white',
                 )}
               >

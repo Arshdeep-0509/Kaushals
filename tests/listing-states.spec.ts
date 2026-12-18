@@ -59,7 +59,7 @@ test.describe('listing variants and states', () => {
       ['Size', /^M\b/],
     ]);
     await expect(page).toHaveURL(/\/shop\/kurti\?colour=ivory&size=m$/);
-    const count = Number(/(\d+) items?/.exec((await heading(page).textContent()) ?? '')?.[1]);
+    const count = Number(/(\d+) pieces?/.exec((await heading(page).textContent()) ?? '')?.[1]);
     expect(count).toBeGreaterThan(0);
     expect(count).toBeLessThan(18);
     await expect(cards(page, 'Kurti')).toHaveCount(count);
@@ -78,7 +78,7 @@ test.describe('listing variants and states', () => {
 
     await page.getByRole('button', { name: 'Remove Black', exact: true }).click();
     await expect(page).toHaveURL(/\/shop\/kurti\?fabric=cotton&size=xxl$/);
-    await expect(heading(page)).toContainText('5 items');
+    await expect(heading(page)).toContainText('5 pieces');
     await expect(cards(page, 'Kurti')).toHaveCount(5);
   });
 
