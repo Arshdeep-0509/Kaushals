@@ -15,12 +15,14 @@ const CATEGORIES = [
 export function NotFoundContent() {
   return (
     <div className="mx-auto flex max-w-[720px] flex-col items-center gap-[18px] px-5 pt-16 pb-14 text-center md:max-w-[560px] md:gap-5 md:px-0 md:pt-24 md:pb-28 lg:max-w-[720px] lg:gap-[22px] lg:px-4 lg:pt-28 lg:pb-32">
-      <p
+      {/*
+        Decorative numeral (artboard: gold-deep italic). Generated content, not text: at 2.6:1
+        on ivory it is ornament, and the h1 below says what happened.
+      */}
+      <span
         aria-hidden
-        className="font-display text-104 leading-none text-gold-deep italic md:text-132 lg:text-160"
-      >
-        404
-      </p>
+        className="font-display text-104 leading-none text-gold-deep italic before:content-['404'] md:text-132 lg:text-160"
+      />
       <Ornament />
       <h1 className="text-h2 text-brown">This page has slipped away</h1>
       <p className="text-15 leading-[1.65] text-brown md:text-base md:leading-[1.7] lg:max-w-[460px]">

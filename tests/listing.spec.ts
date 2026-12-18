@@ -196,8 +196,11 @@ test.describe('listing · desktop', () => {
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/shop\/kurti$/);
     await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
 
-    await openKurti(page, '?colour=ivory&size=m');
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+    // Two or more filter groups: noindex, as a header (the metadata is the prerendered one).
+    const response = await page.goto('/shop/kurti?colour=ivory&size=m');
+    expect(response?.headers()['x-robots-tag']).toBe('noindex, follow');
+    const single = await page.goto('/shop/kurti?colour=ivory');
+    expect(single?.headers()['x-robots-tag']).toBeUndefined();
   });
 
   test('hovering a card shows the back photo, and arrows slide through the rest', async ({

@@ -38,13 +38,19 @@ export function OfflineBannerView({ className }: { className?: string }) {
 
 /**
  * Mounted once (Providers): a "Back online" toast when the connection returns. Also loads
- * the toaster once the page is idle: an "offline" toast cannot fetch its code offline, and
- * a lazy chunk that fails to load would take the page down with it.
+ * the toaster on the visitor's first interaction (not during page load): an "offline"
+ * toast cannot fetch its code offline, and a lazy chunk that fails to load would take the
+ * page down with it.
  */
 export function ConnectionWatcher() {
   React.useEffect(() => {
-    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 2000));
-    idle(requestToaster);
+    const events = ['pointerdown', 'keydown', 'touchstart', 'scroll'] as const;
+    const load = () => {
+      events.forEach((e) => window.removeEventListener(e, load));
+      requestToaster();
+    };
+    events.forEach((e) => window.addEventListener(e, load, { once: true, passive: true }));
+    return () => events.forEach((e) => window.removeEventListener(e, load));
   }, []);
 
   React.useEffect(() => {

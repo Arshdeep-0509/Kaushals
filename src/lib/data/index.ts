@@ -34,6 +34,7 @@ import type {
   VariantLookup,
 } from '@/lib/types';
 
+import { usesShopify, type DataArea } from './areas';
 import { mockProvider } from './mock';
 import type { AccountContext, DataProvider } from './provider';
 import { shopifyProvider } from './shopify/client';
@@ -56,22 +57,23 @@ export const CACHE_TAGS = {
   collection: (handle: string) => `collection:${handle}`,
 } as const;
 
-function provider(): DataProvider {
-  return env.USE_MOCK_DATA ? mockProvider : shopifyProvider;
+/** Mock or Shopify for one data area (USE_MOCK_DATA, SHOPIFY_AREAS: lib/data/areas.ts). */
+function provider(area: DataArea): DataProvider {
+  return usesShopify(area, env) ? shopifyProvider : mockProvider;
 }
 
 export async function getHomeContent(): Promise<HomeContent> {
   'use cache';
-  cacheLife('hours');
+  cacheLife('catalog');
   cacheTag(CACHE_TAGS.home, CACHE_TAGS.products, CACHE_TAGS.collections);
-  return provider().getHomeContent();
+  return provider('content').getHomeContent();
 }
 
 export async function getCollections(): Promise<Collection[]> {
   'use cache';
-  cacheLife('hours');
+  cacheLife('catalog');
   cacheTag(CACHE_TAGS.collections);
-  return provider().getCollections();
+  return provider('catalog').getCollections();
 }
 
 /**
@@ -87,9 +89,9 @@ export async function getCollection(
   options: CollectionPageOptions = {},
 ): Promise<CollectionResult | null> {
   'use cache';
-  cacheLife('hours');
+  cacheLife('catalog');
   cacheTag(CACHE_TAGS.collection(handle), CACHE_TAGS.collections, CACHE_TAGS.products);
-  return provider().getCollection(handle, state, options);
+  return provider('catalog').getCollection(handle, state, options);
 }
 
 /** Parent, children and siblings of a collection, for sub-category chips and breadcrumbs. */
@@ -97,9 +99,9 @@ export async function getCollectionNeighbours(
   handle: string,
 ): Promise<CollectionNeighbours | null> {
   'use cache';
-  cacheLife('hours');
+  cacheLife('catalog');
   cacheTag(CACHE_TAGS.collections);
-  return provider().getCollectionNeighbours(handle);
+  return provider('catalog').getCollectionNeighbours(handle);
 }
 
 /**
@@ -108,25 +110,25 @@ export async function getCollectionNeighbours(
  */
 export async function getProduct(handle: string): Promise<ProductDetail | null> {
   'use cache';
-  cacheLife('hours');
+  cacheLife('catalog');
   cacheTag(CACHE_TAGS.product(handle), CACHE_TAGS.products);
-  return provider().getProduct(handle);
+  return provider('catalog').getProduct(handle);
 }
 
 /** Body-measurement chart for a product type (size guide). Null when there is none. */
 export async function getSizeChart(productType: ProductType): Promise<SizeChart | null> {
   'use cache';
-  cacheLife('days');
+  cacheLife('catalog');
   cacheTag(CACHE_TAGS.products);
-  return provider().getSizeChart(productType);
+  return provider('catalog').getSizeChart(productType);
 }
 
 /** A content page (about, policies, FAQ, size guide). Null for an unknown handle. */
 export async function getPage(handle: string): Promise<Page | null> {
   'use cache';
-  cacheLife('days');
+  cacheLife('catalog');
   cacheTag(CACHE_TAGS.page(handle));
-  return provider().getPage(handle);
+  return provider('content').getPage(handle);
 }
 
 /**
@@ -135,9 +137,9 @@ export async function getPage(handle: string): Promise<Page | null> {
  */
 export async function getCardsByHandles(handles: string[]): Promise<ProductCardData[]> {
   'use cache';
-  cacheLife('hours');
+  cacheLife('catalog');
   cacheTag(CACHE_TAGS.products);
-  return provider().getCardsByHandles(handles);
+  return provider('catalog').getCardsByHandles(handles);
 }
 
 /**
@@ -148,15 +150,15 @@ export async function getVariants(ids: string[]): Promise<VariantLookup[]> {
   'use cache';
   cacheLife('minutes');
   cacheTag(CACHE_TAGS.products);
-  return provider().getVariants(ids);
+  return provider('catalog').getVariants(ids);
 }
 
 /** Handles to prerender with generateStaticParams. */
 export async function getProductHandles(): Promise<string[]> {
   'use cache';
-  cacheLife('hours');
+  cacheLife('catalog');
   cacheTag(CACHE_TAGS.products);
-  return provider().getProductHandles();
+  return provider('catalog').getProductHandles();
 }
 
 /** Longest query we search for; longer input is cut (it is user input in the URL). */
@@ -177,7 +179,7 @@ export async function searchProducts(
   'use cache';
   cacheLife('minutes');
   cacheTag(CACHE_TAGS.products, CACHE_TAGS.collections);
-  return provider().searchProducts(cleanQuery(query), state, options);
+  return provider('search').searchProducts(cleanQuery(query), state, options);
 }
 
 /** As-you-type results for the search overlay: completions, collections, products. */
@@ -185,7 +187,7 @@ export async function predictiveSearch(query: string): Promise<PredictiveSearchR
   'use cache';
   cacheLife('minutes');
   cacheTag(CACHE_TAGS.products, CACHE_TAGS.collections);
-  return provider().predictiveSearch(cleanQuery(query));
+  return provider('search').predictiveSearch(cleanQuery(query));
 }
 
 /** "You May Also Like" under the wishlist (types and occasions of the saved pieces). */
@@ -194,9 +196,9 @@ export async function getRecommendationsFor(
   limit = 8,
 ): Promise<ProductCardData[]> {
   'use cache';
-  cacheLife('hours');
+  cacheLife('catalog');
   cacheTag(CACHE_TAGS.products);
-  return provider().getRecommendationsFor(handles, limit);
+  return provider('catalog').getRecommendationsFor(handles, limit);
 }
 
 /*
@@ -213,12 +215,12 @@ const accountContext = cache(async (): Promise<AccountContext | null> => {
 /** Name, contact details, addresses and preferences. */
 export const getCustomer = cache(async (): Promise<Customer | null> => {
   const context = await accountContext();
-  return context ? provider().getCustomer(context) : null;
+  return context ? provider('customer').getCustomer(context) : null;
 });
 
 /** The customer behind a session that is only just starting (sign-in). */
 export async function customerForSignIn(session: Session): Promise<Customer | null> {
-  return provider().getCustomer({ session, lastOrder: null });
+  return provider('customer').getCustomer({ session, lastOrder: null });
 }
 
 /*
@@ -229,7 +231,7 @@ export async function customerForSignIn(session: Session): Promise<Customer | nu
 
 export async function updateCustomer(input: ProfileInput): Promise<Customer | null> {
   const context = await accountContext();
-  return context ? provider().updateCustomer(context, input) : null;
+  return context ? provider('customer').updateCustomer(context, input) : null;
 }
 
 export async function createAddress(
@@ -237,7 +239,7 @@ export async function createAddress(
   makeDefault: boolean,
 ): Promise<Customer | null> {
   const context = await accountContext();
-  return context ? provider().createAddress(context, input, makeDefault) : null;
+  return context ? provider('customer').createAddress(context, input, makeDefault) : null;
 }
 
 export async function updateAddress(
@@ -246,29 +248,29 @@ export async function updateAddress(
   makeDefault: boolean,
 ): Promise<Customer | null> {
   const context = await accountContext();
-  return context ? provider().updateAddress(context, id, input, makeDefault) : null;
+  return context ? provider('customer').updateAddress(context, id, input, makeDefault) : null;
 }
 
 export async function deleteAddress(id: string): Promise<Customer | null> {
   const context = await accountContext();
-  return context ? provider().deleteAddress(context, id) : null;
+  return context ? provider('customer').deleteAddress(context, id) : null;
 }
 
 export async function setDefaultAddress(id: string): Promise<Customer | null> {
   const context = await accountContext();
-  return context ? provider().setDefaultAddress(context, id) : null;
+  return context ? provider('customer').setDefaultAddress(context, id) : null;
 }
 
 /** The customer's orders, newest first, 10 at a time. */
 export async function getOrders(query: OrdersQuery = {}): Promise<OrdersPage | null> {
   const context = await accountContext();
-  return context ? provider().getOrders(context, query) : null;
+  return context ? provider('customer').getOrders(context, query) : null;
 }
 
 /** One order; also null when it belongs to somebody else. */
 export async function getOrder(id: string): Promise<Order | null> {
   const context = await accountContext();
-  return context ? provider().getOrder(context, id) : null;
+  return context ? provider('customer').getOrder(context, id) : null;
 }
 
 /*
@@ -278,7 +280,7 @@ export async function getOrder(id: string): Promise<Order | null> {
 
 /** The signed-in customer's saved wishlist. Shopify: customer metafield custom.wishlist. */
 export async function loadWishlist(customerId: string): Promise<WishlistItem[] | null> {
-  return provider().loadWishlist(customerId);
+  return provider('wishlist').loadWishlist(customerId);
 }
 
 /** Stores the signed-in customer's wishlist (after the sign-in merge, then on each change). */
@@ -286,5 +288,5 @@ export async function syncWishlist(
   customerId: string,
   items: WishlistItem[],
 ): Promise<WishlistItem[]> {
-  return provider().syncWishlist(customerId, items);
+  return provider('wishlist').syncWishlist(customerId, items);
 }

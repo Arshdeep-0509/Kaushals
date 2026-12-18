@@ -61,21 +61,12 @@ const CASES: Case[] = [
     title: /^Kurti/,
   },
   {
-    route: '/shop/kurti?colour=ivory (one filter group: still indexable)',
+    // Two or more filter groups: X-Robots-Tag from src/proxy.ts (lib/listing/robots.test.ts).
+    route: '/shop/kurti?colour=ivory (the query does not change the metadata)',
     load: () => import('./(site)/shop/[collection]/page'),
     props: { ...params({ collection: 'kurti' }), ...searchParams({ colour: 'ivory' }) },
     canonical: '/shop/kurti',
     noindex: false,
-  },
-  {
-    route: '/shop/kurti?colour=…&fabric=… (two groups: noindex)',
-    load: () => import('./(site)/shop/[collection]/page'),
-    props: {
-      ...params({ collection: 'kurti' }),
-      ...searchParams({ colour: 'ivory', fabric: 'cotton' }),
-    },
-    canonical: '/shop/kurti',
-    noindex: true,
   },
   {
     route: '/products/[handle]',

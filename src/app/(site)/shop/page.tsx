@@ -5,8 +5,8 @@ import { ListingSkeleton } from '@/components/listing/listing-skeleton';
 
 import { listingMetadata } from './listing-metadata';
 
-export async function generateMetadata({ searchParams }: PageProps<'/shop'>) {
-  return listingMetadata('all', searchParams);
+export async function generateMetadata() {
+  return listingMetadata('all');
 }
 
 /** All Products: the "all" collection (Category filter included). */

@@ -8,7 +8,8 @@ Design reference: `docs/blueprints/` (local only, git-ignored).
 
 ```
 src/
-  proxy.ts                  Guards /account (Next 16's name for middleware.ts). See "Sign-in" below.
+  proxy.ts                  Guards /account and sets X-Robots-Tag on filtered listings (Next 16's
+                            name for middleware.ts). See "Sign-in" below.
   app/                      Routes (App Router). Pages stay thin: fetch via lib/data, render components.
     layout.tsx              Root layout: fonts, globals.css, <Providers> (no chrome). Title template
                             "%s · Kaushal's". Chrome comes from the two route groups below.
@@ -37,7 +38,9 @@ src/
                             products) here and in shop/. Per-collection behaviour lives in data:
                             `Collection.kind` and `Collection.listing` (default sort, lead and
                             hidden filter groups, eyebrow, card badge).
-    shop/listing-metadata.ts  Shared generateMetadata: canonical without params, noindex at 2+ groups.
+    shop/listing-metadata.ts  Shared generateMetadata (route only, so it is in the prerendered <head>):
+                            canonical without params. 2+ filter groups: X-Robots-Tag noindex
+                            from src/proxy.ts (lib/listing/robots.ts).
     products/[handle]/      Product detail.
     search/                 Search results (?q=): the listing layout over searchProducts; empty q
                             shows trending + categories, no matches the no-results state. noindex.

@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { parseAreas } from './data/areas';
+
 /** Treats unset or blank values as undefined so `.optional()` / `.default()` apply. */
 const optionalString = z.preprocess(
   (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
@@ -31,6 +33,18 @@ const envSchema = z
     NEXT_PUBLIC_INSTAGRAM_HANDLE: optionalString.transform((value) => value ?? '[instaid]'),
     /** Defaults to true, so a missing flag never breaks local development. */
     USE_MOCK_DATA: booleanFlag,
+    /**
+     * With USE_MOCK_DATA=false: the data areas served by Shopify (lib/data/areas.ts), e.g.
+     * "catalog,search". Unset = all of them.
+     */
+    SHOPIFY_AREAS: optionalString.transform((value, ctx) => {
+      try {
+        return parseAreas(value);
+      } catch (error) {
+        ctx.addIssue({ code: 'custom', message: (error as Error).message });
+        return z.NEVER;
+      }
+    }),
   })
   .superRefine((values, ctx) => {
     if (values.SESSION_SECRET && values.SESSION_SECRET.length < 32) {
@@ -81,6 +95,7 @@ const parsed = envSchema.safeParse({
   NEXT_PUBLIC_MAPS_EMBED_URL: process.env.NEXT_PUBLIC_MAPS_EMBED_URL,
   NEXT_PUBLIC_INSTAGRAM_HANDLE: process.env.NEXT_PUBLIC_INSTAGRAM_HANDLE,
   USE_MOCK_DATA: process.env.USE_MOCK_DATA,
+  SHOPIFY_AREAS: process.env.SHOPIFY_AREAS,
 });
 
 if (!parsed.success) {

@@ -21,6 +21,8 @@ export async function subscribeToNewsletter(email: string): Promise<NewsletterRe
   }
 
   await new Promise((resolve) => setTimeout(resolve, 600));
-  console.info('[newsletter] subscribed', mask(parsed.data.email));
+  if (process.env.NODE_ENV === 'development') {
+    console.info('[newsletter] subscribed', mask(parsed.data.email));
+  }
   return { ok: true };
 }

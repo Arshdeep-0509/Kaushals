@@ -28,6 +28,23 @@ const AnalyticsDebug = dynamic(
   { ssr: false },
 );
 
+/** Loads the overlay's code only when ?debug=analytics asked for it (this tab). */
+function AnalyticsDebugGate() {
+  const [wanted, setWanted] = React.useState(false);
+  React.useEffect(() => {
+    const check = () => {
+      const param = new URLSearchParams(window.location.search).get('debug');
+      if (param === 'analytics' || sessionStorage.getItem('kaushals:debug-analytics') === '1') {
+        setWanted(true);
+      }
+    };
+    check();
+    window.addEventListener('popstate', check);
+    return () => window.removeEventListener('popstate', check);
+  }, []);
+  return wanted ? <AnalyticsDebug /> : null;
+}
+
 export function Providers({
   children,
   checkoutPreview,
@@ -51,7 +68,7 @@ export function Providers({
                   <AnalyticsBridge />
                 </React.Suspense>
                 <VendorScripts />
-                {analyticsDebug ? <AnalyticsDebug /> : null}
+                {analyticsDebug ? <AnalyticsDebugGate /> : null}
               </ConsentProvider>
               <RouteProgress />
               <ConnectionWatcher />

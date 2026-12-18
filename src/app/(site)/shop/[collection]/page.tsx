@@ -13,9 +13,9 @@ export async function generateStaticParams() {
     .map((c) => ({ collection: c.handle }));
 }
 
-export async function generateMetadata({ params, searchParams }: PageProps<'/shop/[collection]'>) {
+export async function generateMetadata({ params }: PageProps<'/shop/[collection]'>) {
   const { collection } = await params;
-  return listingMetadata(collection, searchParams);
+  return listingMetadata(collection);
 }
 
 async function CollectionListing({

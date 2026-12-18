@@ -29,7 +29,11 @@ export function SiteShell({ children }: SiteShellProps) {
         <RoutedHeader />
       </React.Suspense>
 
-      <main id="main" tabIndex={-1} className="flex-1 outline-none">
+      {/*
+        At least a screen tall: while a page streams in, its skeleton is often shorter than
+        the content, and a footer that starts on screen would jump down (layout shift).
+      */}
+      <main id="main" tabIndex={-1} className="min-h-svh flex-1 outline-none">
         {children}
       </main>
 

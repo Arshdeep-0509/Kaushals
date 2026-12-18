@@ -3,7 +3,9 @@ import { expect, test } from '@playwright/test';
 test('unknown URL shows the 404 page', async ({ page }) => {
   await page.goto('/this-page-does-not-exist');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('This page has slipped away');
-  await expect(page.getByText('404')).toBeVisible();
+  // The decorative numeral is CSS generated content.
+  const numeral = page.locator('#main span[aria-hidden]').first();
+  expect(await numeral.evaluate((el) => getComputedStyle(el, '::before').content)).toBe('"404"');
   // The desktop artboard has the longer line.
   await expect(
     page

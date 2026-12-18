@@ -61,7 +61,9 @@ function useLiveSearch(query: string) {
         })
         .catch((error: unknown) => {
           if (controller.signal.aborted) return;
-          console.error('[search] predictiveSearchAction failed', error);
+          if (process.env.NODE_ENV === 'development') {
+            console.error('[search] predictiveSearchAction failed', error);
+          }
           setResponse({
             query: q,
             suggestions: [],

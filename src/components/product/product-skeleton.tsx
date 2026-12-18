@@ -1,3 +1,4 @@
+import { OwnMobileHeader } from '@/components/layout/own-mobile-header';
 import { SkeletonGallery, SkeletonText } from '@/components/common/skeletons';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -9,6 +10,8 @@ export function ProductSkeleton() {
       aria-label="Loading product"
       className="pb-16 md:container-site md:pt-5 lg:pt-6 lg:pb-24"
     >
+      {/* The page brings its own mobile header: hide the site's from the first paint. */}
+      <OwnMobileHeader />
       <Skeleton className="h-14 w-full md:hidden" />
       <Skeleton className="mb-5 hidden h-4 w-56 md:block lg:mb-6" />
       <div className="md:flex md:items-start md:gap-7 lg:gap-[clamp(32px,4vw,64px)]">

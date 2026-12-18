@@ -89,6 +89,9 @@ test.describe('offline', () => {
     const button = heart(kurtiCards(page).first());
     await expect(button).toHaveAttribute('aria-pressed', 'false');
 
+    // The toaster loads on the first interaction; offline it could not be fetched.
+    await page.evaluate(() => window.dispatchEvent(new Event('scroll')));
+    await expect(page.getByRole('region', { name: /Notifications/ })).toBeAttached();
     await context.setOffline(true);
     await expect(page.getByText('You’re offline — some actions may not work')).toBeVisible();
 
@@ -165,10 +168,14 @@ test.describe('errors and loading', () => {
       },
     );
     await page.goto('/this-page-does-not-exist');
-    // Hydrated and idle (the toaster mounts then): the router will handle the click.
-    await expect(page.getByRole('region', { name: /Notifications/ })).toBeAttached({
-      timeout: 15_000,
-    });
+    // Hydrated (the toaster mounts on the first interaction): the router will handle clicks.
+    // Repeated until it lands: before hydration nothing is listening yet.
+    await expect(async () => {
+      await page.evaluate(() => window.dispatchEvent(new Event('scroll')));
+      await expect(page.getByRole('region', { name: /Notifications/ })).toBeAttached({
+        timeout: 1_000,
+      });
+    }).toPass({ timeout: 20_000 });
     await page.locator('#main').getByRole('link', { name: 'Saree', exact: true }).click();
     const bar = page.locator('[data-route-progress="loading"]');
     await expect(bar).toBeAttached();

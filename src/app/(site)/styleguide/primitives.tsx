@@ -1,10 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import { zodResolver } from '@hookform/resolvers/zod';
 import { Heart } from 'lucide-react';
 import { useForm } from 'react-hook-form';
-import { z } from 'zod';
 
 import {
   Accordion,
@@ -13,6 +11,7 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import { notify } from '@/components/ui/notify';
+import { validateEmail } from '@/lib/validation';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -82,15 +81,9 @@ function Block({
 const variants = ['default', 'outline', 'ghost', 'link'] as const;
 const sizes = ['sm', 'default', 'lg'] as const;
 
-const newsletterSchema = z.object({
-  email: z.email('Enter a valid email address.'),
-});
-
+// Client forms validate with lib/validation (zod stays on the server: lib/schemas.ts).
 function NewsletterForm() {
-  const form = useForm<z.infer<typeof newsletterSchema>>({
-    resolver: zodResolver(newsletterSchema),
-    defaultValues: { email: '' },
-  });
+  const form = useForm<{ email: string }>({ defaultValues: { email: '' } });
 
   return (
     <Form {...form}>
@@ -102,9 +95,12 @@ function NewsletterForm() {
         <FormField
           control={form.control}
           name="email"
+          rules={{ validate: (value) => validateEmail(value) ?? true }}
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-label">Newsletter (react-hook-form + zod)</FormLabel>
+              <FormLabel className="text-label">
+                Newsletter (react-hook-form + lib/validation)
+              </FormLabel>
               <FormControl>
                 <Input type="email" autoComplete="email" placeholder="you@example.com" {...field} />
               </FormControl>
