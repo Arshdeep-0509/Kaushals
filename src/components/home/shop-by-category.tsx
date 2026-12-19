@@ -56,12 +56,12 @@ export function ShopByCategory({ copy, categories }: ShopByCategoryProps) {
                   >
                     {/* Mobile: name in an ivory box over the image. */}
                     <span className="absolute inset-x-0 bottom-5 z-[1] flex justify-center md:hidden">
-                      <span className="bg-ivory px-7 py-2.5 font-display text-[22px] text-brown">
+                      <span className="bg-ivory px-7 py-2.5 font-display text-22 text-brown">
                         {category.title}
                       </span>
                     </span>
                   </ImageReveal>
-                  <span className="hidden font-display text-2xl md:block lg:text-[28px]">
+                  <span className="hidden font-display text-2xl md:block lg:text-28">
                     {category.title}
                   </span>
                   <span className="hidden border-b border-gold pb-1 text-xs font-medium tracking-[0.22em] uppercase lg:inline">

@@ -6,6 +6,7 @@ import { Search, X } from 'lucide-react';
 
 import { addRecentSearch } from '@/components/layout/recent-searches';
 import { ROUTES } from '@/lib/constants';
+import { track } from '@/lib/analytics';
 
 /**
  * The search box on /search, pre-filled with the current query. A GET form to /search?q=
@@ -34,6 +35,7 @@ export function SearchField({ defaultValue }: { defaultValue: string }) {
           return;
         }
         addRecentSearch(query);
+        track('search', { search_term: query });
       }}
       className="flex w-full max-w-[640px] items-center gap-3 border-b border-brown pb-2.5 transition-colors focus-within:border-gold-deep max-md:gap-1 max-md:border max-md:border-line max-md:bg-white max-md:pb-0 max-md:pl-3.5"
     >
@@ -52,7 +54,7 @@ export function SearchField({ defaultValue }: { defaultValue: string }) {
         value={value}
         onChange={(event) => setValue(event.target.value)}
         placeholder="Search for kurti, lehenga, saree…"
-        className="h-11 min-w-0 flex-1 bg-transparent text-base text-brown placeholder:text-placeholder-ink focus-visible:outline-none md:font-display md:text-[22px] lg:text-[26px] [&::-webkit-search-cancel-button]:hidden"
+        className="h-11 min-w-0 flex-1 bg-transparent text-base text-brown placeholder:text-placeholder-ink focus-visible:outline-none md:font-display md:text-22 lg:text-26 [&::-webkit-search-cancel-button]:hidden"
       />
       {value ? (
         <button

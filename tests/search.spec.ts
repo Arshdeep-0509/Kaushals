@@ -78,7 +78,7 @@ test.describe('search overlay', () => {
     await expect(page).toHaveURL(/\/search\?q=lehnga$/);
     await expect(overlay(page)).toBeHidden();
     await expect(heading(page)).toContainText('Results for “lehnga”');
-    await expect(heading(page)).toContainText(`${LEHENGA_COUNT} items`);
+    await expect(heading(page)).toContainText(`${LEHENGA_COUNT} pieces`);
     const cards = page.getByRole('region', { name: 'Search products' }).locator('ul.grid > li');
     await expect(cards).toHaveCount(LEHENGA_COUNT);
     const hrefs = await cards

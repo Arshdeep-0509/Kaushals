@@ -15,7 +15,11 @@ export const ROUTES = {
   thankYou: '/checkout/thank-you',
   account: '/account',
   login: '/account/login',
+  orders: '/account/orders',
+  addresses: '/account/addresses',
+  profile: '/account/profile',
   order: (id: string) => `/account/orders/${id}`,
+  invoice: (id: string) => `/account/orders/${id}/invoice`,
   contact: '/pages/contact',
   page: (handle: InfoPageHandle) => `/pages/${handle}`,
   styleguide: '/styleguide',
@@ -179,8 +183,24 @@ export const INSTAGRAM_URL = INSTAGRAM_CONFIGURED
   ? `https://instagram.com/${INSTAGRAM_HANDLE.replace(/^@/, '')}`
   : '#';
 
-/** Placeholder until the business number is confirmed: https://wa.me/<countrycode><number> */
-export const WHATSAPP_URL = 'https://wa.me/';
+/**
+ * How to reach the shop. Replace each [bracketed] value with the real one: every link,
+ * the contact page and its structured data follow (see lib/contact.ts). Phone numbers need
+ * the country code; openingHours for search engines want "Mo-Sa 10:00-19:00".
+ */
+export const CONTACT = {
+  whatsapp: '[+91 00000 00000]',
+  phone: '[+91 00000 00000]',
+  email: '[hello@yourdomain]',
+  hours: '[Mon–Sat, 10am–7pm IST]',
+  replyTime: '[X] hours',
+  studio: {
+    line1: '[Studio address line]',
+    line2: '[City, State PIN]',
+    /** A Google Maps link for "Get directions". */
+    mapsUrl: '#',
+  },
+};
 
 export const SITE_NAME = "Kaushal's";
 
@@ -212,16 +232,51 @@ export const QUICK_CATEGORY_CHIPS: (NavLink & { active?: boolean; sale?: boolean
   { label: 'Sale', href: ROUTES.collection('sale'), sale: true },
 ];
 
+/* ----------------------------------------------------------------- Account */
+
+/** The wishlist lives outside /account; the marker keeps Account active in the tab bar. */
+export const ACCOUNT_NAV: NavLink[] = [
+  { label: 'Overview', href: ROUTES.account },
+  { label: 'Orders', href: ROUTES.orders },
+  { label: 'Addresses', href: ROUTES.addresses },
+  { label: 'Profile', href: ROUTES.profile },
+  { label: 'Wishlist', href: `${ROUTES.wishlist}?from=account` },
+];
+
+/* -------------------------------------------------------------- Help pages */
+
+/** Sidebar (lg) and pills (below) on the content pages. `short` is the pill label. */
+export const HELP_NAV: (NavLink & { short?: string })[] = [
+  { label: 'About us', short: 'About', href: ROUTES.page('about') },
+  { label: 'Contact', href: ROUTES.contact },
+  { label: 'Shipping', href: ROUTES.page('shipping') },
+  { label: 'Returns & exchanges', short: 'Returns', href: ROUTES.page('returns') },
+  { label: 'Size guide', href: ROUTES.page('size-guide') },
+  { label: 'FAQ', href: ROUTES.page('faq') },
+  { label: 'Privacy policy', short: 'Privacy', href: ROUTES.page('privacy') },
+  { label: 'Terms', href: ROUTES.page('terms') },
+];
+
 /* ------------------------------------------------------------- Route config */
 
 /** Route prefixes that render their own sticky action bar, so the mobile tab bar hides. */
-export const TAB_BAR_HIDDEN_ROUTES: string[] = ['/products/', ROUTES.cart, '/shop', ROUTES.search];
+export const TAB_BAR_HIDDEN_ROUTES: string[] = [
+  '/products/',
+  ROUTES.cart,
+  '/shop',
+  ROUTES.search,
+  `${ROUTES.orders}/`, // an order, not the list
+];
 
 /**
  * Hidden routes whose page can bring the tab bar back with a [data-show-tab-bar] marker:
- * an empty bag, and /search without results (no Sort | Filter bar there).
+ * an empty bag, an unknown order, and /search without results (no Sort | Filter bar there).
  */
-export const TAB_BAR_RESTORABLE_ROUTES: string[] = [ROUTES.cart, ROUTES.search];
+export const TAB_BAR_RESTORABLE_ROUTES: string[] = [
+  ROUTES.cart,
+  ROUTES.search,
+  `${ROUTES.orders}/`,
+];
 
 /* ------------------------------------------------------------------ Search */
 

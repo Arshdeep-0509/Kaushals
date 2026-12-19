@@ -24,6 +24,8 @@ import { MEGA_MENU, ROUTES } from '@/lib/constants';
 import { cn, formatINR } from '@/lib/utils';
 
 import { useUI } from './ui-provider';
+import { blockedOffline } from '@/lib/online';
+import { commerce, itemsFromLines, track } from '@/lib/analytics';
 
 const CATEGORY_LINKS = MEGA_MENU.columns[0]?.links.filter((l) => l.href !== ROUTES.shop) ?? [];
 /** Matches --duration-base: the row collapses before the line is removed. */
@@ -57,7 +59,8 @@ function CartLineRow({
     window.setTimeout(leave, reduced ? 0 : COLLAPSE_MS);
   };
 
-  const remove = () =>
+  const remove = () => {
+    if (blockedOffline('bag')) return;
     collapse(() => {
       void cart.removeLine(line.id);
       const { variantId, ...preview } = line.merchandise;
@@ -67,14 +70,17 @@ function CartLineRow({
         undo: () => void cart.addToCart(variantId, line.quantity, preview),
       });
     });
+  };
 
-  const move = () =>
+  const move = () => {
+    if (blockedOffline('bag')) return;
     collapse(() => {
       void moveToWishlist(line).then((undo) => {
         if (undo) onDeparted({ line, moved: true, undo });
         else setLeaving(false); // the bag could not change: show the row again
       });
     });
+  };
 
   return (
     // Height to 0 via grid rows (the one allowed height animation: a user-driven collapse).
@@ -100,13 +106,10 @@ function CartLineRow({
             )}
           </Link>
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-            <Link
-              href={href}
-              className="truncate font-display text-[17px] text-brown hover:text-ink"
-            >
+            <Link href={href} className="truncate font-display text-17 text-brown hover:text-ink">
               {item.title}
             </Link>
-            <p className="text-[13px] text-brown-soft">
+            <p className="text-13 text-brown-soft">
               {item.colour} · {item.size}
             </p>
             <PriceTag price={item.price} compareAtPrice={item.compareAtPrice} size="sm" />
@@ -179,6 +182,17 @@ export function CartDrawer() {
   const lines = cart?.lines ?? [];
   const checkout = useCheckout(cart);
 
+  // view_cart each time the drawer opens on a bag with pieces in it.
+  const linesRef = React.useRef(lines);
+  React.useEffect(() => {
+    linesRef.current = lines;
+  });
+  React.useEffect(() => {
+    if (open && linesRef.current.length) {
+      track('view_cart', commerce(itemsFromLines(linesRef.current)));
+    }
+  }, [open]);
+
   // Undo lives in the drawer, not a toast: the modal drawer makes everything outside it
   // inert, so a toast's button could not be reached or clicked while the drawer is open.
   const [removed, setRemoved] = React.useState<Departed | null>(null);
@@ -206,8 +220,8 @@ export function CartDrawer() {
         <div className="flex h-18 shrink-0 items-center justify-between border-b border-gold-soft pr-3 pl-7">
           <SheetTitle className="font-display text-2xl font-normal text-brown">
             Your Bag{' '}
-            <span className="font-sans text-[13px] text-brown-soft">
-              ({count})<span className="sr-only"> {count === 1 ? 'item' : 'items'}</span>
+            <span className="font-sans text-13 text-brown-soft">
+              ({count})<span className="sr-only"> {count === 1 ? 'piece' : 'pieces'}</span>
             </span>
           </SheetTitle>
           <SheetClose className="grid size-11 cursor-pointer place-items-center text-brown transition-colors hover:bg-sand">
@@ -222,7 +236,7 @@ export function CartDrawer() {
         {removed ? (
           <div
             role="status"
-            className="flex shrink-0 items-center justify-between gap-3 border-b border-gold-soft bg-sand/60 py-2 pr-4 pl-7 text-[13px] text-brown"
+            className="flex shrink-0 items-center justify-between gap-3 border-b border-gold-soft bg-sand/60 py-2 pr-4 pl-7 text-13 text-brown"
           >
             <span className="min-w-0 truncate">
               {removed.moved ? 'Moved to wishlist' : 'Removed'} {removed.line.merchandise.title} ·{' '}
@@ -242,7 +256,7 @@ export function CartDrawer() {
         {!cart || lines.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4.5 p-8 text-center">
             <ShoppingBag className="size-10 text-gold-deep" strokeWidth={1} aria-hidden />
-            <p className="font-display text-[22px] text-brown">Your bag is empty</p>
+            <p className="font-display text-22 text-brown">Your bag is empty</p>
             <p className="text-sm text-brown-soft">Begin with one of our collections.</p>
             <div className="flex w-full max-w-[260px] flex-col gap-2.5">
               {CATEGORY_LINKS.map((c) => (
@@ -286,13 +300,13 @@ export function CartDrawer() {
                 size="full"
                 disabled={checkout.disabled}
                 onClick={() => void checkout.go()}
-                className="h-[54px]"
+                className="h-13"
               >
                 Checkout
               </Button>
               <Link
                 href={ROUTES.cart}
-                className="flex min-h-11 items-center justify-center text-[13px] font-medium tracking-[0.18em] text-brown uppercase underline-offset-[5px] hover:underline"
+                className="flex min-h-11 items-center justify-center text-13 font-medium tracking-[0.18em] text-brown uppercase underline-offset-[5px] hover:underline"
               >
                 View bag
               </Link>

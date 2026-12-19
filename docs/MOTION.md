@@ -72,6 +72,15 @@ hero text uses `motion-reduce:animate-none`, so there is no first-frame offset a
 - `src/app/template.tsx` fades each new page in (opacity 0 → 1, y 8 → 0, 0.4s) after client
   navigation. The very first load is not animated, so server HTML shows immediately. No exit
   animation (not reliable in the App Router).
+- Back / forward navigations skip that fade: the router restores the scroll position, and an
+  8px slide from there would read as a jump.
+- **Card → product morph.** `components/motion/shared-image.tsx` wraps the card's primary
+  image and the gallery's first image in React `<ViewTransition name="product-image-{handle}"
+share="morph" default="none">`; the image moves and scales into the gallery (0.4s
+  ease-luxe, `::view-transition-group(.morph)`). A card names itself only while it is being
+  opened, so a product shown twice on a page never duplicates the name. It plays when the
+  product page renders in the navigation's commit (prefetched); otherwise, and where the View
+  Transitions API is missing, the page just fades in. Off with reduced motion.
 - `globals.css` enables `@view-transition { navigation: auto }` with a 300ms ease-luxe root
   cross-fade, inside `@media (prefers-reduced-motion: no-preference)`. This applies to
   cross-document navigations (full page loads); client-side navigations use the template fade.

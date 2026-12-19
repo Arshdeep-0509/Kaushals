@@ -5,6 +5,7 @@ import { Check } from 'lucide-react';
 
 import { requestBackInStock } from '@/app/actions/back-in-stock';
 import { Button } from '@/components/ui/button';
+import { toast } from '@/lib/toast';
 import { validateEmail } from '@/lib/validation';
 import { cn } from '@/lib/utils';
 
@@ -57,17 +58,24 @@ export function NotifyMe({
     }
     setError(null);
     startTransition(async () => {
-      const result = await requestBackInStock(handle, variantId, value);
-      if (result.ok) setDone(true);
-      else setError(result.error);
+      const result = await requestBackInStock(handle, variantId, value).catch(() => ({
+        ok: false as const,
+        error: 'Please try again in a moment.',
+      }));
+      if (result.ok) {
+        setDone(true);
+      } else {
+        setError(result.error);
+        toast.error('We couldn’t save your request', result.error);
+      }
     });
   };
 
   return (
     <div className={cn('flex flex-col gap-3', className)}>
-      <p className="text-sm md:text-[15px]">{size} is sold out. We’ll email you when it’s back.</p>
+      <p className="text-sm md:text-15">{size} is sold out. We’ll email you when it’s back.</p>
       {done ? (
-        <p role="status" className="flex items-center gap-2 text-[15px] font-medium text-success">
+        <p role="status" className="flex items-center gap-2 text-15 font-medium text-success">
           <Check className="size-[18px]" strokeWidth={1.4} aria-hidden />
           We’ll let you know.
         </p>
@@ -87,7 +95,7 @@ export function NotifyMe({
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? errorId : undefined}
             className={cn(
-              'h-[50px] min-w-0 flex-1 rounded-input border border-line bg-white px-3.5 text-base text-brown placeholder:text-placeholder-ink',
+              'h-13 min-w-0 flex-1 rounded-input border border-line bg-white px-3.5 text-base text-brown placeholder:text-placeholder-ink',
               // Stacked: a column flex-basis of 0 would collapse the field.
               stacked && 'basis-auto',
             )}
@@ -96,14 +104,14 @@ export function NotifyMe({
             type="submit"
             variant="outline"
             aria-disabled={pending || undefined}
-            className={cn('h-[50px] px-[22px]', stacked && 'h-[52px] w-full')}
+            className={cn('h-13 px-[22px]', stacked && 'h-13 w-full')}
           >
             {pending ? 'Sending…' : 'Notify me'}
           </Button>
         </form>
       )}
       {error ? (
-        <p id={errorId} role="alert" className="text-[13px] text-sale">
+        <p id={errorId} role="alert" className="text-13 text-sale">
           {error}
         </p>
       ) : null}

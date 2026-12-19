@@ -16,7 +16,7 @@ import { useFilterSheet, type FilterSheetSource } from './use-filter-sheet';
 export function FilterCountBadge({ count }: { count: number }) {
   if (count === 0) return null;
   return (
-    <span className="grid h-5 min-w-5 place-items-center rounded-full bg-gold px-1 text-[11px] leading-none font-medium tracking-normal text-ink">
+    <span className="grid h-5 min-w-5 place-items-center rounded-full bg-gold px-1 text-11 leading-none font-medium tracking-normal text-ink">
       {count}
       <span className="sr-only"> applied</span>
     </span>
@@ -57,7 +57,7 @@ export function ListingToolbar({
           ref={triggerRef}
           onClick={sheet.show}
           aria-haspopup="dialog"
-          className="hidden h-[46px] shrink-0 cursor-pointer items-center gap-2.5 border border-brown bg-white px-5 text-[13px] font-medium tracking-[0.18em] text-brown uppercase transition-colors duration-(--duration-fast) ease-luxe hover:bg-sand md:inline-flex"
+          className="hidden h-[46px] shrink-0 cursor-pointer items-center gap-2.5 border border-brown bg-white px-5 text-13 font-medium tracking-[0.18em] text-brown uppercase transition-colors duration-(--duration-fast) ease-luxe hover:bg-sand md:inline-flex"
         >
           <ListFilter className="size-[18px]" strokeWidth={1.4} aria-hidden />
           Filters

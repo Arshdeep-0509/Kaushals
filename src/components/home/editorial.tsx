@@ -31,7 +31,7 @@ export function Editorial({ content }: { content: EditorialContent }) {
         <StaggerItem>
           <h2
             id="home-editorial"
-            className="font-display text-[30px] leading-[1.2] text-brown md:text-[34px] md:leading-[1.15] lg:text-[clamp(30px,3.4vw,48px)]"
+            className="font-display text-30 leading-[1.2] text-brown md:text-34 md:leading-[1.15] lg:text-fluid-30-48"
           >
             <ItalicTitle title={content.title} italic={content.titleItalic} />
           </h2>
@@ -40,7 +40,7 @@ export function Editorial({ content }: { content: EditorialContent }) {
           <span aria-hidden className="block h-px w-16 bg-gold" />
         </StaggerItem>
         <StaggerItem>
-          <p className="text-[15px] leading-[1.7] text-brown md:text-base lg:leading-[1.75]">
+          <p className="text-15 leading-[1.7] text-brown md:text-base lg:leading-[1.75]">
             {content.body}
           </p>
         </StaggerItem>
@@ -48,7 +48,7 @@ export function Editorial({ content }: { content: EditorialContent }) {
           <Button
             asChild
             variant="outline"
-            className="h-[50px] w-full md:w-auto md:self-start md:px-7 lg:px-[30px]"
+            className="h-13 w-full md:w-auto md:self-start md:px-7 lg:px-[30px]"
           >
             <Link href={content.ctaHref}>{content.ctaLabel}</Link>
           </Button>

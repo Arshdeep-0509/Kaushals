@@ -12,7 +12,7 @@ export type SubCategoryChip =
   | { kind: 'link'; href: string; label: string };
 
 const chipClasses =
-  "relative inline-flex h-[38px] shrink-0 cursor-pointer items-center rounded-pill border px-4 text-[13px] whitespace-nowrap transition-colors duration-(--duration-fast) ease-luxe md:h-10 after:absolute after:inset-x-0 after:-inset-y-[3px] after:content-[''] md:after:-inset-y-0.5";
+  "relative inline-flex h-[38px] shrink-0 cursor-pointer items-center rounded-pill border px-4 text-13 whitespace-nowrap transition-colors duration-(--duration-fast) ease-luxe md:h-10 after:absolute after:inset-x-0 after:-inset-y-[3px] after:content-[''] md:after:-inset-y-0.5";
 const idle = 'border-line bg-white text-brown hover:border-brown';
 const active = 'border-brown bg-brown text-ivory';
 

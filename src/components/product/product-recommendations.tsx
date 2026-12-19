@@ -7,6 +7,7 @@ import type { ProductCardData, ProductDetail } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
 import { RecommendationHeading, recommendationSection } from './recommendation-heading';
+import { TrackedList } from '@/components/analytics/tracked-list';
 
 const GRID_SIZES = '(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw';
 
@@ -25,7 +26,11 @@ function RecommendationGrid({
 }) {
   const four = cards.slice(0, 4);
   return (
-    <>
+    <TrackedList
+      id={`product-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
+      name={title}
+      products={four}
+    >
       {mobileRail ? (
         <ProductRail
           label={title}
@@ -54,7 +59,7 @@ function RecommendationGrid({
           </ProductGrid>
         </Stagger>
       </div>
-    </>
+    </TrackedList>
   );
 }
 

@@ -77,7 +77,7 @@ export function CardImageSlider({
   return (
     <div ref={rootRef} className="absolute inset-0">
       <div
-        className="flex h-full transition-[translate] duration-500 ease-luxe"
+        className="flex h-full transition-[translate] duration-(--duration-slow) ease-luxe"
         style={{ translate: `${-index * 100}% 0` }}
       >
         {images.map((image, i) => (

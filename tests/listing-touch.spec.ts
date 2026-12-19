@@ -42,7 +42,7 @@ test.describe('listing · tablet', () => {
     page,
   }) => {
     await openKurti(page);
-    await expect(heading(page)).toContainText('— 18 items');
+    await expect(heading(page)).toContainText('— 18 pieces');
     await expect(page.getByRole('complementary', { name: 'Filters' })).toBeHidden();
     await expect(filtersButton(page)).toBeVisible();
     const nav = page.getByRole('navigation', { name: 'Sub-categories' });
@@ -81,20 +81,20 @@ test.describe('listing · tablet', () => {
     await drawer.getByRole('checkbox', { name: /^Cotton/ }).click();
     await expect(page).toHaveURL(/\/shop\/kurti$/); // nothing applied yet
 
-    await expect.poll(() => stagedCount(page, /^Show \d+ items?/)).toBeLessThan(18);
-    const expected = await stagedCount(page, /^Show \d+ items?/);
-    await drawer.getByRole('button', { name: /^Show \d+ items?/ }).click();
+    await expect.poll(() => stagedCount(page, /^Show \d+ pieces?/)).toBeLessThan(18);
+    const expected = await stagedCount(page, /^Show \d+ pieces?/);
+    await drawer.getByRole('button', { name: /^Show \d+ pieces?/ }).click();
 
     await expect(drawer).toBeHidden();
     await expect(page).toHaveURL(/\?colour=ivory&fabric=cotton&size=m$/);
-    await expect(heading(page)).toContainText(`— ${expected} item`);
+    await expect(heading(page)).toContainText(`— ${expected} piece`);
     await expect(chips(page)).toContainText('Ivory');
     await expect(filtersButton(page)).toContainText('3');
     await expect(filtersButton(page)).toBeFocused();
 
     await page.goBack();
     await expect(page).toHaveURL(/\/shop\/kurti$/);
-    await expect(heading(page)).toContainText('— 18 items');
+    await expect(heading(page)).toContainText('— 18 pieces');
   });
 
   test('closing without applying discards; Esc and back close the drawer', async ({ page }) => {
@@ -142,7 +142,7 @@ test.describe('listing · mobile', () => {
 
   test('matches the artboard at 390: 2 columns, fixed Sort | Filter bar', async ({ page }) => {
     await openKurti(page);
-    await expect(heading(page)).toContainText('18 items');
+    await expect(heading(page)).toContainText('18 pieces');
     await expect(page.getByRole('combobox', { name: /Sort/ })).toBeHidden();
     // Polled: cards stagger in with a small slide, so row tops settle after load.
     await expect.poll(() => columnCount(page)).toBe(2);
@@ -187,7 +187,7 @@ test.describe('listing · mobile', () => {
     await sheet.getByRole('button', { name: /^Apply/ }).click();
     await expect(sheet).toBeHidden();
     await expect(page).toHaveURL(/\?colour=ivory&size=m$/);
-    await expect(heading(page)).toContainText(`${expected} item`);
+    await expect(heading(page)).toContainText(`${expected} piece`);
     await expect(filterButton(page)).toContainText('2');
   });
 

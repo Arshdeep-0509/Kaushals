@@ -24,7 +24,7 @@ export function CheckoutPreview({ initialCart }: { initialCart: Cart }) {
       <div className="mx-auto max-w-[600px] lg:flex lg:max-w-[1200px] lg:items-stretch">
         <div className="min-w-0 px-5 pt-6 pb-10 md:px-0 md:pt-8 md:pb-16 lg:flex-[999_1_520px] lg:px-12 lg:pt-10 lg:pb-16">
           <h1 className="sr-only">Checkout</h1>
-          <CheckoutForm cart={cart} />
+          <CheckoutForm cart={cart} email={initialCart.buyerIdentity?.email} />
         </div>
         <aside
           aria-label="Order summary"

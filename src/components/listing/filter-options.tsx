@@ -37,7 +37,7 @@ export const optionRowClasses: Record<FilterDensity, string> = {
   sidebar: cn(rowBase, 'min-h-7 gap-2.5 py-2 text-sm'),
   touch: cn(
     rowBase,
-    'min-h-12 gap-3 border-b border-sand py-2 text-sm last:border-b-0 md:min-h-11 md:border-b-0 md:text-[15px]',
+    'min-h-12 gap-3 border-b border-sand py-2 text-sm last:border-b-0 md:min-h-11 md:border-b-0 md:text-15',
   ),
 };
 
@@ -124,7 +124,7 @@ export function CheckboxOptions({ group, selected, onToggle, density = 'sidebar'
           placeholder={`Search ${group.label.toLowerCase()}`}
           aria-label={`Search ${group.label.toLowerCase()}`}
           aria-controls={listId}
-          className="mb-2 h-11 w-full border border-line bg-white px-3 text-base placeholder:text-brown-soft lg:h-9 lg:text-[13px]"
+          className="mb-2 h-11 w-full border border-line bg-white px-3 text-base placeholder:text-brown-soft lg:h-9 lg:text-13"
         />
       ) : null}
       <div id={listId} className="flex flex-col">
@@ -148,7 +148,7 @@ export function CheckboxOptions({ group, selected, onToggle, density = 'sidebar'
             setMoreOpen((v) => !v);
             setQuery('');
           }}
-          className="mt-1 inline-flex min-h-11 cursor-pointer items-center self-start text-[13px] font-medium text-sale hover:text-ink lg:min-h-8"
+          className="mt-1 inline-flex min-h-11 cursor-pointer items-center self-start text-13 font-medium text-sale hover:text-ink lg:min-h-8"
         >
           {moreOpen ? 'Show less' : `+ ${group.moreOptions.length} more`}
         </button>
@@ -179,7 +179,7 @@ export function SizeOptions({ group, selected, onToggle, density = 'sidebar' }: 
             disabled={option.disabled && !pressed}
             onClick={() => onToggle(option.value)}
             className={cn(
-              'relative min-w-12 cursor-pointer border px-2.5 text-[13px]',
+              'relative min-w-12 cursor-pointer border px-2.5 text-13',
               // Sidebar: ::after extends the 40px chip to a 44px hit area.
               touch
                 ? 'h-11'

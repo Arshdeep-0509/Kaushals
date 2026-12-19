@@ -2,6 +2,16 @@ import 'server-only';
 
 import * as z from 'zod/mini';
 
+import {
+  BUDGET_RANGES,
+  CONTACT_MESSAGES,
+  MESSAGE_MAX,
+  MESSAGE_MIN,
+  ORDER_NUMBER,
+  todayInIndia,
+} from '@/lib/contact';
+import { INDIAN_STATES } from '@/lib/india';
+
 /*
  * Zod schemas for server actions (server-only; clients use src/lib/validation.ts).
  * zod/mini keeps the client bundle small; the API is functional (checks, pipe).
@@ -42,6 +52,79 @@ export const wishlistSchema = z
 const required = (message: string) =>
   z.string().check(z.trim(), z.minLength(1, message), z.maxLength(120));
 
+/** With or without +91 / 0, spaces and dashes. */
+const mobile = z
+  .string()
+  .check(
+    z.refine(
+      (v) => /^[6-9]\d{9}$/.test(v.replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '')),
+      'Enter a 10-digit mobile number.',
+    ),
+  );
+const optional = z.string().check(z.trim(), z.maxLength(120));
+
+/** Address book form. Mirrors components/account/address-form.tsx. */
+export const addressSchema = z.object({
+  firstName: required('Enter your first name.'),
+  lastName: required('Enter your last name.'),
+  phone: mobile,
+  zip: z.string().check(z.trim(), z.regex(/^[1-9]\d{5}$/, 'Enter a 6-digit PIN code.')),
+  address1: required('Enter your address.'),
+  address2: optional,
+  landmark: optional,
+  city: required('Enter your city.'),
+  state: z.enum(INDIAN_STATES, 'Select a state.'),
+});
+
+/** Profile form and preference switches: any subset. */
+export const profileSchema = z.partial(
+  z.object({
+    firstName: required('Enter your first name.'),
+    lastName: optional,
+    phone: z.union([z.literal(''), mobile], 'Enter a 10-digit mobile number.'),
+    acceptsMarketing: z.boolean(),
+    whatsappUpdates: z.boolean(),
+  }),
+);
+
+/** Contact form. Mirrors components/pages/contact-form.tsx. */
+export const contactSchema = z
+  .object({
+    name: required(CONTACT_MESSAGES.name),
+    email: newsletterSchema.shape.email,
+    phone: z.union([z.literal(''), mobile], 'Enter a 10-digit mobile number.'),
+    orderNumber: z.union(
+      [z.literal(''), z.string().check(z.trim(), z.regex(ORDER_NUMBER))],
+      CONTACT_MESSAGES.order,
+    ),
+    topic: z.enum(['order', 'returns', 'sizing', 'bridal', 'other']),
+    message: z
+      .string()
+      .check(
+        z.trim(),
+        z.minLength(MESSAGE_MIN, CONTACT_MESSAGES.message),
+        z.maxLength(MESSAGE_MAX, CONTACT_MESSAGES.messageLong),
+      ),
+    bridal: z.optional(
+      z.object({
+        eventDate: z.union(
+          [z.literal(''), z.iso.date().check(z.refine((date) => date >= todayInIndia()))],
+          CONTACT_MESSAGES.date,
+        ),
+        budget: z.union([z.literal(''), z.enum(BUDGET_RANGES)], 'Choose a budget range.'),
+        method: z.enum(['whatsapp', 'call', 'email']),
+      }),
+    ),
+    trap: z.string().check(z.maxLength(500)),
+    elapsed: z.number(),
+  })
+  .check(
+    z.refine((v) => !v.bridal || v.bridal.method === 'email' || v.phone.trim() !== '', {
+      path: ['phone'],
+      error: CONTACT_MESSAGES.phoneNeeded,
+    }),
+  );
+
 export const checkoutSchema = z.object({
   contact: z.string().check(
     z.trim(),
@@ -61,14 +144,7 @@ export const checkoutSchema = z.object({
   address2: z.string().check(z.trim(), z.maxLength(120)),
   city: required('Enter your city.'),
   state: required('Select a state.'),
-  phone: z
-    .string()
-    .check(
-      z.refine(
-        (v) => /^[6-9]\d{9}$/.test(v.replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '')),
-        'Enter a 10-digit mobile number.',
-      ),
-    ),
+  phone: mobile,
   payment: z.enum(['online', 'cod']),
 });
 

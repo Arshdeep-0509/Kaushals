@@ -10,8 +10,8 @@ type PriceTagProps = {
 
 const sizeClasses = {
   sm: { price: 'text-sm font-medium', secondary: 'text-xs' },
-  md: { price: 'text-price', secondary: 'text-[13px]' },
-  lg: { price: 'text-xl font-medium md:text-[22px]', secondary: 'text-[15px]' },
+  md: { price: 'text-price', secondary: 'text-13' },
+  lg: { price: 'text-xl font-medium md:text-22', secondary: 'text-15' },
 } as const;
 
 /** Price, struck compare-at price and "(XX% OFF)". Screen readers hear which is which. */

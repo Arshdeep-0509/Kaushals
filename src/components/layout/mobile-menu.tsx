@@ -27,8 +27,11 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import { Sheet, SheetClose, SheetContent, SheetTitle } from '@/components/ui/sheet';
-import { INSTAGRAM_HANDLE, INSTAGRAM_URL, MEGA_MENU, ROUTES, WHATSAPP_URL } from '@/lib/constants';
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL, MEGA_MENU, ROUTES } from '@/lib/constants';
+import { CONTACT_LINKS } from '@/lib/contact';
 
+import { loginHref } from '@/lib/auth/next-path';
+import { useSession } from '@/lib/auth/session-provider';
 import { useWishlist } from '@/lib/wishlist/wishlist-provider';
 
 import { useUI } from './ui-provider';
@@ -37,7 +40,7 @@ const SERVICE_LINKS: { label: string; href: string; icon: LucideIcon; external?:
   { label: 'Sign in / My account', href: ROUTES.account, icon: User },
   { label: 'Track my order', href: ROUTES.account, icon: Truck },
   { label: 'Help & FAQ', href: ROUTES.page('faq'), icon: CircleHelp },
-  { label: 'Chat on WhatsApp', href: WHATSAPP_URL, icon: MessageCircle, external: true },
+  { label: 'Chat on WhatsApp', href: CONTACT_LINKS.whatsapp, icon: MessageCircle, external: true },
 ];
 
 const pill =
@@ -47,6 +50,7 @@ const pill =
 export function MobileMenu({ open }: { open: boolean }) {
   const ui = useUI();
   const count = useCartCount();
+  const { session } = useSession();
   const wishlistCount = useWishlist().count;
   const [categories, featured, occasions] = MEGA_MENU.columns;
 
@@ -72,7 +76,7 @@ export function MobileMenu({ open }: { open: boolean }) {
           </div>
           <Link
             href={ROUTES.cart}
-            aria-label={`Bag, ${count} ${count === 1 ? 'item' : 'items'}`}
+            aria-label={`Bag, ${count} ${count === 1 ? 'piece' : 'pieces'}`}
             className="relative grid size-11 place-items-center text-brown"
           >
             <ShoppingBag className="size-[22px]" strokeWidth={1.4} aria-hidden />
@@ -84,7 +88,7 @@ export function MobileMenu({ open }: { open: boolean }) {
           type="button"
           aria-haspopup="dialog"
           onClick={() => ui.openOverlay('search')}
-          className="mx-5 mt-4 mb-2 flex h-12 shrink-0 cursor-pointer items-center gap-3 border border-gold-soft bg-white px-3.5 text-left text-[15px] text-brown-soft"
+          className="mx-5 mt-4 mb-2 flex h-12 shrink-0 cursor-pointer items-center gap-3 border border-gold-soft bg-white px-3.5 text-left text-15 text-brown-soft"
         >
           <Search className="size-5 text-brown" strokeWidth={1.4} aria-hidden />
           Search kurti, lehenga, saree…
@@ -105,7 +109,7 @@ export function MobileMenu({ open }: { open: boolean }) {
                     decorative
                     className="w-14 shrink-0 [&_svg]:hidden"
                   />
-                  <span className="flex-1 font-display text-[22px]">{link.label}</span>
+                  <span className="flex-1 font-display text-22">{link.label}</span>
                   <ChevronRight className="size-5" strokeWidth={1.4} aria-hidden />
                 </Link>
               </StaggerItem>
@@ -135,16 +139,16 @@ export function MobileMenu({ open }: { open: boolean }) {
           </Accordion>
         </Stagger>
 
-        <nav aria-label="Account and help" className="flex flex-col px-5 py-4 text-[15px]">
+        <nav aria-label="Account and help" className="flex flex-col px-5 py-4 text-15">
           {SERVICE_LINKS.map(({ label, href, icon: Icon, external }, index) => (
             <React.Fragment key={label}>
               <Link
-                href={href}
+                href={href === ROUTES.account && !session ? loginHref(href) : href}
                 {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                 className="flex min-h-12 items-center gap-3.5 text-brown"
               >
                 <Icon className="size-5" strokeWidth={1.4} aria-hidden />
-                {label}
+                {index === 0 && session ? `Hello, ${session.firstName}` : label}
               </Link>
               {/* Under the account link: the wishlist (not in the tab bar). */}
               {index === 0 ? (
@@ -160,7 +164,7 @@ export function MobileMenu({ open }: { open: boolean }) {
           ))}
         </nav>
 
-        <div className="mt-auto flex items-center justify-between border-t border-gold-soft p-5 text-[13px] text-brown-soft">
+        <div className="mt-auto flex items-center justify-between border-t border-gold-soft p-5 text-13 text-brown-soft">
           <span>
             Follow{' '}
             <a

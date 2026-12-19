@@ -32,7 +32,7 @@ test.describe('listing · desktop', () => {
       'Home/Shop/Kurti',
     );
     await expect(page.locator('[aria-current="page"]', { hasText: 'Kurti' })).toBeVisible();
-    await expect(heading(page)).toContainText('— 18 items');
+    await expect(heading(page)).toContainText('— 18 pieces');
 
     expect(await sidebar(page).evaluate((el) => getComputedStyle(el).position)).toBe('sticky');
     const sort = page.getByRole('combobox', { name: /Sort by/ });
@@ -61,7 +61,7 @@ test.describe('listing · desktop', () => {
 
     await colour.getByRole('checkbox', { name: /Ivory/ }).click();
     await expect(page).toHaveURL(/\?colour=ivory$/);
-    await expect(heading(page)).toContainText('— 8 items');
+    await expect(heading(page)).toContainText('— 8 pieces');
     // Faceted: other colours keep their counts.
     await expect(colour.getByText('(8)').first()).toBeVisible();
     expect(ivoryBefore).toBe(await colour.getByRole('checkbox', { name: /Ivory/ }).textContent());
@@ -88,7 +88,7 @@ test.describe('listing · desktop', () => {
     await chips.getByRole('button', { name: 'Clear all' }).click();
     await expect(page).toHaveURL(/\/shop\/kurti$/);
     await expect(chips).toHaveCount(0);
-    await expect(heading(page)).toContainText('— 18 items');
+    await expect(heading(page)).toContainText('— 18 pieces');
   });
 
   test('back and forward replay filter states', async ({ page }) => {
@@ -108,10 +108,10 @@ test.describe('listing · desktop', () => {
     await expect(sidebar(page).getByRole('checkbox', { name: /^Ivory/ })).toBeChecked();
     await page.goBack();
     await expect(page).toHaveURL(/\/shop\/kurti$/);
-    await expect(heading(page)).toContainText('— 18 items');
+    await expect(heading(page)).toContainText('— 18 pieces');
     await page.goForward();
     await expect(page).toHaveURL(/\?colour=ivory$/);
-    await expect(heading(page)).toContainText('— 8 items');
+    await expect(heading(page)).toContainText('— 8 pieces');
   });
 
   test('keyboard: filters toggle with Space, focus survives the URL update, sort is operable', async ({
@@ -122,7 +122,7 @@ test.describe('listing · desktop', () => {
     await ivory.focus();
     await page.keyboard.press('Space');
     await expect(page).toHaveURL(/colour=ivory/);
-    await expect(heading(page)).toContainText('— 8 items');
+    await expect(heading(page)).toContainText('— 8 pieces');
     await expect(ivory).toBeFocused();
 
     // Tab reaches the next control.
@@ -196,8 +196,11 @@ test.describe('listing · desktop', () => {
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/shop\/kurti$/);
     await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
 
-    await openKurti(page, '?colour=ivory&size=m');
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+    // Two or more filter groups: noindex, as a header (the metadata is the prerendered one).
+    const response = await page.goto('/shop/kurti?colour=ivory&size=m');
+    expect(response?.headers()['x-robots-tag']).toBe('noindex, follow');
+    const single = await page.goto('/shop/kurti?colour=ivory');
+    expect(single?.headers()['x-robots-tag']).toBeUndefined();
   });
 
   test('hovering a card shows the back photo, and arrows slide through the rest', async ({

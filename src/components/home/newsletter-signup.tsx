@@ -16,6 +16,8 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { validateEmail } from '@/lib/validation';
+import { track } from '@/lib/analytics';
+import { toast } from '@/lib/toast';
 
 type NewsletterInput = { email: string };
 
@@ -31,12 +33,17 @@ export function NewsletterSignup() {
 
   const onSubmit = async ({ email }: NewsletterInput) => {
     setDone(false);
-    const result = await subscribeToNewsletter(email.trim());
+    const result = await subscribeToNewsletter(email.trim()).catch(() => ({
+      ok: false as const,
+      error: 'Please try again in a moment.',
+    }));
     if (result.ok) {
+      track('generate_lead', { lead_source: 'newsletter' });
       setDone(true);
       form.reset();
     } else {
       form.setError('email', { message: result.error });
+      toast.error('You’re not subscribed yet', result.error);
     }
   };
 
@@ -57,7 +64,7 @@ export function NewsletterSignup() {
                     autoComplete="email"
                     inputMode="email"
                     placeholder="Your email address"
-                    className="bg-ivory md:text-base lg:text-[15px]"
+                    className="bg-ivory md:text-base lg:text-15"
                     {...field}
                     onChange={(event) => {
                       if (done) setDone(false);
@@ -73,7 +80,7 @@ export function NewsletterSignup() {
             type="submit"
             disabled={pending}
             aria-disabled={pending}
-            className="h-[52px] w-full md:w-auto md:px-7 lg:px-[34px]"
+            className="h-13 w-full md:w-auto md:px-7 lg:px-[34px]"
           >
             {pending ? (
               <>

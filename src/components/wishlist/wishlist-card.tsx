@@ -14,6 +14,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Sheet, SheetClose, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { useIsMobile } from '@/hooks/use-media-query';
 import { ROUTES } from '@/lib/constants';
+import { slugify } from '@/lib/listing/facets';
 import type { WishlistProduct } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
@@ -82,7 +83,7 @@ function SizeChips({
 export function WishlistCard({ product, view, readOnly, onRemove, onMove }: WishlistCardProps) {
   const { card } = product;
   const isMobile = useIsMobile();
-  const href = `${ROUTES.product(card.handle)}${view.colour ? `?colour=${encodeURIComponent(view.colour)}` : ''}`;
+  const href = `${ROUTES.product(card.handle)}${view.colour ? `?colour=${slugify(view.colour)}` : ''}`;
   const nameId = React.useId();
   const [chooser, setChooser] = React.useState<'size' | 'notify' | null>(null);
   const [selected, setSelected] = React.useState<string | null>(null);
@@ -115,7 +116,7 @@ export function WishlistCard({ product, view, readOnly, onRemove, onMove }: Wish
       disabled={!chosen || moving}
       aria-busy={moving || undefined}
       onClick={() => chosen && void move(chosen)}
-      className="h-12"
+      className="h-13"
     >
       {moving ? (
         <LoaderCircle
@@ -145,7 +146,7 @@ export function WishlistCard({ product, view, readOnly, onRemove, onMove }: Wish
       aria-describedby={nameId}
       aria-haspopup={view.soldOut || !view.direct ? 'dialog' : undefined}
       // Restate the label style: a font-size class makes tailwind-merge drop it.
-      className="mt-auto h-11 px-2 text-[11px] font-medium tracking-[0.16em] uppercase md:text-xs"
+      className="mt-auto h-11 px-2 text-11 font-medium tracking-[0.16em] uppercase md:text-xs"
     >
       {moving ? (
         <LoaderCircle className="size-4 motion-safe:animate-spin" strokeWidth={1.4} aria-hidden />
@@ -166,7 +167,8 @@ export function WishlistCard({ product, view, readOnly, onRemove, onMove }: Wish
             decorative
           />
         </Link>
-        <div className="pointer-events-none absolute top-3 left-3 flex flex-col items-start gap-1.5">
+        {/* Mobile: tighter badges, so "Back in stock" clears the remove button. */}
+        <div className="pointer-events-none absolute top-2 left-2 flex flex-col items-start gap-1.5 md:top-3 md:left-3 max-md:[&>span]:px-1.5 max-md:[&>span]:text-10 max-md:[&>span]:tracking-[0.1em]">
           {view.soldOut ? (
             <ProductBadge badge="Sold out" />
           ) : (
@@ -199,7 +201,7 @@ export function WishlistCard({ product, view, readOnly, onRemove, onMove }: Wish
           </Link>
         </h3>
         <PriceTag price={view.price} compareAtPrice={view.compareAtPrice} size="sm" />
-        {view.colour ? <p className="text-[13px] text-brown-soft">{view.colour}</p> : null}
+        {view.colour ? <p className="text-13 text-brown-soft">{view.colour}</p> : null}
       </div>
 
       {readOnly ? null : isMobile ? (
@@ -213,7 +215,7 @@ export function WishlistCard({ product, view, readOnly, onRemove, onMove }: Wish
               className="gap-4 bg-ivory px-5 pt-2.5 pb-[calc(env(safe-area-inset-bottom)+24px)]"
             >
               <div className="flex items-center justify-between">
-                <SheetTitle className="text-[13px] font-medium tracking-[0.22em] uppercase">
+                <SheetTitle className="text-13 font-medium tracking-[0.22em] uppercase">
                   {chooser === 'notify' ? 'Notify me' : 'Select size'}
                 </SheetTitle>
                 <SheetClose className="grid size-11 cursor-pointer place-items-center text-brown">
@@ -233,9 +235,9 @@ export function WishlistCard({ product, view, readOnly, onRemove, onMove }: Wish
                   />
                 </div>
                 <div className="flex min-w-0 flex-col gap-1">
-                  <p className="truncate font-display text-[17px] text-brown">{card.title}</p>
+                  <p className="truncate font-display text-17 text-brown">{card.title}</p>
                   <PriceTag price={view.price} compareAtPrice={view.compareAtPrice} size="sm" />
-                  <p className="text-[13px] text-brown-soft">{view.colour}</p>
+                  <p className="text-13 text-brown-soft">{view.colour}</p>
                 </div>
               </div>
               {chooser === 'notify' ? (
@@ -250,7 +252,7 @@ export function WishlistCard({ product, view, readOnly, onRemove, onMove }: Wish
                   />
                   <Link
                     href={ROUTES.page('size-guide')}
-                    className="self-start text-[13px] font-medium text-brown underline decoration-gold underline-offset-4"
+                    className="self-start text-13 font-medium text-brown underline decoration-gold underline-offset-4"
                   >
                     Size guide
                   </Link>

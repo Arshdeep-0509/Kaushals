@@ -1,9 +1,11 @@
 'use client';
 
+import Link from 'next/link';
 import { Lock, RotateCcw, Sparkles } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import type { Cart } from '@/lib/cart/types';
+import { ROUTES } from '@/lib/constants';
 import { cn, formatINR } from '@/lib/utils';
 
 import { AnimatedValue } from './animated-value';
@@ -79,7 +81,7 @@ export function OrderSummary({ cart, className }: { cart: Cart; className?: stri
       <h2 id="order-summary-title" className="font-display text-2xl text-brown">
         Order Summary
       </h2>
-      <dl className="flex flex-col gap-3 text-[15px]">
+      <dl className="flex flex-col gap-3 text-15">
         <Row
           label="Subtotal"
           value={<AnimatedValue>{formatINR(cost.subtotal.amount)}</AnimatedValue>}
@@ -116,11 +118,11 @@ export function OrderSummary({ cart, className }: { cart: Cart; className?: stri
         className="h-14 w-full text-sm font-medium tracking-[0.22em] uppercase"
       />
       {blocked ? (
-        <p id="checkout-blocked" role="alert" className="-mt-2 text-[13px] text-sale">
+        <p id="checkout-blocked" role="alert" className="-mt-2 text-13 text-sale">
           {SOLD_OUT_MESSAGE}
         </p>
       ) : null}
-      <ul className="flex flex-col gap-2 text-[13px] text-brown-soft">
+      <ul className="flex flex-col gap-2 text-13 text-brown-soft">
         <li className="flex items-center gap-2">
           <Lock className="size-4 text-gold-deep" strokeWidth={1.4} aria-hidden />
           Secure checkout by Shopify
@@ -142,10 +144,10 @@ export function PriceDetails({ cart }: { cart: Cart }) {
   return (
     <section
       aria-labelledby="price-details-title"
-      className="flex flex-col gap-3 border border-gold-soft bg-white p-[18px] text-[15px]"
+      className="flex flex-col gap-3 border border-gold-soft bg-white p-[18px] text-15"
     >
       <h2 id="price-details-title" className="text-xs font-medium tracking-[0.2em] uppercase">
-        Price details ({cart.totalQuantity} {cart.totalQuantity === 1 ? 'item' : 'items'})
+        Price details ({cart.totalQuantity} {cart.totalQuantity === 1 ? 'piece' : 'pieces'})
       </h2>
       <dl className="flex flex-col gap-3">
         <Row
@@ -172,12 +174,12 @@ export function PriceDetails({ cart }: { cart: Cart }) {
       <dl>
         <Row
           label="Total"
-          className="text-[17px] font-medium"
+          className="text-17 font-medium"
           value={<AnimatedValue>{formatINR(cost.total.amount)}</AnimatedValue>}
         />
       </dl>
       {saved > 0 ? (
-        <p className="text-[13px] text-success">You save {formatINR(saved)} on this order</p>
+        <p className="text-13 text-success">You save {formatINR(saved)} on this order</p>
       ) : null}
     </section>
   );
@@ -186,16 +188,21 @@ export function PriceDetails({ cart }: { cart: Cart }) {
 /** Mobile trust row: three icons. */
 export function TrustRow() {
   const items = [
-    { Icon: Lock, label: 'Secure payment' },
-    { Icon: RotateCcw, label: 'Easy returns' },
-    { Icon: Sparkles, label: 'Handcrafted' },
+    { Icon: Lock, label: 'Secure payment', href: ROUTES.page('faq') },
+    { Icon: RotateCcw, label: 'Easy returns', href: ROUTES.page('returns') },
+    { Icon: Sparkles, label: 'Handcrafted', href: ROUTES.page('craft') },
   ];
   return (
-    <ul className="grid grid-cols-3 gap-2 pt-1 text-center text-[11px] text-brown-soft">
-      {items.map(({ Icon, label }) => (
-        <li key={label} className="flex flex-col items-center gap-1.5">
-          <Icon className="size-[22px] text-gold-deep" strokeWidth={1.3} aria-hidden />
-          {label}
+    <ul className="grid grid-cols-3 gap-2 pt-1 text-center text-11 text-brown-soft">
+      {items.map(({ Icon, label, href }) => (
+        <li key={label}>
+          <Link
+            href={href}
+            className="flex min-h-11 flex-col items-center gap-1.5 hover:text-brown"
+          >
+            <Icon className="size-[22px] text-gold-deep" strokeWidth={1.3} aria-hidden />
+            {label}
+          </Link>
         </li>
       ))}
     </ul>

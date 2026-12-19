@@ -9,6 +9,7 @@ import type { Image } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
 import { useProduct } from './product-provider';
+import { SharedImage } from '@/components/motion/shared-image';
 
 /** The zoom (Radix dialog + gestures) loads on first open. */
 const ProductZoom = dynamic(() => import('./product-zoom').then((m) => m.ProductZoom), {
@@ -97,13 +98,15 @@ export function ProductGallery({ className }: { className?: string }) {
               onClick={() => setZoom({ open: true, index })}
               className="relative block w-full cursor-zoom-in"
             >
-              <ImagePlaceholder
-                ratio="3/4"
-                image={image}
-                sizes={SIZES}
-                priority={index === 0}
-                decorative
-              />
+              <SharedImage handle={product.handle} active={index === 0}>
+                <ImagePlaceholder
+                  ratio="3/4"
+                  image={image}
+                  sizes={SIZES}
+                  priority={index === 0}
+                  decorative
+                />
+              </SharedImage>
               {/* Name from hidden text, not aria-label: the placeholder caption stays visual. */}
               <span className="sr-only">Open {viewName(image, index)} image in zoom</span>
             </button>
@@ -113,7 +116,7 @@ export function ProductGallery({ className }: { className?: string }) {
 
       {/* Mobile overlays */}
       {badge ? (
-        <span className="pointer-events-none absolute top-3.5 left-3.5 bg-ivory px-2.5 py-1 text-[11px] font-medium tracking-[0.16em] text-brown uppercase md:hidden">
+        <span className="pointer-events-none absolute top-3.5 left-3.5 bg-ivory px-2.5 py-1 text-11 font-medium tracking-[0.16em] text-brown uppercase md:hidden">
           {badge}
         </span>
       ) : null}

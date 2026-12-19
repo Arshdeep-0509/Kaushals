@@ -5,6 +5,7 @@ import { ProductGrid } from '@/components/common/product-grid';
 import { Stagger, StaggerItem } from '@/components/motion/stagger';
 import { Button } from '@/components/ui/button';
 import type { ProductCardData, SectionCopy } from '@/lib/types';
+import { TrackedList } from '@/components/analytics/tracked-list';
 
 type BestsellersProps = {
   copy: SectionCopy;
@@ -38,30 +39,32 @@ export function Bestsellers({ copy, products }: BestsellersProps) {
         ) : null}
       </header>
 
-      <Stagger count={items.length}>
-        <ProductGrid
-          aria-label={copy.title}
-          className="gap-x-3 gap-y-6 md:gap-x-4 md:gap-y-8 lg:gap-x-6 lg:gap-y-8"
-          // Cards 5 and 6 fill the tablet's second row of three only.
-          itemClassName={(index) => (index >= 4 ? 'hidden md:block lg:hidden' : undefined)}
-        >
-          {items.map((product) => (
-            <StaggerItem key={product.handle}>
-              <ProductCard
-                product={product}
-                variant="responsive"
-                // Same hover as the shop grid: back photo, then arrows through every image.
-                imageSlider
-                showQuickAdd={false}
-                sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
-              />
-            </StaggerItem>
-          ))}
-        </ProductGrid>
-      </Stagger>
+      <TrackedList id="home-bestsellers" name={copy.title} products={items}>
+        <Stagger count={items.length}>
+          <ProductGrid
+            aria-label={copy.title}
+            className="gap-x-3 gap-y-6 md:gap-x-4 md:gap-y-8 lg:gap-x-6 lg:gap-y-8"
+            // Cards 5 and 6 fill the tablet's second row of three only.
+            itemClassName={(index) => (index >= 4 ? 'hidden md:block lg:hidden' : undefined)}
+          >
+            {items.map((product) => (
+              <StaggerItem key={product.handle}>
+                <ProductCard
+                  product={product}
+                  variant="responsive"
+                  // Same hover as the shop grid: back photo, then arrows through every image.
+                  imageSlider
+                  showQuickAdd={false}
+                  sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
+                />
+              </StaggerItem>
+            ))}
+          </ProductGrid>
+        </Stagger>
+      </TrackedList>
 
       {copy.action ? (
-        <Button asChild variant="outline" className="mt-7 h-[50px] w-full md:hidden">
+        <Button asChild variant="outline" className="mt-7 h-13 w-full md:hidden">
           <Link href={copy.action.href}>{copy.mobileActionLabel ?? copy.action.label}</Link>
         </Button>
       ) : null}

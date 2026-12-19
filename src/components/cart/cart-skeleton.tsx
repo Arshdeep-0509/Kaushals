@@ -1,3 +1,4 @@
+import { OwnMobileHeader } from '@/components/layout/own-mobile-header';
 import { Skeleton } from '@/components/ui/skeleton';
 
 /** Bag page skeleton for each breakpoint: lines beside a summary card (md+), stacked on mobile. */
@@ -8,6 +9,8 @@ export function CartSkeleton() {
       aria-label="Loading your bag"
       className="md:container-site md:pt-10 lg:pt-12"
     >
+      {/* The page brings its own mobile header: hide the site's from the first paint. */}
+      <OwnMobileHeader />
       <Skeleton className="h-14 w-full md:hidden" />
       <Skeleton className="hidden h-11 w-56 md:block" />
       <Skeleton className="mt-3 mb-8 hidden h-4 w-20 md:block" />

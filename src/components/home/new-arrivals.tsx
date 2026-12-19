@@ -2,6 +2,7 @@ import { ProductCard } from '@/components/common/product-card';
 import { SectionHeading } from '@/components/common/section-heading';
 import { Stagger, StaggerItem } from '@/components/motion/stagger';
 import type { ProductCardData, SectionCopy } from '@/lib/types';
+import { TrackedList } from '@/components/analytics/tracked-list';
 
 type NewArrivalsProps = {
   copy: SectionCopy;
@@ -29,7 +30,12 @@ export function NewArrivals({ copy, products }: NewArrivalsProps) {
         />
       </div>
 
-      <div className="container-site max-lg:px-0!">
+      <TrackedList
+        id="home-new-arrivals"
+        name={copy.title}
+        products={products}
+        className="container-site max-lg:px-0!"
+      >
         <Stagger
           as="ul"
           count={products.length}
@@ -59,7 +65,7 @@ export function NewArrivals({ copy, products }: NewArrivalsProps) {
             </StaggerItem>
           ))}
         </Stagger>
-      </div>
+      </TrackedList>
     </section>
   );
 }

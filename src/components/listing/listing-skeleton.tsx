@@ -1,4 +1,4 @@
-import { SkeletonCard } from '@/components/common/skeleton-card';
+import { SkeletonCard } from '@/components/common/skeletons';
 import { Skeleton } from '@/components/ui/skeleton';
 
 /** Cards per breakpoint: 8 (2 columns), 9 (3 columns), 12 (3–4 columns with the sidebar). */

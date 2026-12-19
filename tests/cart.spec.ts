@@ -45,7 +45,7 @@ test.describe('cart', () => {
     );
     await page.reload();
     await page.waitForLoadState('networkidle');
-    const bag = page.getByRole('link', { name: 'Bag, 3 items' });
+    const bag = page.getByRole('link', { name: 'Bag, 3 pieces' });
     await expect(bag).toBeVisible();
     await bag.click();
     await expect(drawer(page).getByText('₹ 4,485')).toBeVisible();
@@ -68,7 +68,7 @@ test.describe('cart', () => {
     test.skip(info.project.name === 'mobile', 'drawer is md+ only');
     await page.goto('/');
     await page.waitForLoadState('networkidle');
-    await page.getByRole('link', { name: 'Bag, 0 items' }).click();
+    await page.getByRole('link', { name: 'Bag, 0 pieces' }).click();
     await expect(drawer(page).getByText('Your bag is empty')).toBeVisible();
     for (const label of ['Shop Kurti', 'Shop Lehenga', 'Shop Saree']) {
       await expect(drawer(page).getByRole('link', { name: label })).toBeVisible();
@@ -107,9 +107,9 @@ test.describe('cart', () => {
     await expect(page.getByText('Added to bag')).toBeVisible();
     await page.waitForTimeout(800);
     await expect(drawer(page)).toHaveCount(0);
-    await expect(page.getByRole('link', { name: 'Bag, 1 item' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Bag, 1 piece' })).toBeVisible();
 
     await page.reload();
-    await expect(page.getByRole('link', { name: 'Bag, 1 item' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Bag, 1 piece' })).toBeVisible();
   });
 });

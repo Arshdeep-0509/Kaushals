@@ -64,7 +64,7 @@ export function AppliedChips({ groups, fallbackFocus }: AppliedChipsProps) {
             className={cn(
               "relative flex cursor-pointer items-center whitespace-nowrap text-brown transition-colors duration-(--duration-fast) ease-luxe after:absolute after:inset-x-0 after:content-['']",
               'h-8 gap-1.5 bg-gold-soft px-2.5 text-xs after:-inset-y-1.5',
-              'md:h-9 md:gap-2 md:rounded-pill md:border md:border-line md:bg-white md:px-3 md:text-[13px] md:after:-inset-y-1 md:hover:border-brown',
+              'md:h-9 md:gap-2 md:rounded-pill md:border md:border-line md:bg-white md:px-3 md:text-13 md:after:-inset-y-1 md:hover:border-brown',
             )}
           >
             {chipText(chip)}
@@ -79,7 +79,7 @@ export function AppliedChips({ groups, fallbackFocus }: AppliedChipsProps) {
             listing.clearAll();
             fallbackFocus.current?.focus();
           }}
-          className="inline-flex min-h-11 cursor-pointer items-center px-2 text-xs font-medium whitespace-nowrap text-sale hover:text-ink md:text-[13px]"
+          className="inline-flex min-h-11 cursor-pointer items-center px-2 text-xs font-medium whitespace-nowrap text-sale hover:text-ink md:text-13"
         >
           Clear all
         </button>

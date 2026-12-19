@@ -18,7 +18,7 @@ export function SearchFieldButton({ className }: { className?: string }) {
       aria-haspopup="dialog"
       onClick={() => ui.openOverlay('search')}
       className={cn(
-        'flex h-13 w-full cursor-pointer items-center gap-3 border border-line bg-white px-4 text-left text-[15px] text-brown-soft md:h-[54px] md:text-base',
+        'flex h-13 w-full cursor-pointer items-center gap-3 border border-line bg-white px-4 text-left text-15 text-brown-soft md:h-13 md:text-base',
         'lg:h-12 lg:max-w-[480px] lg:flex-row-reverse lg:justify-between lg:border-0 lg:border-b lg:border-brown lg:bg-transparent lg:px-0',
         className,
       )}

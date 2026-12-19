@@ -19,7 +19,18 @@ import { ROUTES, SEARCH_SUGGESTIONS } from '@/lib/constants';
 import { toCardData } from '../mappers';
 import type { DataProvider } from '../provider';
 import { mockCollections, publicCollection, type MockCollection } from './collections';
+import {
+  createMockAddress,
+  deleteMockAddress,
+  getMockCustomer,
+  getMockOrders,
+  mockOrdersFor,
+  setMockDefaultAddress,
+  updateMockAddress,
+  updateMockCustomer,
+} from './customer';
 import { mockHome } from './home';
+import { mockPages } from './pages';
 import { mockProducts, type MockProduct } from './products';
 import { mockSizeCharts } from './size-charts';
 
@@ -123,10 +134,10 @@ const phrases: Phrase[] = (() => {
 const PREDICTIVE = { suggestions: 4, collections: 3, products: 6 } as const;
 
 /**
- * The mock customer's saved wishlist (the one mock account; in memory, so it resets when the
- * server restarts). Shopify keeps it in the customer metafield custom.wishlist.
+ * Saved wishlists by customer id (in memory, so they reset when the server restarts).
+ * Shopify keeps each one in the customer metafield custom.wishlist.
  */
-let accountWishlist: WishlistItem[] = [];
+const accountWishlists = new Map<string, WishlistItem[]>();
 
 export const mockProvider: DataProvider = {
   async getHomeContent() {
@@ -245,6 +256,10 @@ export const mockProvider: DataProvider = {
     return mockSizeCharts[productType] ?? null;
   },
 
+  async getPage(handle) {
+    return mockPages.find((page) => page.handle === handle) ?? null;
+  },
+
   async getProductHandles() {
     return mockProducts.map((p) => p.handle);
   },
@@ -300,14 +315,47 @@ export const mockProvider: DataProvider = {
       .map(({ item }) => item.card);
   },
 
-  async loadWishlist() {
-    return accountWishlist;
+  async getCustomer({ session }) {
+    return getMockCustomer(session);
   },
 
-  async syncWishlist(items) {
+  async updateCustomer({ session }, input) {
+    return updateMockCustomer(session, input);
+  },
+
+  async createAddress({ session }, input, makeDefault) {
+    return createMockAddress(session, input, makeDefault);
+  },
+
+  async updateAddress({ session }, id, input, makeDefault) {
+    return updateMockAddress(session, id, input, makeDefault);
+  },
+
+  async deleteAddress({ session }, id) {
+    return deleteMockAddress(session, id);
+  },
+
+  async setDefaultAddress({ session }, id) {
+    return setMockDefaultAddress(session, id);
+  },
+
+  async getOrders(context, query) {
+    return getMockOrders(context, query);
+  },
+
+  async getOrder(context, id) {
+    return mockOrdersFor(context).find((order) => order.id === id) ?? null;
+  },
+
+  async loadWishlist(customerId) {
+    return accountWishlists.get(customerId) ?? null;
+  },
+
+  async syncWishlist(customerId, items) {
     // Only products that exist, like the metafield of handles would hold.
-    accountWishlist = items.filter((item) => itemsByHandle.has(item.handle));
-    return accountWishlist;
+    const kept = items.filter((item) => itemsByHandle.has(item.handle));
+    accountWishlists.set(customerId, kept);
+    return kept;
   },
 
   async predictiveSearch(query) {

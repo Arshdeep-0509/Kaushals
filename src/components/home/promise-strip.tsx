@@ -34,7 +34,7 @@ export function PromiseStrip({ promises }: { promises: BrandPromise[] }) {
               />
               <div className="flex flex-col gap-0.5">
                 <p className="font-display text-base text-brown lg:text-lg">{promise.title}</p>
-                <p className="text-xs text-brown-soft md:hidden lg:block lg:text-[13px]">
+                <p className="text-xs text-brown-soft md:hidden lg:block lg:text-13">
                   {promise.text}
                 </p>
               </div>

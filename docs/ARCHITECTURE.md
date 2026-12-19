@@ -8,6 +8,8 @@ Design reference: `docs/blueprints/` (local only, git-ignored).
 
 ```
 src/
+  proxy.ts                  Guards /account and sets X-Robots-Tag on filtered listings (Next 16's
+                            name for middleware.ts). See "Sign-in" below.
   app/                      Routes (App Router). Pages stay thin: fetch via lib/data, render components.
     layout.tsx              Root layout: fonts, globals.css, <Providers> (no chrome). Title template
                             "%s · Kaushal's". Chrome comes from the two route groups below.
@@ -17,11 +19,15 @@ src/
                             not-found.tsx for notFound() in site pages. Holds every route below
                             (page.tsx = Home, shop, products, cart, search, account, pages,
                             styleguide). The group adds nothing to URLs.
+    (print)/                account/orders/[id]/invoice: a printable page with no site chrome.
     (checkout)/             Checkout PREVIEW (USE_MOCK_DATA only, else 404): own minimal layout
                             (wordmark + bag link, no footer/tab bar). checkout/ (form + summary),
                             checkout/thank-you/ (mock order). In production these are Shopify's
                             checkout and order status page; see docs/SHOPIFY_CHECKOUT_BRANDING.md.
     sitemap.ts, robots.ts   sitemap.xml (data layer + content pages) and robots.txt.
+    og-default.png/         Route handler: the 1200×630 brand share card (next/og), the Open Graph /
+                            Twitter fallback. Every route's metadata comes from buildMetadata()
+                            (lib/seo.ts); metadata.test.ts checks each route.
     icon.tsx                Placeholder "K" favicon generated from the design tokens.
     globals.css             Design tokens (@theme), shadcn semantic vars, base layer, type/layout utilities.
     fonts.ts                next/font: Playfair Display (--font-playfair), Jost (--font-jost).
@@ -32,16 +38,22 @@ src/
                             products) here and in shop/. Per-collection behaviour lives in data:
                             `Collection.kind` and `Collection.listing` (default sort, lead and
                             hidden filter groups, eyebrow, card badge).
-    shop/listing-metadata.ts  Shared generateMetadata: canonical without params, noindex at 2+ groups.
+    shop/listing-metadata.ts  Shared generateMetadata (route only, so it is in the prerendered <head>):
+                            canonical without params. 2+ filter groups: X-Robots-Tag noindex
+                            from src/proxy.ts (lib/listing/robots.ts).
     products/[handle]/      Product detail.
     search/                 Search results (?q=): the listing layout over searchProducts; empty q
                             shows trending + categories, no matches the no-results state. noindex.
     cart/                   Bag page (reads the cart cookie in <Suspense>, seeds CartProvider) +
                             loading.tsx. The drawer lives in components/layout.
-    account/                Account home, login/, orders/[id]/.
-    pages/contact/          Contact form page.
+    account/                login/ (public), and (protected)/. Its (sections)/ group has
+                            layout.tsx (greeting + sidebar on lg, tabs on md, nothing on mobile)
+                            around the overview, orders/, addresses/ and profile/. orders/[id]/
+                            sits beside it with its own frame (OrderFrame). All have loading.tsx
+                            and error.tsx (retry).
+    pages/contact/          Contact options, form and studio (static shell; the form streams in).
     pages/[handle]/         Content pages listed in INFO_PAGES (about, craft, careers, shipping, returns,
-                            size-guide, faq, privacy, terms).
+                            size-guide, faq, privacy, terms), all prerendered. See "Content pages".
     api/revalidate/         Shopify webhook → revalidateTag (stub, returns 200).
     actions/                Server actions ('use server') for client components: search.ts
                             (predictiveSearchAction for the overlay), newsletter.ts (signup stub),
@@ -55,9 +67,18 @@ src/
   components/
     ui/                     shadcn primitives, restyled to the brand. Keep shadcn file names.
     providers.tsx           Client providers mounted once: LazyMotion (async features), UIProvider,
-                            CartProvider, WishlistProvider, LazyToaster (Sonner mounts on the first notify()).
+                            CartProvider, WishlistProvider, ConsentProvider (+ AnalyticsBridge,
+                            VendorScripts, the ?debug=analytics overlay), RouteProgress,
+                            ConnectionWatcher, LazyToaster (Sonner mounts on the first notify()).
     common/                 Shared building blocks: ImagePlaceholder, SectionHeading, Ornament, Container,
-                            PriceTag, ColorDots, ProductCard, Wordmark.
+                            PriceTag, ColorDots, ProductCard, Wordmark, Breadcrumbs (+ BreadcrumbList
+                            JSON-LD when given siteUrl), EmptyState, ErrorState, skeletons.
+    analytics/              tracked-list (view_item_list once visible; the list context for
+                            select_item), analytics-bridge (page_view, consent changes),
+                            analytics-debug (?debug=analytics, dev and mock stores only),
+                            vendor-scripts (GA4 / Meta Pixel slots, after consent). The layer
+                            itself is lib/analytics.ts: track() pushes GA4-shaped events to
+                            window.dataLayer only with analytics consent.
     layout/                 Site chrome: AnnouncementBar, Header, MegaMenu, MobileMenu, TabletMenu,
                             SearchOverlay, CartDrawer, Footer, MobileFooter, MobileTabBar, SiteShell.
                             ui-provider.tsx holds overlay state (menu | search | cart | mega) and
@@ -94,8 +115,8 @@ src/
                             filter-group-view (one group's controls, by type; shared by every layout)
                             + filter-options / price-filter (renderers, `density` sidebar | touch),
                             filter-sidebar (lg+, instant), sort-select, applied-chips,
-                            listing-results (grid, load more), breadcrumbs (+ BreadcrumbList
-                            JSON-LD), listing-skeleton.
+                            listing-results (grid, load more), listing-skeleton. Breadcrumbs
+                            come from common/.
                             Below lg: listing-toolbar (tablet sticky bar / mobile sub-chips),
                             sub-category-chips, filter-drawer (tablet), filter-sheet (mobile,
                             two panes), sort-sheet, mobile-listing-bar (fixed Sort | Filter),
@@ -126,7 +147,27 @@ src/
                             aria-pressed, pop on save, "Saved to wishlist · View" / "Removed ·
                             Undo" toasts), wishlist-badge (header / bag top bar count),
                             use-move-to-wishlist (bag page and drawer).
-    account/                Account and order views. Later prompt.
+                            /wishlist: wishlist-page (client body: toolbar, guest notice, animated
+                            grid, bulk move, empty state, recommendations; ?items=h1,h2 is a
+                            read-only shared list), wishlist-card (Move to bag asks for a size in a
+                            popover on md+ / sheet on mobile; Notify me when sold out),
+                            wishlist-view.ts (pure: saved colour, price drop, back in stock, sort),
+                            wishlist-skeleton. Layout animations load motion's domMax here only.
+    auth/                   login-form (email step, code step, resend), code-input (six boxes:
+                            paste and one-time-code autofill), use-sign-out.
+    pages/                  content-page (picks the template: default, faq, about, size-guide;
+                            HelpLayout), blocks (one component per content block), page-parts
+                            (PageHero, QuestionCallout, "On this page"), help-nav (sidebar / pills),
+                            faq-list (live search), size-tables, rich-text (classes for page HTML),
+                            contact-options (cards, StudioCard), contact-form.
+    account/                account-nav (sidebar / tabs, SignOutLink), overview (mobile tiles and
+                            md+ summary cards), orders-list (md+ table, mobile cards with filter
+                            pills, load more), order-card, status-pill, wishlist-summary,
+                            order-detail (OrderFrame, items, summary, actions), order-tracker,
+                            buy-again, invoice + print-button, address-book (optimistic delete and
+                            default), address-form (AddressSheet), profile-form, account-error,
+                            account-parts (AccountPageTitle, AddressLines, NoOrders),
+                            account-skeletons.
   hooks/
     use-media-query.ts      SSR-safe matchMedia; useIsMobile / useIsTablet / useIsDesktop.
     use-scroll-direction.ts { direction, y }, rAF-throttled. For hide-on-scroll headers.
@@ -156,10 +197,17 @@ src/
                             first, mergeWishlists for sign-in) + wishlist-provider.tsx (client
                             context on localStorage "kaushals:wishlist" via useSyncExternalStore:
                             empty server snapshot, so hearts render unfilled until mounted; the
-                            storage event syncs tabs; moveToBag; mergeWithAccount for sign-in).
+                            storage event syncs tabs; moveToBag) + account-sync.ts (signed in).
                             Account sync: loadWishlist / syncWishlist in lib/data (mock: in
                             memory; Shopify: customer metafield custom.wishlist) via
-                            app/actions/wishlist.ts, which also has getWishlistCards(handles).
+                            app/actions/wishlist.ts, which also has getWishlistCards,
+                            getWishlistProducts (card + variants) and getWishlistRecommendations.
+    account/                types.ts (Customer, Address, Order… like Shopify's Customer Account API),
+                            format.ts (dates in India time, order summary, filter rules).
+    auth/                   session.ts (signed JWT cookie; also used by proxy.ts), server.ts
+                            (getSession, startSession, endSession), session-provider.tsx
+                            (useSession), codes.ts (mock codes: limits, expiry), customer.ts (mock
+                            customer), next-path.ts (safeNextPath, loginHref). See "Sign-in".
     types.ts                Domain types mirroring the Shopify product CSV.
     schemas.ts              Zod schemas for server actions (server-only).
     validation.ts           Client-side form rules (no zod in the browser); keep in sync with schemas.
@@ -172,7 +220,10 @@ src/
                             cost, discount rules, clamp, free-shipping remainder; client-safe),
                             server.ts (server-only cookie repository: read, price, write).
     last-listing.ts         sessionStorage key for the last listing URL (product back button).
-    sanitize-html.ts        Allow-list sanitiser for product descriptions (p, ul, ol, li, strong, em, br).
+    sanitize-html.ts        Allow-list sanitisers: sanitizeHtml (product descriptions: text and lists),
+                            sanitizePageHtml (pages: also h2, h3 and safe links), htmlToText.
+    pages/                  types.ts (Page and its Block union), content.ts (prepareBody: safe HTML,
+                            heading ids and table of contents; matchesFaq).
     product-json-ld.ts      schema.org Product with one Offer per variant.
     design-tokens.ts        JS mirror of the CSS tokens, plus product swatch colours.
   styles/                   Reserved. Global CSS stays in app/globals.css.
@@ -254,6 +305,73 @@ components from their own file** (`@/components/common/product-card`). A barrel 
   `checkoutUrl` comes from the API. Mock codes: WELCOME10 (10% off), FESTIVE500 (₹500 off
   over ₹4,999). `FREE_SHIPPING_THRESHOLD` (constants) drives `remainingForFreeShipping`.
 
+## Sign-in (mock)
+
+- **Flow:** `/account/login` asks for an email, then a 6-digit code (`app/actions/auth.ts`:
+  requestCode, verifyCode, signOut). At most 3 codes per email in 10 minutes; a code lasts 10
+  minutes and locks after 5 wrong tries. `pnpm dev` logs the code and shows it in a toast.
+  While USE_MOCK_DATA=true, `000000` is accepted for any email that has requested a code, so
+  never put real customer data behind mock mode.
+- **Session:** the httpOnly cookie `kaushals_session` is a JWT signed with `SESSION_SECRET`
+  (required when USE_MOCK_DATA=false) holding `{ customerId, email, firstName }` for 30 days.
+- **On the server:** `getSession()` from `lib/auth/server`, inside `<Suspense>` or a server
+  action. `src/proxy.ts` only redirects page loads (signed out: to
+  `/account/login?next=<path>`), so **server actions must check getSession() themselves**.
+  Pass any `next` value through `safeNextPath`: it refuses addresses on other sites.
+- **In the browser:** `useSession()`. The root layout must not read cookies, so the readable
+  `kaushals_signed_in=1` cookie (worth nothing by itself) tells SessionProvider to fetch it.
+- **Sign out** with `useSignOut()`. It loads the home page in full, because the router keeps
+  visited pages in memory and account pages must not be one "Back" away.
+- **Follows the session:** `cart.buyerIdentity.email` (prefills checkout) and the wishlist.
+  Signed in, the account's list is the real one; the browser also stores what the account last
+  held (`kaushals:wishlist-synced`), so unsent changes are replayed, not lost or overwritten
+  (`lib/wishlist/account-sync.ts`). Signing out clears the device's copy.
+- **Shopify:** the Customer Account API (OAuth with PKCE) replaces the two actions and
+  codes.ts; the mapping is in `app/actions/auth.ts`. The UI, cookie and proxy stay.
+
+## Account data
+
+- `getCustomer()`, `getOrders({ after, first, filter })` and `getOrder(id)` in `@/lib/data` read
+  the session themselves and return null when signed out. They are never cached, so call them
+  behind loading.tsx / `<Suspense>` or in a server action. `getOrder` is also null for somebody
+  else's order.
+- Account pages render nothing without a session instead of redirecting: signing out renders
+  them once more while the browser is already leaving. `src/proxy.ts` does the redirecting.
+- **Mock accounts** (`lib/data/mock/customer.ts`): any email gets two addresses and six orders,
+  one per status, dated back from today. `new…@` has none of either; `many…@` has 24 orders.
+  The checkout preview's last order is added for the customer who placed it (signed in, or by
+  email).
+- **Changes** go through `app/actions/account.ts` (zod-validated): createAddress, updateAddress,
+  deleteAddress, setDefaultAddress, updateProfile. Each calls `refresh()`, so open account pages
+  show the new data. The first address is always the default, and deleting the default promotes
+  the next. A new first name is signed into the session again. Mock changes live in memory until
+  the server restarts. Shopify mutations are listed in `lib/data/provider.ts`.
+- "Sign out of all devices" can only end this browser's session while sessions are mock cookies;
+  Shopify's logout ends them all.
+- The invoice's seller name, address and GSTIN are placeholders. For the legal GST invoice use a
+  Shopify app; this page is a courtesy copy.
+- Filters run on the server, so pages of 10 stay right; "Returns" means Returned, and
+  cancelled orders show only under "All".
+
+## Content pages
+
+- `getPage(handle)` returns a `Page` with a `body` of typed blocks. Mock pages live in
+  `lib/data/mock/pages.ts`; every sentence in [brackets] is for the client to replace.
+- To add a page: add it to the mock (later: Shopify), add its handle to `INFO_PAGES`, and to
+  `HELP_NAV` if it belongs in the sidebar. To add a block: extend `Block` and `PageBlock`.
+- Page HTML is always sanitised by `prepareBody` before rendering. It gives each h2 an id and
+  builds "On this page" from them (sidebar from xl, a disclosure below). Anchored headings use
+  `anchorOffset`, so they land below the sticky header.
+- **Shopify:** policies are `page.body` (one richtext block). FAQ groups, image + text, stats,
+  quotes and size tables come from metaobjects in a `custom.blocks` page metafield.
+- **Contact details** live once, in `CONTACT` (`constants.ts`). Every WhatsApp, phone and email
+  link and the store's JSON-LD derive from it in `lib/contact.ts`; [bracketed] values are
+  placeholders and are left out of the JSON-LD. The map needs `NEXT_PUBLIC_MAPS_EMBED_URL`.
+- **Contact form** (`/pages/contact`, `app/actions/contact.ts`): prefilled from `?order=`,
+  `?topic=` (order, returns, sizing, bridal, other) and the signed-in customer. Mock: nothing is
+  delivered. With USE_MOCK_DATA=false the action refuses until a real delivery is written, so no
+  message is lost behind a thank-you. Spam: a honeypot field and a 3-second minimum.
+
 ## Site chrome rules
 
 - `SiteShell` (in the root layout) owns `<main id="main">`. Pages render a `<div>`, never `<main>`.
@@ -274,7 +392,12 @@ components from their own file** (`@/components/common/product-card`). A barrel 
 - Body has bottom padding below md for the fixed tab bar (64px + 1px border + safe area).
 - Overlays (menus, search, cart drawer) are code-split in `routed.tsx` and mount on first open;
   never import them statically from a page or barrel.
-- Toasts: call `notify()` from `@/components/ui/notify`, not `toast` from 'sonner'.
+- Toasts: the presets in `@/lib/toast` (or `notify()` from `@/components/ui/notify`), never
+  `toast` from 'sonner'.
+- Mobile bars: fixed bottom bars render `<BottomBar>` and mobile page headers `<MobileTopBar>`
+  (`components/layout`); empty states render `<EmptyState>`. See docs/CONSISTENCY.md.
+- Analytics: call `track()` from `@/lib/analytics` with a GA4 event name; it is a no-op
+  without analytics consent. Product lists are wrapped in `<TrackedList>`.
 
 ## Performance rules
 

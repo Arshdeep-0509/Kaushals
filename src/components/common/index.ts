@@ -15,5 +15,12 @@ export { ProductCard, type QuickAddHandler } from './product-card';
 export { ProductGrid } from './product-grid';
 export { ProductRail } from './product-rail';
 export { SectionHeading } from './section-heading';
-export { SkeletonCard } from './skeleton-card';
+export {
+  SkeletonCard,
+  SkeletonGallery,
+  SkeletonHero,
+  SkeletonPanel,
+  SkeletonTable,
+  SkeletonText,
+} from './skeletons';
 export { Wordmark } from './wordmark';

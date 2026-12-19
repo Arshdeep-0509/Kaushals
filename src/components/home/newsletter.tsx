@@ -13,7 +13,7 @@ export function Newsletter({ copy }: { copy: SectionCopy }) {
           <ItalicTitle title={copy.title} italic={copy.titleItalic} />
         </h2>
         {copy.body ? (
-          <p className="text-[15px] leading-[1.6] text-brown md:text-base">{copy.body}</p>
+          <p className="text-15 leading-[1.6] text-brown md:text-base">{copy.body}</p>
         ) : null}
         <NewsletterSignup />
       </div>

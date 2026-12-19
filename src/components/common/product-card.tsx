@@ -4,7 +4,6 @@ import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
-import { notify } from '@/components/ui/notify';
 import { WishlistButton } from '@/components/wishlist/wishlist-button';
 import { useCart } from '@/components/cart/cart-provider';
 import { useUI } from '@/components/layout/ui-provider';
@@ -18,6 +17,10 @@ import { ColorDots } from './color-dots';
 import { ImagePlaceholder } from './image-placeholder';
 import { PriceTag } from './price-tag';
 import { ProductBadge } from './product-badge';
+import { toast } from '@/lib/toast';
+import { SharedImage } from '@/components/motion/shared-image';
+import { useItemList } from '@/components/analytics/tracked-list';
+import { itemFromCard, track } from '@/lib/analytics';
 
 export type QuickAddHandler = (product: ProductCardData, size: string) => void;
 
@@ -47,12 +50,12 @@ type ProductCardProps = {
 const DEFAULT_SIZES = '(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw';
 
 const VARIANT_CLASSES = {
-  default: { card: 'gap-3.5', info: 'gap-1.5', name: 'text-[19px]' },
+  default: { card: 'gap-3.5', info: 'gap-1.5', name: 'text-19' },
   compact: { card: 'gap-2.5', info: 'gap-1', name: 'text-base' },
   responsive: {
     card: 'gap-2.5 lg:gap-3.5',
     info: 'gap-1 lg:gap-1.5',
-    name: 'text-base lg:text-[19px]',
+    name: 'text-base lg:text-19',
   },
 } as const;
 
@@ -86,6 +89,27 @@ export function ProductCard({
   const [primary, secondary] = product.images;
   const allSoldOut = product.sizes.length > 0 && product.sizes.every((s) => !s.available);
 
+  // Names this card's image for the morph into the product gallery while it opens; cleared
+  // afterwards so another card showing the same product can take part next time.
+  const [opening, setOpening] = React.useState(false);
+  React.useEffect(() => {
+    if (!opening) return;
+    const timer = window.setTimeout(() => setOpening(false), 1500);
+    return () => window.clearTimeout(timer);
+  }, [opening]);
+  const list = useItemList();
+  const openWithMorph = () => {
+    setOpening(true);
+    if (list) {
+      const index = list.products.findIndex((p) => p.handle === product.handle);
+      const info = { item_list_id: list.item_list_id, item_list_name: list.item_list_name };
+      track('select_item', {
+        ...info,
+        items: [itemFromCard(product, index >= 0 ? index : undefined, info)],
+      });
+    }
+  };
+
   const handleQuickAdd = async (size: string) => {
     if (onQuickAdd) {
       onQuickAdd(product, size);
@@ -107,14 +131,10 @@ export function ProductCard({
       quantityAvailable: 10,
     });
     if (!result?.ok) return; // the cart already explained what went wrong
-    notify('Added to bag', {
-      description: `${[product.title, colour, size].filter(Boolean).join(' · ')}`,
-      action: {
-        label: 'View bag',
-        // md+: open the drawer. Mobile: the full bag page.
-        onClick: () => (isMobile ? router.push(ROUTES.cart) : ui.openOverlay('cart')),
-      },
-    });
+    // md+: open the drawer. Mobile: the full bag page.
+    toast.addedToBag(product, { colour, size }, () =>
+      isMobile ? router.push(ROUTES.cart) : ui.openOverlay('cart'),
+    );
   };
 
   return (
@@ -122,16 +142,23 @@ export function ProductCard({
       aria-labelledby={nameId}
       className={cn('group/card relative flex flex-col', sizing.card, className)}
     >
-      <Link href={link} aria-labelledby={nameId} className="absolute inset-0 z-[1]" />
+      <Link
+        href={link}
+        aria-labelledby={nameId}
+        onClick={openWithMorph}
+        className="absolute inset-0 z-[1]"
+      />
 
       <div className="relative overflow-hidden">
-        <ImagePlaceholder
-          ratio="3/4"
-          image={primary ?? { url: null, alt: product.title, width: 3, height: 4 }}
-          sizes={sizes}
-          priority={priority}
-          className={imageZoom}
-        />
+        <SharedImage handle={product.handle} active={opening}>
+          <ImagePlaceholder
+            ratio="3/4"
+            image={primary ?? { url: null, alt: product.title, width: 3, height: 4 }}
+            sizes={sizes}
+            priority={priority}
+            className={imageZoom}
+          />
+        </SharedImage>
 
         {canHover && imageSlider && product.images.length > 1 ? (
           <CardImageSlider
@@ -182,7 +209,7 @@ export function ProductCard({
               'group-hover/card:visible group-hover/card:translate-y-0 group-hover/card:opacity-100 group-hover/card:transition-[translate,opacity]',
             )}
           >
-            <p className="text-center text-[11px] font-medium tracking-[0.18em] text-brown uppercase">
+            <p className="text-center text-11 font-medium tracking-[0.18em] text-brown uppercase">
               {allSoldOut ? 'Sold out' : 'Quick add · select size'}
             </p>
             <div className="grid grid-cols-6 gap-1">
@@ -198,7 +225,7 @@ export function ProductCard({
                     'h-9 min-w-0 cursor-pointer border border-line bg-white px-0.5 text-xs text-brown',
                     'transition-colors duration-(--duration-fast) hover:border-brown hover:bg-brown hover:text-ivory',
                     'disabled:cursor-not-allowed disabled:border-gold-soft disabled:text-brown-soft/70 disabled:line-through disabled:hover:bg-white disabled:hover:text-brown-soft/70',
-                    product.sizes.length > 6 && 'text-[11px]',
+                    product.sizes.length > 6 && 'text-11',
                   )}
                 >
                   {size}
@@ -210,7 +237,7 @@ export function ProductCard({
       </div>
 
       <div className={cn('flex min-w-0 flex-col', sizing.info)}>
-        <p className="text-[11px] leading-none tracking-[0.2em] text-brown-soft uppercase">
+        <p className="text-11 leading-none tracking-[0.2em] text-brown-soft uppercase">
           {product.productType}
         </p>
         <h3

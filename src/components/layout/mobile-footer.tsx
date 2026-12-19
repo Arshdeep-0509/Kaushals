@@ -8,16 +8,17 @@ import {
   PAYMENT_METHODS,
   ROUTES,
   SOCIAL_LINKS,
-  WHATSAPP_URL,
   type SocialNetwork,
 } from '@/lib/constants';
+import { CONTACT_LINKS } from '@/lib/contact';
 
 import { NewsletterForm } from './newsletter-form';
 import { SocialIcon } from './social-icon';
+import { CookiePreferencesButton } from './consent';
 
 const MOBILE_SOCIALS: { network: SocialNetwork; label: string; href: string }[] = [
   ...SOCIAL_LINKS.filter((s) => s.network !== 'youtube'),
-  { network: 'whatsapp', label: 'WhatsApp us', href: WHATSAPP_URL },
+  { network: 'whatsapp', label: 'WhatsApp us', href: CONTACT_LINKS.whatsapp },
 ];
 
 /** < md footer: centred brand, newsletter, accordion link groups. */
@@ -40,7 +41,7 @@ export function MobileFooter() {
       <div className="border-t border-gold/50">
         {FOOTER_LINKS.map((column, index) => (
           <details key={column.title} open={index === 0} className="group border-b border-gold/50">
-            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-[13px] font-medium tracking-[0.2em] text-ivory uppercase [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-13 font-medium tracking-[0.2em] text-ivory uppercase [&::-webkit-details-marker]:hidden">
               {column.title}
               <svg
                 viewBox="0 0 24 24"
@@ -63,7 +64,7 @@ export function MobileFooter() {
                 <Link
                   key={link.href + link.label}
                   href={link.href}
-                  className="flex min-h-11 items-center text-[15px] text-ivory/90 hover:text-gold"
+                  className="flex min-h-11 items-center text-15 text-ivory/90 hover:text-gold"
                 >
                   {link.label}
                 </Link>
@@ -95,14 +96,14 @@ export function MobileFooter() {
         {PAYMENT_METHODS.map((method) => (
           <li
             key={method}
-            className="border border-ivory/50 px-2 py-1 text-[10.5px] tracking-[0.1em] text-ivory"
+            className="border border-ivory/50 px-2 py-1 text-11 tracking-[0.1em] text-ivory"
           >
             {method}
           </li>
         ))}
       </ul>
 
-      <div className="flex flex-col items-center gap-1 text-[13px] text-ivory/85">
+      <div className="flex flex-col items-center gap-1 text-13 text-ivory/85">
         <p className="flex items-center gap-2">
           <Link
             href={ROUTES.page('privacy')}
@@ -117,6 +118,8 @@ export function MobileFooter() {
           >
             Terms
           </Link>
+          <span aria-hidden>·</span>
+          <CookiePreferencesButton className="inline-flex min-h-11 items-center text-ivory/85 hover:text-gold" />
         </p>
         <p>© 2026 Kaushal’s. All rights reserved.</p>
       </div>

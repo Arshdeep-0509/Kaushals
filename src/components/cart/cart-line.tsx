@@ -121,13 +121,13 @@ export function CartLineItem({
       </Link>
 
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 md:gap-2">
-        <p className="hidden text-[11px] tracking-[0.2em] text-brown-soft uppercase md:block">
+        <p className="hidden text-11 tracking-[0.2em] text-brown-soft uppercase md:block">
           {item.productType}
         </p>
         <div className="flex items-start justify-between gap-2">
           <Link
             href={href}
-            className="font-display text-base leading-snug text-brown hover:text-ink md:text-[19px] lg:text-[22px]"
+            className="font-display text-base leading-snug text-brown hover:text-ink md:text-19 lg:text-22"
           >
             {item.title}
           </Link>
@@ -142,7 +142,7 @@ export function CartLineItem({
           </button>
         </div>
 
-        <p className="text-[13px] text-brown-soft md:text-sm">
+        <p className="text-13 text-brown-soft md:text-sm">
           Colour: {item.colour}
           <span className="hidden md:inline">
             {' · '}
@@ -156,7 +156,7 @@ export function CartLineItem({
         </p>
 
         {!item.available ? (
-          <p role="alert" className="text-[13px] font-medium text-sale">
+          <p role="alert" className="text-13 font-medium text-sale">
             Sold out — remove to continue
           </p>
         ) : null}
@@ -167,7 +167,7 @@ export function CartLineItem({
             line={line}
             disabled={busy || !item.available}
             onChange={onSize}
-            className="relative h-[34px] bg-sand px-2.5 text-[13px] text-brown after:absolute after:inset-x-0 after:-inset-y-[5px] after:content-['']"
+            className="relative h-[34px] bg-sand px-2.5 text-13 text-brown after:absolute after:inset-x-0 after:-inset-y-[5px] after:content-['']"
           />
           <Stepper
             line={line}
@@ -177,7 +177,7 @@ export function CartLineItem({
             buttonClassName="relative h-8 w-[34px] after:absolute after:inset-x-0 after:-inset-y-[6px] after:content-['']"
           />
         </div>
-        <p className="mt-auto flex flex-wrap items-baseline gap-1.5 text-[15px] md:hidden">
+        <p className="mt-auto flex flex-wrap items-baseline gap-1.5 text-15 md:hidden">
           <span className="font-medium">{formatINR(lineTotal)}</span>
           {compareTotal ? (
             <>
@@ -193,7 +193,7 @@ export function CartLineItem({
             line={line}
             busy={busy}
             onQuantity={onQuantity}
-            className="text-[15px]"
+            className="text-15"
             buttonClassName="size-11"
           />
           <button type="button" onClick={onRemove} disabled={busy} className={textButton}>
@@ -207,7 +207,7 @@ export function CartLineItem({
           type="button"
           onClick={onWishlist}
           disabled={busy}
-          className={cn(textButton, 'self-start text-[12px] tracking-[0.12em] md:hidden')}
+          className={cn(textButton, 'self-start text-12 tracking-[0.12em] md:hidden')}
         >
           Move to wishlist
         </button>
@@ -217,8 +217,8 @@ export function CartLineItem({
         <span className="font-medium">{formatINR(lineTotal)}</span>
         {compareTotal ? (
           <>
-            <s className="text-[13px] text-brown-soft">{formatINR(compareTotal)}</s>
-            <span className="text-[13px] text-sale">({off}% OFF)</span>
+            <s className="text-13 text-brown-soft">{formatINR(compareTotal)}</s>
+            <span className="text-13 text-sale">({off}% OFF)</span>
           </>
         ) : null}
       </div>

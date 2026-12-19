@@ -131,3 +131,22 @@ export function mergeWishlists(
 ): WishlistItem[] {
   return normalise([...local, ...remote]);
 }
+
+/**
+ * Replays what changed between `before` and `after` on top of another list: pieces saved
+ * here are added to it, pieces removed here are taken out of it. Used when the account's
+ * list arrives after the shopper has already changed the local copy.
+ */
+export function replayChanges(
+  before: readonly WishlistItem[],
+  after: readonly WishlistItem[],
+  onto: readonly WishlistItem[],
+): WishlistItem[] {
+  const added = after.filter(
+    (item) => !before.some((b) => b.handle === item.handle && b.addedAt === item.addedAt),
+  );
+  const removed = new Set(
+    before.filter((item) => !hasItem(after, item.handle)).map((item) => item.handle),
+  );
+  return normalise([...added, ...onto.filter((item) => !removed.has(item.handle))]);
+}

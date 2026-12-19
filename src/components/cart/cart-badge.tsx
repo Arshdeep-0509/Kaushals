@@ -21,7 +21,7 @@ export function CartBadge({ className }: { className?: string }) {
       key={changeId}
       aria-hidden
       className={cn(
-        'absolute grid h-4 min-w-4 place-items-center rounded-full bg-gold px-1 text-[10px] leading-none font-medium tracking-normal text-ink',
+        'absolute grid h-4 min-w-4 place-items-center rounded-full bg-gold px-1 text-10 leading-none font-medium tracking-normal text-ink',
         changeId > 0 && 'motion-safe:animate-badge-pop',
         className,
       )}

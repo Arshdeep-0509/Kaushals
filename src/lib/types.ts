@@ -141,7 +141,14 @@ export type WishlistProduct = {
   /** For the size picker, the saved colour's photo and price, and sold-out checks. */
   variants: Pick<
     Variant,
-    'id' | 'size' | 'colour' | 'available' | 'quantityAvailable' | 'price' | 'compareAtPrice' | 'image'
+    | 'id'
+    | 'size'
+    | 'colour'
+    | 'available'
+    | 'quantityAvailable'
+    | 'price'
+    | 'compareAtPrice'
+    | 'image'
   >[];
 };
 

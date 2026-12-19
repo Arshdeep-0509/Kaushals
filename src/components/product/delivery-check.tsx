@@ -54,7 +54,7 @@ export function DeliveryCheck() {
         />
         <button
           type="submit"
-          className="h-[46px] min-w-11 cursor-pointer px-4 text-[13px] font-medium tracking-[0.16em] text-brown uppercase hover:text-ink"
+          className="h-[46px] min-w-11 cursor-pointer px-4 text-13 font-medium tracking-[0.16em] text-brown uppercase hover:text-ink"
         >
           Check
         </button>
@@ -62,11 +62,11 @@ export function DeliveryCheck() {
       <p
         id={messageId}
         aria-live="polite"
-        className={message?.ok ? 'text-[13px] text-success' : 'text-[13px] text-sale empty:hidden'}
+        className={message?.ok ? 'text-13 text-success' : 'text-13 text-sale empty:hidden'}
       >
         {message?.text ?? ''}
       </p>
-      <ul className="flex flex-col gap-1.5 pt-1 text-[13px] text-brown-soft md:hidden">
+      <ul className="flex flex-col gap-1.5 pt-1 text-13 text-brown-soft md:hidden">
         <li>Free delivery above ₹[AMOUNT]</li>
         <li>Easy [X]-day returns &amp; exchanges</li>
         <li>Cash on delivery available</li>

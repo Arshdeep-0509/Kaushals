@@ -4,7 +4,7 @@ import * as React from 'react';
 import { ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react';
 
 import { ImagePlaceholder } from '@/components/common/image-placeholder';
-import { SkeletonCard } from '@/components/common/skeleton-card';
+import { SkeletonCard } from '@/components/common/skeletons';
 import { Crossfade } from '@/components/motion/crossfade';
 import { ImageReveal } from '@/components/motion/image-reveal';
 import { DURATION } from '@/components/motion/presets';

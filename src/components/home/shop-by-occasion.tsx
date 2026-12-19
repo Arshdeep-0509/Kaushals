@@ -59,7 +59,7 @@ export function ShopByOccasion({ copy, occasions }: ShopByOccasionProps) {
                   />
                 )}
                 <span className="absolute inset-x-0 bottom-3.5 flex justify-center md:bottom-4 lg:bottom-7">
-                  <span className="bg-ivory px-4 py-2 font-display text-[17px] text-brown lg:px-[26px] lg:py-2.5 lg:text-[22px]">
+                  <span className="bg-ivory px-4 py-2 font-display text-17 text-brown lg:px-[26px] lg:py-2.5 lg:text-22">
                     {occasion.label}
                   </span>
                 </span>

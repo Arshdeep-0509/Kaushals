@@ -3,6 +3,7 @@ import 'server-only';
 import { cookies } from 'next/headers';
 import * as z from 'zod/mini';
 
+import { getSession } from '@/lib/auth/server';
 import { getVariants } from '@/lib/data';
 import { ROUTES } from '@/lib/constants';
 
@@ -102,6 +103,11 @@ export async function priceCart(stored: StoredCart): Promise<{ cart: Cart; store
     });
   }
 
+  // Signed in: the cart carries the customer's email, so checkout can prefill it. Read from
+  // the session each time, so it is right the moment someone signs in or out.
+  // Shopify: cartBuyerIdentityUpdate(buyerIdentity: { customerAccessToken }) at sign-in.
+  const session = await getSession();
+
   const codes = stored.codes.map(normaliseCode);
   const cart = withTotals(
     {
@@ -117,6 +123,7 @@ export async function priceCart(stored: StoredCart): Promise<{ cart: Cart; store
       },
       discountCodes: [],
       note: stored.note,
+      ...(session && { buyerIdentity: { email: session.email } }),
     },
     codes,
   );

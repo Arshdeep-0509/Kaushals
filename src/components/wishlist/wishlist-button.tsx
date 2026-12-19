@@ -4,11 +4,12 @@ import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { Heart } from 'lucide-react';
 
-import { notify } from '@/components/ui/notify';
 import { ROUTES } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 import type { WishlistOptions } from '@/lib/wishlist/store';
 import { useWishlist } from '@/lib/wishlist/wishlist-provider';
+import { blockedOffline } from '@/lib/online';
+import { toast as toasts } from '@/lib/toast';
 
 type WishlistButtonProps = {
   handle: string;
@@ -55,20 +56,17 @@ export function WishlistButton({
     // Cards: the heart sits over the card's stretched link.
     event.preventDefault();
     event.stopPropagation();
+    if (blockedOffline('wishlist')) return;
     if (saved) {
       const removed = wishlist.remove(handle);
       if (toast && removed) {
-        notify('Removed from wishlist', {
-          action: { label: 'Undo', onClick: () => wishlist.restore(removed) },
-        });
+        toasts.removedWithUndo('Removed from wishlist', () => wishlist.restore(removed));
       }
     } else {
       wishlist.add(handle, options);
       setPop((n) => n + 1);
       if (toast) {
-        notify('Saved to wishlist', {
-          action: { label: 'View', onClick: () => router.push(ROUTES.wishlist) },
-        });
+        toasts.savedToWishlist(() => router.push(ROUTES.wishlist));
       }
     }
   };

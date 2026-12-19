@@ -7,7 +7,6 @@ import { Check, ShoppingBag, X } from 'lucide-react';
 import { useCart } from '@/components/cart/cart-provider';
 import { useUI } from '@/components/layout/ui-provider';
 import { Button } from '@/components/ui/button';
-import { notify } from '@/components/ui/notify';
 import { Sheet, SheetClose, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { WishlistButton } from '@/components/wishlist/wishlist-button';
 import { useIsMobile } from '@/hooks/use-media-query';
@@ -21,6 +20,8 @@ import { ProductAccordions, ProductFacts } from './product-details';
 import { ColourPicker, SizePicker, type SizeOption } from './option-pickers';
 import { useProduct } from './product-provider';
 import { SizeGuide } from './size-guide';
+import { toast } from '@/lib/toast';
+import { BottomBar } from '@/components/layout/bottom-bar';
 
 const ADDED_MS = 2000;
 /** md+: let the green "Added" register before the drawer covers the page. */
@@ -122,10 +123,7 @@ export function BuyPanel({
     setAdded(true);
     later(() => setAdded(false), ADDED_MS);
     if (isMobile) {
-      notify('Added to bag', {
-        description: `${product.title} · ${colour} · ${size}`,
-        action: { label: 'View bag', onClick: () => router.push(ROUTES.cart) },
-      });
+      toast.addedToBag(product, { colour, size }, () => router.push(ROUTES.cart));
     } else {
       later(() => ui.openOverlay('cart'), DRAWER_DELAY_MS);
     }
@@ -143,11 +141,11 @@ export function BuyPanel({
     <div className="flex flex-col gap-5 lg:gap-[22px]">
       {/* 1 · Title */}
       <div className="flex flex-col gap-2 lg:gap-2.5">
-        <p className="text-[11px] font-medium tracking-[0.24em] text-brown-soft uppercase lg:text-xs lg:tracking-[0.26em]">
+        <p className="text-11 font-medium tracking-[0.24em] text-brown-soft uppercase lg:text-xs lg:tracking-[0.26em]">
           {product.productType}
           {isNew ? ' · New arrival' : ''}
         </p>
-        <h1 className="font-display text-[26px] leading-tight md:text-[28px] lg:text-[clamp(28px,2.6vw,38px)] lg:leading-[1.2]">
+        <h1 className="font-display text-26 leading-tight md:text-28 lg:text-fluid-28-38 lg:leading-[1.2]">
           {product.title}
         </h1>
 
@@ -158,21 +156,21 @@ export function BuyPanel({
             aria-atomic
             className="flex flex-wrap items-baseline gap-2 lg:gap-2.5"
           >
-            <span className="text-[19px] font-medium lg:text-xl">
+            <span className="text-19 font-medium lg:text-xl">
               <span className="sr-only">Price </span>
               {formatINR(price.amount)}
             </span>
             {off !== null && compare ? (
               <>
-                <s className="text-sm text-brown-soft lg:text-[15px]">
+                <s className="text-sm text-brown-soft lg:text-15">
                   <span className="sr-only">Original price </span>MRP {formatINR(compare.amount)}
                 </s>
-                <span className="text-sm font-medium text-sale lg:text-[15px]">({off}% OFF)</span>
+                <span className="text-sm font-medium text-sale lg:text-15">({off}% OFF)</span>
               </>
             ) : null}
           </div>
         ) : null}
-        <p className="text-xs text-brown-soft lg:text-[13px]">Inclusive of all taxes</p>
+        <p className="text-xs text-brown-soft lg:text-13">Inclusive of all taxes</p>
       </div>
       <hr className="hidden border-gold-soft lg:block" />
 
@@ -223,7 +221,7 @@ export function BuyPanel({
               onClick={addToBag}
               aria-live="polite"
               className={cn(
-                'h-[54px] flex-1 text-sm font-medium tracking-[0.2em] uppercase lg:h-14 lg:tracking-[0.22em]',
+                'h-13 flex-1 text-sm font-medium tracking-[0.2em] uppercase lg:h-14 lg:tracking-[0.22em]',
                 added && 'bg-success hover:bg-success',
               )}
             >
@@ -266,7 +264,7 @@ export function BuyPanel({
             className="gap-4 px-5 pt-2.5 pb-[calc(env(safe-area-inset-bottom)+24px)]"
           >
             <div className="flex items-center justify-between">
-              <SheetTitle className="text-[13px] font-medium tracking-[0.22em] uppercase">
+              <SheetTitle className="text-13 font-medium tracking-[0.22em] uppercase">
                 Notify me
               </SheetTitle>
               <SheetClose className="grid size-11 cursor-pointer place-items-center text-brown">
@@ -345,11 +343,12 @@ function StickyBuyBar({
   const shown = !actionsVisible && !footerVisible;
 
   return (
-    <div
+    <BottomBar
+      shown={shown}
       aria-hidden={!shown || undefined}
       inert={!shown}
       className={cn(
-        'fixed inset-x-0 bottom-0 z-(--z-tabbar) flex gap-2.5 border-t border-gold-soft bg-white px-4 pt-2.5 pb-[calc(env(safe-area-inset-bottom)+10px)] shadow-bar md:hidden',
+        'flex gap-2.5',
         'transition-[translate] duration-(--duration-base) ease-luxe',
         shown ? 'translate-y-0' : 'translate-y-full',
       )}
@@ -358,7 +357,7 @@ function StickyBuyBar({
       <Button
         onClick={onBuy}
         className={cn(
-          'h-[52px] flex-1 text-sm font-medium tracking-[0.2em] uppercase',
+          'h-13 flex-1 text-sm font-medium tracking-[0.2em] uppercase',
           added && 'bg-success hover:bg-success',
         )}
       >
@@ -369,6 +368,6 @@ function StickyBuyBar({
         )}
         {added ? 'Added' : label}
       </Button>
-    </div>
+    </BottomBar>
   );
 }

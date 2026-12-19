@@ -12,9 +12,9 @@ import { useUI } from '@/components/layout/ui-provider';
 import { notify } from '@/components/ui/notify';
 import { ROUTES } from '@/lib/constants';
 import { LAST_LISTING_KEY } from '@/lib/last-listing';
+import { MobileTopBar, topBarAction } from '@/components/layout/mobile-top-bar';
 
-const iconButton =
-  'relative grid size-11 cursor-pointer place-items-center text-brown transition-opacity duration-(--duration-fast) hover:opacity-80';
+const iconButton = topBarAction;
 
 /**
  * Mobile product page header (replaces the site header below md): back, wordmark, search,
@@ -52,34 +52,41 @@ export function ProductTopBar({ title, backLabel }: { title: string; backLabel: 
   };
 
   return (
-    <div className="sticky top-0 z-(--z-header) grid h-14 grid-cols-[44px_1fr_44px_44px_44px] items-center gap-0.5 border-b border-gold-soft bg-ivory/96 px-1.5 backdrop-blur-md md:hidden">
-      <Link href={ROUTES.shop} onClick={back} aria-label={backLabel} className={iconButton}>
-        <ChevronLeft className="size-[22px]" strokeWidth={1.4} aria-hidden />
-      </Link>
-      <Wordmark className="justify-self-center [font-size:17px]! [letter-spacing:0.26em]!" />
-      <Link
-        href={ROUTES.search}
-        aria-label="Search"
-        aria-haspopup="dialog"
-        className={iconButton}
-        onClick={(event) => {
-          event.preventDefault();
-          ui.openOverlay('search');
-        }}
-      >
-        <Search className="size-5" strokeWidth={1.4} aria-hidden />
-      </Link>
-      <button type="button" aria-label="Share" onClick={share} className={iconButton}>
-        <Share2 className="size-5" strokeWidth={1.4} aria-hidden />
-      </button>
-      <Link
-        href={ROUTES.cart}
-        aria-label={`Bag, ${count} ${count === 1 ? 'item' : 'items'}`}
-        className={iconButton}
-      >
-        <ShoppingBag className="size-5" strokeWidth={1.4} aria-hidden />
-        <CartBadge className="top-1.5 right-1" />
-      </Link>
-    </div>
+    <MobileTopBar
+      surface="ivory"
+      start={
+        <Link href={ROUTES.shop} onClick={back} aria-label={backLabel} className={iconButton}>
+          <ChevronLeft className="size-[22px]" strokeWidth={1.4} aria-hidden />
+        </Link>
+      }
+      title={<Wordmark size="compact" className="justify-self-center" />}
+      end={[
+        <Link
+          key="search"
+          href={ROUTES.search}
+          aria-label="Search"
+          aria-haspopup="dialog"
+          className={iconButton}
+          onClick={(event) => {
+            event.preventDefault();
+            ui.openOverlay('search');
+          }}
+        >
+          <Search className="size-5" strokeWidth={1.4} aria-hidden />
+        </Link>,
+        <button key="share" type="button" aria-label="Share" onClick={share} className={iconButton}>
+          <Share2 className="size-5" strokeWidth={1.4} aria-hidden />
+        </button>,
+        <Link
+          key="bag"
+          href={ROUTES.cart}
+          aria-label={`Bag, ${count} ${count === 1 ? 'piece' : 'pieces'}`}
+          className={iconButton}
+        >
+          <ShoppingBag className="size-5" strokeWidth={1.4} aria-hidden />
+          <CartBadge className="top-1.5 right-1" />
+        </Link>,
+      ]}
+    />
   );
 }

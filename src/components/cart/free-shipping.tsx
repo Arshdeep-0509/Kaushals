@@ -5,11 +5,11 @@ import { cn, formatINR } from '@/lib/utils';
 
 const FRAME = {
   /** Cart drawer: ivory strip. */
-  drawer: 'bg-ivory px-7 py-4 text-[13px]',
+  drawer: 'bg-ivory px-7 py-4 text-13',
   /** Bag page md+: white card with a gold-soft border. */
   card: 'border border-gold-soft bg-white px-5 py-4 text-sm',
   /** Bag page mobile: full-width white strip. */
-  strip: 'border-b border-gold-soft bg-white px-5 py-3.5 text-[13px]',
+  strip: 'border-b border-gold-soft bg-white px-5 py-3.5 text-13',
 } as const;
 
 /**

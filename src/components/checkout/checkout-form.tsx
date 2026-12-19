@@ -23,10 +23,13 @@ import { Input } from '@/components/ui/input';
 import { notify } from '@/components/ui/notify';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useIsMobile } from '@/hooks/use-media-query';
+import { loginHref } from '@/lib/auth/next-path';
 import type { Cart } from '@/lib/cart/types';
 import { ROUTES } from '@/lib/constants';
 import { INDIAN_STATES, lookupPin } from '@/lib/india';
 import { cn, formatINR } from '@/lib/utils';
+import { FormAlert } from '@/components/ui/form-alert';
+import { toast } from '@/lib/toast';
 import {
   CHECKOUT_MESSAGES,
   digitsOnly,
@@ -70,8 +73,8 @@ const DEFAULTS: Values = {
   payment: 'online',
 };
 
-const sectionTitle = 'font-display text-[22px] text-brown lg:text-2xl';
-const label = 'text-[13px] font-normal tracking-normal normal-case text-brown';
+const sectionTitle = 'font-display text-22 text-brown lg:text-2xl';
+const label = 'text-13 font-normal tracking-normal normal-case text-brown';
 const card =
   'flex min-h-14 cursor-pointer items-center gap-3 border border-line bg-white px-4 py-3 text-sm has-[[data-state=checked]]:border-brown has-[[data-state=checked]]:bg-ivory';
 
@@ -92,12 +95,29 @@ const serverField = (key: string, mobile: boolean): keyof Values | null => {
  * Checkout preview form: Contact, Delivery, Shipping method, Payment, Pay now. Client rules
  * (lib/validation) give instant feedback; placeOrder re-validates with zod on the server.
  */
-export function CheckoutForm({ cart }: { cart: Cart }) {
+export function CheckoutForm({
+  cart,
+  email,
+}: {
+  cart: Cart;
+  /** Signed-in shopper's email: prefills Contact and hides "Sign in". */
+  email?: string;
+}) {
   const router = useRouter();
   const { reset } = useCart();
   const isMobile = useIsMobile();
   const [processing, setProcessing] = React.useState(false);
-  const form = useForm<Values>({ defaultValues: DEFAULTS, shouldUnregister: true });
+  const [serverError, setServerError] = React.useState<string | null>(null);
+  const form = useForm<Values>({
+    defaultValues: { ...DEFAULTS, contact: email ?? '' },
+    shouldUnregister: true,
+  });
+
+  // Back from signing in, the router shows this same form again (with anything already
+  // typed), so the default above is not enough.
+  React.useEffect(() => {
+    if (email && !form.getValues('contact')) form.setValue('contact', email);
+  }, [email, form]);
 
   const onSubmit = async (values: Values) => {
     const [first = '', ...rest] = isMobile ? values.fullName.trim().split(/\s+/) : [];
@@ -115,8 +135,13 @@ export function CheckoutForm({ cart }: { cart: Cart }) {
       payment: values.payment,
     };
     setProcessing(true);
+    setServerError(null);
     const [result] = await Promise.all([
-      placeOrder(payload),
+      placeOrder(payload).catch(() => ({
+        ok: false as const,
+        error: 'We couldn’t reach our checkout. Please try again.',
+        fieldErrors: undefined,
+      })),
       new Promise((resolve) => window.setTimeout(resolve, PROCESSING_MS)),
     ]);
     if (result.ok) {
@@ -129,7 +154,8 @@ export function CheckoutForm({ cart }: { cart: Cart }) {
       const name = serverField(key, isMobile);
       if (name) form.setError(name, { message });
     }
-    notify(result.error);
+    setServerError(result.error);
+    toast.error('Your order was not placed', result.error);
   };
 
   const field = (name: keyof Values, text: string, input: React.ReactNode, hint?: string) => (
@@ -156,7 +182,7 @@ export function CheckoutForm({ cart }: { cart: Cart }) {
                 type="button"
                 variant="outline"
                 onClick={() => notify('Express checkout appears on Shopify’s checkout.')}
-                className="h-12 tracking-normal normal-case"
+                className="h-13 tracking-normal normal-case"
               >
                 {wallet}
               </Button>
@@ -174,12 +200,14 @@ export function CheckoutForm({ cart }: { cart: Cart }) {
             <h2 id="co-contact" className={sectionTitle}>
               Contact
             </h2>
-            <Link
-              href={ROUTES.login}
-              className="inline-flex min-h-11 items-center text-sm underline underline-offset-4"
-            >
-              Sign in
-            </Link>
+            {email ? null : (
+              <Link
+                href={loginHref(ROUTES.checkout)}
+                className="inline-flex min-h-11 items-center text-sm underline underline-offset-4"
+              >
+                Sign in
+              </Link>
+            )}
           </div>
           <FormField
             control={form.control}
@@ -223,7 +251,7 @@ export function CheckoutForm({ cart }: { cart: Cart }) {
               id="co-country"
               autoComplete="country-name"
               defaultValue="India"
-              className="h-[52px] rounded-input border border-line bg-white px-3 text-base text-brown"
+              className="h-13 rounded-input border border-line bg-white px-3 text-base text-brown"
             >
               <option>India</option>
             </select>
@@ -359,7 +387,7 @@ export function CheckoutForm({ cart }: { cart: Cart }) {
                   <FormControl>
                     <select
                       autoComplete="address-level1"
-                      className="h-[52px] rounded-input border border-line bg-white px-3 text-base text-brown aria-invalid:border-sale"
+                      className="h-13 rounded-input border border-line bg-white px-3 text-base text-brown aria-invalid:border-sale"
                       {...f}
                     >
                       <option value="">Select</option>
@@ -381,7 +409,7 @@ export function CheckoutForm({ cart }: { cart: Cart }) {
                 'phone',
                 'Phone',
                 <div className="flex">
-                  <span className="grid h-[52px] place-items-center border border-r-0 border-line bg-sand px-3 text-base text-brown-soft">
+                  <span className="grid h-13 place-items-center border border-r-0 border-line bg-sand px-3 text-base text-brown-soft">
                     +91
                   </span>
                   <FormControl>
@@ -420,7 +448,7 @@ export function CheckoutForm({ cart }: { cart: Cart }) {
           <h2 id="co-payment" className={sectionTitle}>
             Payment
           </h2>
-          <p className="-mt-1.5 flex items-center gap-1.5 text-[13px] text-brown-soft">
+          <p className="-mt-1.5 flex items-center gap-1.5 text-13 text-brown-soft">
             <Lock className="size-3.5" strokeWidth={1.4} aria-hidden />
             All transactions are secure and encrypted.
           </p>
@@ -447,6 +475,7 @@ export function CheckoutForm({ cart }: { cart: Cart }) {
           />
         </section>
 
+        <FormAlert message={serverError} />
         <Button
           type="submit"
           disabled={processing}

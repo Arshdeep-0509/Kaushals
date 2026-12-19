@@ -154,7 +154,7 @@ export function MegaMenuPanel({
                         href={link.href}
                         aria-current={active ? 'page' : undefined}
                         className={cn(
-                          'self-start link-underline font-display text-[22px] leading-snug text-brown hover:text-ink',
+                          'self-start link-underline font-display text-22 leading-snug text-brown hover:text-ink',
                         )}
                       >
                         {link.label}
@@ -169,7 +169,7 @@ export function MegaMenuPanel({
                   <StaggerItem
                     key={column.title}
                     variant="menuItem"
-                    className="flex flex-col gap-3.5 text-[15px]"
+                    className="flex flex-col gap-3.5 text-15"
                   >
                     <h2 className={columnHeading}>{column.title}</h2>
                     {column.links.map((link) => (

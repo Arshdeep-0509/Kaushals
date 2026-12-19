@@ -2,6 +2,10 @@
  * Lighthouse (mobile + desktop) for a running production server.
  *   node scripts/lighthouse.mjs http://localhost:3100 / /styleguide
  *   node scripts/lighthouse.mjs --devtools http://localhost:3100 /   (applied throttling instead of simulated)
+ *   node scripts/lighthouse.mjs --cpu=1.7 http://localhost:3100 /     (mobile CPU slowdown; default 4)
+ * The 4x default assumes a fast host (benchmark index around 2,000+). On a slower host,
+ * calibrate so host BI / multiplier stays about the same (~550 for the mobile preset):
+ * each report records environment.benchmarkIndex.
  * Uses Playwright's Chromium. Reports go to qa/lighthouse/ (git-ignored).
  */
 import { execFileSync } from 'node:child_process';
@@ -11,7 +15,8 @@ import { chromium } from '@playwright/test';
 
 const argv = process.argv.slice(2);
 const devtools = argv.includes('--devtools');
-const [base = 'http://localhost:3100', ...paths] = argv.filter((a) => a !== '--devtools');
+const cpu = argv.find((a) => a.startsWith('--cpu='))?.slice('--cpu='.length);
+const [base = 'http://localhost:3100', ...paths] = argv.filter((a) => !a.startsWith('--'));
 const targets = paths.length ? paths : ['/'];
 mkdirSync('qa/lighthouse', { recursive: true });
 
@@ -32,6 +37,7 @@ for (const path of targets) {
       '--chrome-flags="--headless=new --no-sandbox"',
       ...(preset === 'desktop' ? ['--preset=desktop'] : []),
       ...(devtools ? ['--throttling-method=devtools'] : []),
+      ...(cpu && preset === 'mobile' ? [`--throttling.cpuSlowdownMultiplier=${cpu}`] : []),
     ];
     execFileSync('pnpm', args, {
       env: { ...process.env, CHROME_PATH: chrome },

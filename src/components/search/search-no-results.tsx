@@ -61,10 +61,10 @@ export function SearchNoResults({
     <div className={cn('flex flex-col gap-8', className)}>
       <div className="flex flex-col items-center gap-2.5 text-center md:gap-3 lg:items-start lg:text-left">
         <SearchX className="size-8 text-gold-deep" strokeWidth={1.2} aria-hidden />
-        <Title className="font-display text-[22px] leading-tight font-normal text-brown md:text-2xl">
+        <Title className="font-display text-22 leading-tight font-normal text-brown md:text-2xl">
           No results for &ldquo;{query}&rdquo;
         </Title>
-        <p className="text-sm text-brown-soft md:text-[15px]">
+        <p className="text-sm text-brown-soft md:text-15">
           Check the spelling, or try one of these:
         </p>
         <ul className="flex flex-wrap justify-center gap-2 pt-1.5 lg:justify-start">

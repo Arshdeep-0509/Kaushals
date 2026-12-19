@@ -100,7 +100,7 @@ export function SizeSwitcher({
             className="gap-4 px-5 pt-2.5 pb-[calc(env(safe-area-inset-bottom)+24px)]"
           >
             <div className="flex items-center justify-between">
-              <SheetTitle className="text-[13px] font-medium tracking-[0.22em] uppercase">
+              <SheetTitle className="text-13 font-medium tracking-[0.22em] uppercase">
                 Select size
               </SheetTitle>
               <SheetClose className="grid size-11 cursor-pointer place-items-center text-brown">

@@ -30,7 +30,7 @@ function SelectTrigger({
       data-slot="select-trigger"
       className={cn(
         fieldClasses,
-        'flex h-[52px] cursor-pointer items-center justify-between gap-2 text-left whitespace-nowrap',
+        'flex h-13 cursor-pointer items-center justify-between gap-2 text-left whitespace-nowrap',
         'data-[placeholder]:text-brown-soft',
         '*:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2',
         '[&_svg]:pointer-events-none [&_svg]:shrink-0',
@@ -105,7 +105,7 @@ function SelectItem({
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        'relative flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-none py-2 pr-10 pl-4 text-base outline-hidden select-none md:text-[15px]',
+        'relative flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-none py-2 pr-10 pl-4 text-base outline-hidden select-none md:text-15',
         'data-[highlighted]:bg-sand data-[state=checked]:font-medium',
         'data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
         '[&_svg]:pointer-events-none [&_svg]:shrink-0',

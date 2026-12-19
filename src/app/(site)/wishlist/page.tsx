@@ -3,12 +3,19 @@ import { Suspense } from 'react';
 
 import { WishlistPage } from '@/components/wishlist/wishlist-page';
 import { WishlistSkeleton } from '@/components/wishlist/wishlist-skeleton';
+import { getSession } from '@/lib/auth/server';
 import { getCollection } from '@/lib/data';
+import { buildMetadata } from '@/lib/seo';
+import { ROUTES } from '@/lib/constants';
 
-export const metadata: Metadata = {
-  title: 'Wishlist',
-  robots: { index: false, follow: true },
-};
+export function generateMetadata(): Metadata {
+  return buildMetadata({
+    title: 'Wishlist',
+    description: 'The pieces you have saved.',
+    path: ROUTES.wishlist,
+    noindex: true,
+  });
+}
 
 const HANDLE = /^[a-z0-9-]{1,120}$/;
 
@@ -20,13 +27,17 @@ function sharedHandles(raw: string | string[] | undefined): string[] | null {
 }
 
 async function WishlistBody({ searchParams }: Pick<PageProps<'/wishlist'>, 'searchParams'>) {
-  const params = await searchParams;
+  const [params, session] = await Promise.all([searchParams, getSession()]);
   const bestsellers = (await getCollection('bestsellers', undefined, { first: 4 }))?.products ?? [];
   return (
     <>
       {/* Reached from Account: the mobile tab bar marks Account as the current section. */}
       {params.from === 'account' ? <span hidden data-tab-active="account" /> : null}
-      <WishlistPage bestsellers={bestsellers} shared={sharedHandles(params.items)} />
+      <WishlistPage
+        bestsellers={bestsellers}
+        shared={sharedHandles(params.items)}
+        signedIn={session !== null}
+      />
     </>
   );
 }

@@ -65,7 +65,7 @@ export function AnnouncementBar() {
           aria-live={userNavigated ? 'polite' : 'off'}
           className={cn(
             'min-w-0 truncate text-center uppercase',
-            'text-[11px] tracking-[0.12em] md:text-xs md:tracking-[0.18em]',
+            'text-11 tracking-[0.12em] md:text-xs md:tracking-[0.18em]',
           )}
         >
           <span className="md:hidden">{message.short}</span>

@@ -7,7 +7,7 @@ import { ArrowLeft, Search, X } from 'lucide-react';
 
 import { ImagePlaceholder } from '@/components/common/image-placeholder';
 import { PriceTag } from '@/components/common/price-tag';
-import { SkeletonCard } from '@/components/common/skeleton-card';
+import { SkeletonCard } from '@/components/common/skeletons';
 import { Wordmark } from '@/components/common/wordmark';
 import {
   SearchNoResults,
@@ -33,6 +33,7 @@ import { cn } from '@/lib/utils';
 
 import { addRecentSearch, clearRecentSearches, useRecentSearches } from './recent-searches';
 import { useUI } from './ui-provider';
+import { track } from '@/lib/analytics';
 
 const DEBOUNCE_MS = 250;
 const CATEGORY_LINKS = MEGA_MENU.columns[0]?.links.filter((l) => l.href !== ROUTES.shop) ?? [];
@@ -60,7 +61,9 @@ function useLiveSearch(query: string) {
         })
         .catch((error: unknown) => {
           if (controller.signal.aborted) return;
-          console.error('[search] predictiveSearchAction failed', error);
+          if (process.env.NODE_ENV === 'development') {
+            console.error('[search] predictiveSearchAction failed', error);
+          }
           setResponse({
             query: q,
             suggestions: [],
@@ -190,7 +193,7 @@ function ProductOption({
         sizes="(min-width: 1024px) 18vw, (min-width: 768px) 28vw, 50vw"
         decorative
       />
-      <span className="truncate text-sm text-brown group-data-active:underline md:text-[15px]">
+      <span className="truncate text-sm text-brown group-data-active:underline md:text-15">
         {product.title}
       </span>
       <PriceTag price={product.price} compareAtPrice={product.compareAtPrice} size="sm" />
@@ -389,7 +392,7 @@ function DesktopBody(view: ViewProps) {
                     <li
                       key={option.id}
                       {...optionProps(option, view)}
-                      className="cursor-pointer self-start py-1.5 text-[15px] text-brown data-active:underline data-active:underline-offset-4"
+                      className="cursor-pointer self-start py-1.5 text-15 text-brown data-active:underline data-active:underline-offset-4"
                     >
                       <Highlight text={option.text} query={q} />
                     </li>
@@ -412,7 +415,7 @@ function DesktopBody(view: ViewProps) {
                     <li
                       key={option.id}
                       {...optionProps(option, view)}
-                      className="cursor-pointer self-start py-1.5 text-[15px] text-brown data-active:underline data-active:underline-offset-4"
+                      className="cursor-pointer self-start py-1.5 text-15 text-brown data-active:underline data-active:underline-offset-4"
                     >
                       {option.title}
                     </li>
@@ -485,7 +488,7 @@ function MobileBody(view: ViewProps) {
   const suggestions = options.filter((o) => o.kind === 'suggestion');
   const collections = options.filter((o) => o.kind === 'collection');
   const row =
-    'flex min-h-13 cursor-pointer items-center gap-3.5 border-b border-sand px-5 text-[15px] text-brown data-active:bg-sand';
+    'flex min-h-13 cursor-pointer items-center gap-3.5 border-b border-sand px-5 text-15 text-brown data-active:bg-sand';
 
   return (
     <div className="flex flex-col" aria-busy={loading}>
@@ -579,6 +582,7 @@ export function SearchOverlay() {
     const t = term.trim();
     if (!t) return;
     addRecentSearch(t);
+    track('search', { search_term: t });
     setQuery(t);
     closeOverlay('search');
     router.push(ROUTES.searchFor(t));
@@ -673,7 +677,7 @@ export function SearchOverlay() {
         className={cn(
           'min-w-0 flex-1 border-0 text-brown outline-offset-0 placeholder:text-brown-soft [&::-webkit-search-cancel-button]:hidden',
           variant === 'desktop'
-            ? 'bg-transparent py-1 font-display text-[28px] focus-visible:outline-none lg:text-[34px]'
+            ? 'bg-transparent py-1 font-display text-28 focus-visible:outline-none lg:text-34'
             : 'h-11 bg-ivory px-3.5 text-base',
         )}
       />

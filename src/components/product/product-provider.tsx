@@ -8,6 +8,7 @@ import { recordRecentlyViewed } from '@/lib/recently-viewed';
 import type { Image, ProductDetail, Variant } from '@/lib/types';
 
 import type { Selection } from './selection';
+import { commerce, CURRENCY, track } from '@/lib/analytics';
 
 type ProductContextValue = {
   product: ProductDetail;
@@ -54,6 +55,29 @@ export function ProductProvider({
 
   React.useEffect(() => {
     recordRecentlyViewed(product.handle);
+  }, [product.handle]);
+
+  // view_item once per product opened (not per colour or size change).
+  const productRef = React.useRef(product);
+  React.useEffect(() => {
+    productRef.current = product;
+  });
+  React.useEffect(() => {
+    const p = productRef.current;
+    const price = Math.min(...p.variants.map((v) => v.price.amount));
+    track(
+      'view_item',
+      commerce([
+        {
+          item_id: p.handle,
+          item_name: p.title,
+          item_category: p.productType,
+          price,
+          quantity: 1,
+          currency: CURRENCY,
+        },
+      ]),
+    );
   }, [product.handle]);
 
   const writeUrl = React.useCallback(

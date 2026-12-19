@@ -96,7 +96,7 @@ export type SizeOption = { size: string; available: boolean; quantity: number };
 /**
  * Size radios. Header: "SELECT SIZE" (mobile) / "SIZE: M" (md+), and the Size guide button.
  * Chips: mobile 6-column grid (48px), tablet 3 columns, desktop wrapping 56x48. Sold-out
- * sizes are struck through (#A8927A) but stay focusable: choosing one opens Notify me
+ * sizes are struck through (sold-out colour) but stay focusable: choosing one opens Notify me
  * instead of selecting it (`pending` marks it with the selected ring).
  */
 export const SizePicker = React.forwardRef<
@@ -162,7 +162,7 @@ export const SizePicker = React.forwardRef<
           type="button"
           onClick={onSizeGuide}
           aria-haspopup="dialog"
-          className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-[13px] font-medium text-sale md:font-normal md:text-brown md:underline md:decoration-gold md:underline-offset-4"
+          className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-13 font-medium text-sale md:font-normal md:text-brown md:underline md:decoration-gold md:underline-offset-4"
         >
           <Ruler className="size-4" strokeWidth={1.4} aria-hidden />
           Size guide
@@ -216,10 +216,10 @@ export const SizePicker = React.forwardRef<
         })}
       </div>
 
-      <p id={errorId} aria-live="polite" className="text-[13px] text-sale empty:hidden">
+      <p id={errorId} aria-live="polite" className="text-13 text-sale empty:hidden">
         {error ?? ''}
       </p>
-      {lowStock ? <p className="text-[13px] text-sale">{lowStock}</p> : null}
+      {lowStock ? <p className="text-13 text-sale">{lowStock}</p> : null}
     </div>
   );
 });
