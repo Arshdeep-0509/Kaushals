@@ -174,6 +174,7 @@ export function ListingResults({
                     product={product}
                     variant="responsive"
                     imageSlider
+                    imageSwipe
                     showQuickAdd={false}
                     priority={index < 3}
                     sizes={CARD_SIZES}

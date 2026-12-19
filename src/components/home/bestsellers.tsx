@@ -54,6 +54,7 @@ export function Bestsellers({ copy, products }: BestsellersProps) {
                   variant="responsive"
                   // Same hover as the shop grid: back photo, then arrows through every image.
                   imageSlider
+                  imageSwipe
                   showQuickAdd={false}
                   sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
                 />
