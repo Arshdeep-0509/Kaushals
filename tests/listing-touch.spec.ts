@@ -230,3 +230,79 @@ test.describe('listing · mobile', () => {
     expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
   });
 });
+
+test.describe('listing · swiping card photos', () => {
+  test.beforeEach(({ page: _page }, testInfo) => {
+    test.skip(testInfo.project.name === 'desktop', 'Touch screens only');
+  });
+
+  /**
+   * A real touch drag, so the browser decides between scrolling and tapping. The finger rests
+   * before lifting: after an instant flick Chromium drops the next tap, on any scroller.
+   */
+  async function drag(page: Page, from: [number, number], to: [number, number]) {
+    const session = await page.context().newCDPSession(page);
+    const point = (t: number) => ({
+      x: from[0] + (to[0] - from[0]) * t,
+      y: from[1] + (to[1] - from[1]) * t,
+    });
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point(0)] });
+    for (let step = 1; step <= 10; step++) {
+      await session.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [point(step / 10)],
+      });
+      await page.waitForTimeout(20);
+    }
+    await page.waitForTimeout(200);
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await session.detach();
+  }
+
+  const activeDot = (card: ReturnType<typeof cards>) =>
+    card.evaluate((el) => {
+      const active = el.querySelector('[data-active]');
+      return active ? [...active.parentElement!.children].indexOf(active) : -1;
+    });
+
+  test('a swipe changes the photo, a tap opens the product', async ({ page }) => {
+    await openKurti(page);
+    const card = cards(page).first();
+    const track = card.locator('[data-card-swiper]');
+    await track.scrollIntoViewIfNeeded();
+    await expect.poll(() => activeDot(card)).toBe(0);
+
+    const box = (await track.boundingBox())!;
+    const y = box.y + box.height * 0.4;
+    const left = box.x + box.width * 0.15;
+    const right = box.x + box.width * 0.85;
+    await drag(page, [right, y], [left, y]);
+    await expect.poll(() => activeDot(card)).toBe(1);
+    await expect(page).toHaveURL(/\/shop\/kurti$/);
+    await drag(page, [left, y], [right, y]);
+    await expect.poll(() => activeDot(card)).toBe(0);
+
+    // The heart stays above the photos.
+    const heart = card.getByRole('button', { name: /wishlist$/ });
+    await heart.tap();
+    await expect(heart).toHaveAttribute('aria-pressed', 'true');
+    await expect(page).toHaveURL(/\/shop\/kurti$/);
+
+    await track.tap();
+    await expect(page).toHaveURL(/\/products\//);
+  });
+
+  test('a vertical swipe on a photo scrolls the page', async ({ page }) => {
+    await openKurti(page);
+    const card = cards(page).first();
+    const track = card.locator('[data-card-swiper]');
+    await track.scrollIntoViewIfNeeded();
+    const box = (await track.boundingBox())!;
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height * 0.8;
+    const before = await page.evaluate(() => window.scrollY);
+    await drag(page, [x, y], [x, y - 150]);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before + 50);
+    expect(await activeDot(card)).toBe(0);
+  });
+});

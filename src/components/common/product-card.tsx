@@ -13,6 +13,7 @@ import type { ProductCardData } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
 import { CardImageSlider } from './card-image-slider';
+import { CardImageSwiper } from './card-image-swiper';
 import { ColorDots } from './color-dots';
 import { ImagePlaceholder } from './image-placeholder';
 import { PriceTag } from './price-tag';
@@ -42,6 +43,11 @@ type ProductCardProps = {
    * second-image swap. Hover-capable devices only.
    */
   imageSlider?: boolean;
+  /**
+   * Grids: on touch screens, swipe the photo through every product image. Leave it off in
+   * sideways rails, where a swipe moves the rail.
+   */
+  imageSwipe?: boolean;
   /** next/image sizes for the card image. */
   sizes?: string;
   className?: string;
@@ -75,6 +81,7 @@ export function ProductCard({
   href,
   onQuickAdd,
   imageSlider = false,
+  imageSwipe = false,
   sizes = DEFAULT_SIZES,
   className,
 }: ProductCardProps) {
@@ -84,9 +91,12 @@ export function ProductCard({
   const isMobile = useIsMobile();
   const nameId = React.useId();
   const canHover = useMediaQuery('(hover: hover)');
+  // Some Android phones also report hover, so a coarse pointer counts as touch too.
+  const isTouch = useMediaQuery('(hover: none), (pointer: coarse)');
   const sizing = VARIANT_CLASSES[variant];
   const link = href ?? ROUTES.product(product.handle);
   const [primary, secondary] = product.images;
+  const swipes = imageSwipe && isTouch && product.images.length > 1;
   const allSoldOut = product.sizes.length > 0 && product.sizes.every((s) => !s.available);
 
   // Names this card's image for the morph into the product gallery while it opens; cleared
@@ -147,7 +157,9 @@ export function ProductCard({
         aria-labelledby={nameId}
         onClick={openWithMorph}
         className="absolute inset-0 z-[1]"
-      />
+      >
+        {swipes ? <CardImageSwiper images={product.images} sizes={sizes} /> : null}
+      </Link>
 
       <div className="relative overflow-hidden">
         <SharedImage handle={product.handle} active={opening}>
@@ -160,7 +172,7 @@ export function ProductCard({
           />
         </SharedImage>
 
-        {canHover && imageSlider && product.images.length > 1 ? (
+        {swipes ? null : canHover && imageSlider && product.images.length > 1 ? (
           <CardImageSlider
             images={product.images}
             sizes={sizes}
