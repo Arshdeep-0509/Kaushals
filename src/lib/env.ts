@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { parseAreas } from './data/areas';
+import { resolveSiteUrl, siteUrlProblem, type SiteUrlVars } from './site-url';
 
 /** Treats unset or blank values as undefined so `.optional()` / `.default()` apply. */
 const optionalString = z.preprocess(
@@ -15,6 +16,15 @@ const booleanFlag = z
   )
   .transform((value) => value === undefined || value === 'true' || value === '1');
 
+/** Vercel sets the VERCEL_* ones itself; they fill in for a missing NEXT_PUBLIC_SITE_URL. */
+const siteUrlVars: SiteUrlVars = {
+  NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+  VERCEL: process.env.VERCEL,
+  VERCEL_ENV: process.env.VERCEL_ENV,
+  VERCEL_PROJECT_PRODUCTION_URL: process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  VERCEL_URL: process.env.VERCEL_URL,
+};
+
 const envSchema = z
   .object({
     SHOPIFY_STORE_DOMAIN: optionalString,
@@ -23,9 +33,11 @@ const envSchema = z
     SHOPIFY_REVALIDATION_SECRET: optionalString,
     /** Signs the session cookie (32+ characters). Optional only while USE_MOCK_DATA=true. */
     SESSION_SECRET: optionalString,
-    NEXT_PUBLIC_SITE_URL: optionalString
-      .transform((value) => value ?? 'http://localhost:3000')
-      .pipe(z.url()),
+    /** Already resolved (lib/site-url.ts). A deployment on localhost or http fails the build. */
+    NEXT_PUBLIC_SITE_URL: z.url().superRefine((url, ctx) => {
+      const message = siteUrlProblem(url, siteUrlVars);
+      if (message) ctx.addIssue({ code: 'custom', message });
+    }),
     /** Google Maps "Embed a map" URL for the contact page; a placeholder shows without it. */
     NEXT_PUBLIC_MAPS_EMBED_URL: optionalString.pipe(
       z.url({ protocol: /^https$/, error: 'Use an https:// URL.' }).optional(),
@@ -91,7 +103,7 @@ const parsed = envSchema.safeParse({
   SHOPIFY_API_VERSION: process.env.SHOPIFY_API_VERSION,
   SHOPIFY_REVALIDATION_SECRET: process.env.SHOPIFY_REVALIDATION_SECRET,
   SESSION_SECRET: process.env.SESSION_SECRET,
-  NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+  NEXT_PUBLIC_SITE_URL: resolveSiteUrl(siteUrlVars),
   NEXT_PUBLIC_MAPS_EMBED_URL: process.env.NEXT_PUBLIC_MAPS_EMBED_URL,
   NEXT_PUBLIC_INSTAGRAM_HANDLE: process.env.NEXT_PUBLIC_INSTAGRAM_HANDLE,
   USE_MOCK_DATA: process.env.USE_MOCK_DATA,

@@ -25,7 +25,7 @@ const columns = (page: Page) =>
 test.describe('product page', () => {
   test('frame and metadata', async ({ page }) => {
     await open(page);
-    await expect(page).toHaveTitle(/\[Product name\] · Kurti/);
+    await expect(page).toHaveTitle(/^Ivory Chanderi Kurti · Kaushal's$/);
     await expect(shots(page)).toHaveCount(5);
     await expect(
       gallery(page).getByRole('button', { name: 'Open Front image in zoom' }),

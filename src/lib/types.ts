@@ -165,6 +165,8 @@ export type Collection = {
   handle: string;
   title: string;
   description: string;
+  /** Search and share description; the page's own description is used without it. */
+  seo?: { description: string };
   /** Card image (home categories, occasions). */
   image: Image;
   /** Wide banner at the top of the listing page. */

@@ -7,6 +7,12 @@ import { describe, expect, it, vi } from 'vitest';
  * of search results. Runs against the mock data provider.
  */
 
+/** Read by lib/env when the routes load: share URLs resolve against it. */
+const SITE_URL = vi.hoisted(() => {
+  for (const key of ['VERCEL', 'VERCEL_ENV', 'VERCEL_URL']) delete process.env[key];
+  return (process.env.NEXT_PUBLIC_SITE_URL = 'https://kaushals.example');
+});
+
 vi.mock('server-only', () => ({}));
 vi.mock('next/font/google', () => ({
   Playfair_Display: () => ({ variable: 'font-playfair' }),
@@ -220,8 +226,97 @@ describe('route metadata', { timeout: 30_000 }, () => {
     seen.set(pageTitle!, canonical);
   });
 
+  it.each(CASES.filter((c) => !c.noindex))(
+    '$route has real share text, an image and absolute https URLs',
+    async ({ load, props, canonical }) => {
+      const { metadata: root } = await import('./layout');
+      const base = new URL(root.metadataBase!);
+      expect(base.origin).toBe(SITE_URL);
+
+      const { generateMetadata } = await load();
+      const { description, openGraph, twitter } = await generateMetadata((props ?? {}) as never);
+      for (const text of [description, openGraph?.title, openGraph?.description]) {
+        expect(text).toBeTruthy();
+        expect(text).not.toContain('[');
+      }
+      expect(twitter?.description).toBe(description);
+
+      const [image] = openGraph?.images as { url: string; alt: string }[];
+      expect(image!.alt).not.toContain('[');
+      expect(new URL(image!.url, base).protocol).toBe('https:');
+      // Next resolves a relative og:url and og:image against metadataBase.
+      expect(new URL(openGraph!.url as string, base).href).toBe(new URL(canonical, SITE_URL).href);
+    },
+  );
+
+  it('has no placeholder in any catalogue or content description', async () => {
+    const { mockProducts } = await import('@/lib/data/mock/products');
+    const { mockCollections } = await import('@/lib/data/mock/collections');
+    const { mockPages } = await import('@/lib/data/mock/pages');
+    const texts = [
+      ...mockProducts.flatMap((p) => [p.seo.title, p.seo.description, p.images[0]!.alt]),
+      ...mockCollections.map((c) => c.seo?.description),
+      ...mockPages.flatMap((p) => [p.seo.title, p.seo.description]),
+    ];
+    for (const text of texts) expect(text).toMatch(/^[^[]+$/);
+    const titles = mockProducts.map((p) => p.seo.title);
+    expect(new Set(titles).size).toBe(titles.length);
+  });
+
+  it('keeps the default description to a length previews show in full', async () => {
+    const { DEFAULT_DESCRIPTION } = await import('@/lib/seo');
+    expect(DEFAULT_DESCRIPTION.length).toBeGreaterThanOrEqual(140);
+    expect(DEFAULT_DESCRIPTION.length).toBeLessThanOrEqual(155);
+  });
+
   it('brands every non-home title through the root template', async () => {
     const { metadata } = await import('./layout');
     expect(metadata.title).toMatchObject({ template: "%s · Kaushal's" });
+  });
+});
+
+describe('share images', () => {
+  const photo = {
+    url: 'https://cdn.shopify.com/s/files/1/0001/files/kurti.jpg?v=17',
+    width: 3000,
+    height: 4000,
+    alt: 'Ivory Chanderi Kurti, front view',
+  };
+
+  it('asks the Shopify CDN for a 1200×630 crop and reports that size', async () => {
+    const { shareImage } = await import('@/lib/seo');
+    expect(shareImage(photo)).toEqual({
+      url: `${photo.url}&width=1200&height=630&crop=center`,
+      width: 1200,
+      height: 630,
+      alt: photo.alt,
+    });
+  });
+
+  it('never claims more pixels than the photo has', async () => {
+    const { shareImage } = await import('@/lib/seo');
+    expect(shareImage({ ...photo, width: 600, height: 800 })).toMatchObject({
+      width: 600,
+      height: 315,
+    });
+  });
+
+  it('uses the brand card when a product has no photo', async () => {
+    const { buildMetadata, OG_DEFAULT_IMAGE, shareImage } = await import('@/lib/seo');
+    expect(shareImage({ ...photo, url: null })).toBeNull();
+    expect(shareImage(undefined)).toBeNull();
+    const { openGraph } = buildMetadata({ title: 'Kurti', path: '/', image: null });
+    expect(openGraph?.images).toEqual([OG_DEFAULT_IMAGE]);
+  });
+
+  it('/og-default.png is a 1200×630 PNG under 300 KB', { timeout: 30_000 }, async () => {
+    const { GET } = await import('./og-default.png/route');
+    const response = GET();
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toBe('image/png');
+    const png = Buffer.from(await response.arrayBuffer());
+    expect(png.subarray(1, 4).toString()).toBe('PNG');
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+    expect(png.byteLength).toBeLessThan(300 * 1024);
   });
 });
