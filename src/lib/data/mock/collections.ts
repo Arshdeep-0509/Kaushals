@@ -26,6 +26,10 @@ const seeds: CollectionSeed[] = [
     handle: 'all',
     title: 'All Products',
     description: '[Collection description — all kurtis, lehengas and sarees.]',
+    seo: {
+      description:
+        "Browse every Kaushal's piece in one place: indo-western kurtis, lehengas and sarees. Filter by colour, size, fabric, occasion and price.",
+    },
     parent: null,
     kind: 'root',
     imageLabel: 'All Products · 4:5',
@@ -35,6 +39,10 @@ const seeds: CollectionSeed[] = [
     handle: 'kurti',
     title: 'Kurti',
     description: '[Collection description for kurtis.]',
+    seo: {
+      description:
+        'Indo-western kurtis for work, weekends and festive days, in cotton, linen, chanderi and silk. Filter by colour, size and fabric to find yours.',
+    },
     parent: 'all',
     kind: 'category',
     imageLabel: 'Kurti · 4:5',
@@ -44,6 +52,10 @@ const seeds: CollectionSeed[] = [
     handle: 'lehenga',
     title: 'Lehenga',
     description: '[Collection description for lehengas.]',
+    seo: {
+      description:
+        'Lehengas for weddings and festive evenings, in silk, velvet, organza and georgette. Filter by colour, size, fabric and price to find yours.',
+    },
     parent: 'all',
     kind: 'category',
     imageLabel: 'Lehenga · 4:5',
@@ -53,6 +65,10 @@ const seeds: CollectionSeed[] = [
     handle: 'saree',
     title: 'Saree',
     description: '[Collection description for sarees.]',
+    seo: {
+      description:
+        'Sarees for everyday, festive and wedding wear, from easy cotton and linen to silk and organza. Filter by colour, fabric, occasion and price.',
+    },
     parent: 'all',
     kind: 'category',
     imageLabel: 'Saree · 4:5',
@@ -62,6 +78,10 @@ const seeds: CollectionSeed[] = [
     handle: 'new-arrivals',
     title: 'New Arrivals',
     description: '[Collection description for new arrivals.]',
+    seo: {
+      description:
+        "The newest kurtis, lehengas and sarees at Kaushal's. See the latest indo-western pieces and find your colour and size.",
+    },
     parent: 'all',
     kind: 'curated',
     listing: { defaultSort: 'new', badge: 'New' },
@@ -72,6 +92,10 @@ const seeds: CollectionSeed[] = [
     handle: 'bestsellers',
     title: 'Bestsellers',
     description: '[Collection description for bestsellers.]',
+    seo: {
+      description:
+        "The kurtis, lehengas and sarees our customers choose most. Shop Kaushal's bestselling indo-western pieces by colour, size and fabric.",
+    },
     parent: 'all',
     kind: 'curated',
     listing: { defaultSort: 'bestselling' },
@@ -82,6 +106,10 @@ const seeds: CollectionSeed[] = [
     handle: 'sale',
     title: 'Sale',
     description: '[Collection description for the sale.]',
+    seo: {
+      description:
+        "Kurtis, lehengas and sarees at reduced prices. Shop the Kaushal's sale by discount, colour, size and fabric.",
+    },
     parent: 'all',
     kind: 'curated',
     listing: { defaultSort: 'discount', leadFilter: 'discount' },
@@ -92,6 +120,10 @@ const seeds: CollectionSeed[] = [
     handle: 'everyday',
     title: 'Everyday',
     description: '[Occasion description — everyday.]',
+    seo: {
+      description:
+        "Easy kurtis and sarees for every day, in cotton, linen and chanderi. Shop Kaushal's everyday edit by colour, size and fabric.",
+    },
     parent: 'all',
     kind: 'occasion',
     listing: { eyebrow: 'Shop by occasion', hiddenFilters: ['occasion'] },
@@ -102,6 +134,10 @@ const seeds: CollectionSeed[] = [
     handle: 'festive',
     title: 'Festive',
     description: '[Occasion description — festive.]',
+    seo: {
+      description:
+        "Kurtis, lehengas and sarees for festive days, with zari, mirror work and embroidery. Shop Kaushal's festive edit by colour and size.",
+    },
     parent: 'all',
     kind: 'occasion',
     listing: { eyebrow: 'Shop by occasion', hiddenFilters: ['occasion'] },
@@ -112,6 +148,10 @@ const seeds: CollectionSeed[] = [
     handle: 'wedding',
     title: 'Wedding',
     description: '[Occasion description — wedding.]',
+    seo: {
+      description:
+        "Lehengas, sarees and kurtis for weddings, in silk, velvet and organza. Shop Kaushal's wedding edit for the day itself and every event around it.",
+    },
     parent: 'all',
     kind: 'occasion',
     listing: { eyebrow: 'Shop by occasion', hiddenFilters: ['occasion'] },
@@ -122,6 +162,10 @@ const seeds: CollectionSeed[] = [
     handle: 'work',
     title: 'Work',
     description: '[Occasion description — work.]',
+    seo: {
+      description:
+        "Polished kurtis and sarees for work, in linen, cotton and chanderi. Shop Kaushal's workwear edit by colour, size and fabric.",
+    },
     parent: 'all',
     kind: 'occasion',
     listing: { eyebrow: 'Shop by occasion', hiddenFilters: ['occasion'] },
@@ -132,6 +176,10 @@ const seeds: CollectionSeed[] = [
     handle: 'kurti-sets',
     title: 'Kurti Sets',
     description: '[Collection description for kurti sets.]',
+    seo: {
+      description:
+        "Kurti sets from Kaushal's, in cotton, chanderi and silk. Shop indo-western sets by colour, size and occasion.",
+    },
     parent: 'kurti',
     kind: 'sub',
     imageLabel: 'Kurti Sets · 4:5',
@@ -141,6 +189,10 @@ const seeds: CollectionSeed[] = [
     handle: 'co-ords',
     title: 'Co-ords',
     description: '[Collection description for co-ords.]',
+    seo: {
+      description:
+        "Indo-western co-ords from Kaushal's, in cotton, linen and georgette. Shop matching sets by colour, size and occasion.",
+    },
     parent: 'kurti',
     kind: 'sub',
     imageLabel: 'Co-ords · 4:5',

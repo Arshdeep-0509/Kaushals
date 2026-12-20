@@ -53,10 +53,30 @@ type ProductSeed = Facets & {
 /** Shots per colour, in gallery order. */
 export const PRODUCT_VIEWS = ['Front', 'Back', 'Detail', 'Side', 'Model'] as const;
 
-function placeholderImage(colour: string, view: string): Image {
+/** What a piece is, from its attributes: names are still placeholders. "Ivory Chanderi Kurti" */
+const pieceName = (seed: ProductSeed, colour = seed.colours[0]!) =>
+  `${colour} ${seed.fabric} ${seed.type}`;
+
+const WORK_PHRASE: Record<string, string> = {
+  Zari: 'with zari work',
+  Embroidery: 'with embroidery',
+  'Mirror work': 'with mirror work',
+  Print: 'in a print',
+  Plain: 'in a plain finish',
+};
+
+function seoFor(seed: ProductSeed) {
+  const occasions = seed.occasion.map((o) => o.toLowerCase()).join(' and ');
+  return {
+    title: pieceName(seed),
+    description: `${pieceName(seed)} ${WORK_PHRASE[seed.workType]}, for ${occasions} wear. See colours, sizes, fabric and care, and order online from Kaushal's.`,
+  };
+}
+
+function placeholderImage(seed: ProductSeed, colour: ProductColour, view: string): Image {
   return {
     url: null,
-    alt: `[Product name] in ${colour.toLowerCase()} — ${view.toLowerCase()} view`,
+    alt: `${pieceName(seed, colour)}, ${view.toLowerCase()} view`,
     width: 1200,
     height: 1600,
     label: `${colour} · ${view} · 3:4`,
@@ -95,7 +115,7 @@ function buildProduct(seed: ProductSeed, index: number): MockProduct {
   const number = String(index + 1).padStart(2, '0');
 
   const images = seed.colours.flatMap((colour) =>
-    PRODUCT_VIEWS.map((view) => placeholderImage(colour, view)),
+    PRODUCT_VIEWS.map((view) => placeholderImage(seed, colour, view)),
   );
   const frontOf = (colour: string) => images.find((i) => i.colour === colour);
 
@@ -171,10 +191,7 @@ function buildProduct(seed: ProductSeed, index: number): MockProduct {
     images,
     swatches: seed.colours.map((name) => ({ name, hex: productColours[name] })),
     meta,
-    seo: {
-      title: `[Product name] · ${seed.type}`,
-      description: `[SEO description for this ${seed.type.toLowerCase()}]`,
-    },
+    seo: seoFor(seed),
     badge,
     createdAt: new Date(CATALOG_DATE - seed.daysAgo * DAY_MS + 9 * 3_600_000).toISOString(),
     salesRank: seed.rank,

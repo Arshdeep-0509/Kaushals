@@ -5,7 +5,7 @@ import { ProductPage } from '@/components/product/product-page';
 import { ProductSkeleton } from '@/components/product/product-skeleton';
 import { ROUTES } from '@/lib/constants';
 import { getProduct, getProductHandles } from '@/lib/data';
-import { buildMetadata } from '@/lib/seo';
+import { buildMetadata, shareImage } from '@/lib/seo';
 
 export async function generateStaticParams() {
   const handles = await getProductHandles();
@@ -20,16 +20,13 @@ export async function generateMetadata({
   if (!product) return {};
 
   const title = product.seo.title || `${product.title} · ${product.productType}`;
-  const image = product.images[0];
   const prices = product.variants.map((v) => v.price.amount);
   return buildMetadata({
     title,
     description: product.seo.description,
     // ?colour= / ?size= are selections of the same page.
     path: ROUTES.product(handle),
-    image: image?.url
-      ? { url: image.url, width: image.width, height: image.height, alt: image.alt }
-      : null,
+    image: shareImage(product.images[0]),
     // Open Graph product type and price. Next's typed openGraph has no "product" type.
     other: {
       'og:type': 'product',

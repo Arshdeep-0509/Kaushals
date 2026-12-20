@@ -19,7 +19,7 @@ export async function listingMetadata(handle: string): Promise<Metadata> {
 
   return buildMetadata({
     title: `${collection.title} — Indo-western ${noun} for women`,
-    description: collection.description,
+    description: collection.seo?.description || collection.description,
     path: handle === 'all' ? ROUTES.shop : ROUTES.collection(handle),
   });
 }

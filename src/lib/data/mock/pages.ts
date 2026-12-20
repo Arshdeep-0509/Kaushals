@@ -3,7 +3,7 @@ import type { Block, Page } from '@/lib/pages/types';
 import type { Image } from '@/lib/types';
 
 /*
- * Mock content pages. Headings are final; all other copy is a bracketed placeholder for the
+ * Mock content pages. Headings and search descriptions are written; all other copy is a bracketed placeholder for the
  * client to replace.
  *
  * Shopify: `page(handle:) { title body seo updatedAt }`. `body` is one HTML string, so the
@@ -22,10 +22,7 @@ const image = (label: string, width: number, height: number): Image => ({
   height,
 });
 
-const seo = (title: string) => ({
-  title,
-  description: `[SEO description for the ${title.toLowerCase()} page]`,
-});
+const seo = (title: string, description: string) => ({ title, description });
 
 const para = (text: string) => `<p>[${text}]</p>`;
 const list = (...items: string[]) => `<ul>${items.map((i) => `<li>[${i}]</li>`).join('')}</ul>`;
@@ -44,7 +41,10 @@ export const mockPages: Page[] = [
     title: 'Our Story',
     titleItalic: 'Story',
     eyebrow: 'About us',
-    seo: seo('Our story'),
+    seo: seo(
+      'Our story',
+      "The story behind Kaushal's: indo-western womenswear, and the people and ideas behind our kurtis, lehengas and sarees.",
+    ),
     template: 'about',
     updatedAt: UPDATED,
     band: image('Editorial image', 1440, 560),
@@ -95,7 +95,10 @@ export const mockPages: Page[] = [
     title: 'The Craft',
     titleItalic: 'Craft',
     eyebrow: 'About us',
-    seo: seo('The craft'),
+    seo: seo(
+      'The craft',
+      "A closer look at the handwork and fabrics behind Kaushal's kurtis, lehengas and sarees, from zari and embroidery to chanderi and organza.",
+    ),
     template: 'about',
     updatedAt: UPDATED,
     band: image('Craft image', 1440, 560),
@@ -130,7 +133,10 @@ export const mockPages: Page[] = [
     handle: 'careers',
     title: 'Careers',
     eyebrow: 'About us',
-    seo: seo('Careers'),
+    seo: seo(
+      'Careers',
+      "Work with Kaushal's. Read about life at our indo-western womenswear label and how to apply.",
+    ),
     template: 'default',
     updatedAt: UPDATED,
     body: [
@@ -148,7 +154,10 @@ export const mockPages: Page[] = [
     handle: 'shipping',
     title: 'Shipping',
     eyebrow: 'Help',
-    seo: seo('Shipping'),
+    seo: seo(
+      'Shipping',
+      "How Kaushal's delivers your order: delivery times, shipping charges and how to track your parcel.",
+    ),
     template: 'default',
     updatedAt: UPDATED,
     body: [
@@ -177,7 +186,10 @@ export const mockPages: Page[] = [
     title: 'Returns & Exchanges',
     titleItalic: 'Exchanges',
     eyebrow: 'Help',
-    seo: seo('Returns and exchanges'),
+    seo: seo(
+      'Returns and exchanges',
+      "How to return or exchange a Kaushal's order: what can come back, the steps to follow and how refunds are made.",
+    ),
     template: 'default',
     updatedAt: UPDATED,
     body: [
@@ -206,7 +218,10 @@ export const mockPages: Page[] = [
     title: 'Privacy Policy',
     titleItalic: 'Policy',
     eyebrow: 'Legal',
-    seo: seo('Privacy policy'),
+    seo: seo(
+      'Privacy policy',
+      "How Kaushal's collects, uses and protects your personal information, and the choices you have.",
+    ),
     template: 'default',
     updatedAt: UPDATED,
     body: [
@@ -232,7 +247,10 @@ export const mockPages: Page[] = [
     title: 'Terms of Service',
     titleItalic: 'Service',
     eyebrow: 'Legal',
-    seo: seo('Terms of service'),
+    seo: seo(
+      'Terms of service',
+      "The terms that apply when you use the Kaushal's website and place an order with us.",
+    ),
     template: 'default',
     updatedAt: UPDATED,
     body: [
@@ -256,7 +274,10 @@ export const mockPages: Page[] = [
     title: 'Frequently Asked Questions',
     titleItalic: 'Questions',
     eyebrow: 'Help',
-    seo: seo('Frequently asked questions'),
+    seo: seo(
+      'Frequently asked questions',
+      "Answers to common questions about Kaushal's orders, delivery, returns, sizing and caring for your pieces.",
+    ),
     template: 'faq',
     updatedAt: UPDATED,
     body: [
@@ -295,7 +316,10 @@ export const mockPages: Page[] = [
     title: 'Size Guide',
     titleItalic: 'Guide',
     eyebrow: 'Help',
-    seo: seo('Size guide'),
+    seo: seo(
+      'Size guide',
+      "Find your size at Kaushal's: kurti, lehenga and blouse measurements in inches and centimetres, and how to measure yourself.",
+    ),
     template: 'size-guide',
     updatedAt: UPDATED,
     body: [
